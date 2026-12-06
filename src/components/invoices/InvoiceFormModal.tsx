@@ -414,7 +414,8 @@ function ItemForm({
           </div>
         </div>
 
-        {/* Row 4 — Storage Location (required) */}
+        {/* Row 4 — Storage location (optional: can be set later) */}
+        <p className="col-span-2 -mb-1 text-xs text-muted-foreground sm:col-span-3">{t.invoiceItemLocationOptional}</p>
         <div className="col-span-2 grid grid-cols-1 gap-3 sm:col-span-3 sm:grid-cols-3">
           <div className="space-y-1">
             <Label className="text-xs">{t.invoiceItemCabinet}</Label>
@@ -425,7 +426,7 @@ function ItemForm({
                 onClearError("cabinetUuid");
               }}
               options={cabinetOptions}
-              placeholder={t.invoiceItemCabinet}
+              placeholder={t.invoiceItemNoLocation}
               disabled={isPending}
             />
             {errors.cabinetUuid && (
@@ -786,8 +787,11 @@ export function InvoiceFormModal({
   });
 
   const cabinetOptions = useMemo(
-    () => (cabinetsData?.data ?? []).map((c) => ({ value: c.uuid, label: `${c.name} (${c.code})` })),
-    [cabinetsData?.data]
+    () => [
+      { value: "", label: t.invoiceItemNoLocation },
+      ...(cabinetsData?.data ?? []).map((c) => ({ value: c.uuid, label: `${c.name} (${c.code})` })),
+    ],
+    [cabinetsData?.data, t.invoiceItemNoLocation]
   );
 
   const distributorOptions = useMemo(
@@ -851,9 +855,10 @@ export function InvoiceFormModal({
     if (itemForm.price === "" || isNaN(price) || price < 0) {
       errs.price = t.invoiceItemPriceRequired;
     }
-    if (!itemForm.cabinetUuid) errs.cabinetUuid = t.invoiceItemCabinetRequired;
-    if (!itemForm.shelfUuid) errs.shelfUuid = t.invoiceItemShelfRequired;
-    if (!itemForm.binUuid) errs.binUuid = t.invoiceItemBinRequired;
+    // The location is optional (it can be set later), but once a cabinet is
+    // picked it goes down to the bin — only the bin is saved.
+    if (itemForm.cabinetUuid && !itemForm.shelfUuid) errs.shelfUuid = t.invoiceItemShelfRequired;
+    if (itemForm.cabinetUuid && itemForm.shelfUuid && !itemForm.binUuid) errs.binUuid = t.invoiceItemBinRequired;
 
     setItemErrors(errs);
     return Object.keys(errs).length === 0;

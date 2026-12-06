@@ -2012,6 +2012,8 @@ export interface Translations {
   invoiceItemCabinetRequired: string;
   invoiceItemShelfRequired: string;
   invoiceItemBinRequired: string;
+  invoiceItemLocationOptional: string;
+  invoiceItemNoLocation: string;
   // ── Invoice Payment ──────────────────────────────────
   invoicePaymentSectionTitle: string;
   invoicePaymentAdd: string;
@@ -3971,6 +3973,8 @@ export const translations: Record<Language, Translations> = {
     invoiceItemCabinetRequired: "Please select a cabinet",
     invoiceItemShelfRequired: "Please select a shelf",
     invoiceItemBinRequired: "Please select a bin",
+    invoiceItemLocationOptional: "Storage location — optional, can be set later from Storage",
+    invoiceItemNoLocation: "No location yet",
     invoicePaymentSectionTitle: "Payment History",
     invoicePaymentAdd: "Add Payment",
     invoicePaymentAddBtn: "Add",
@@ -6586,6 +6590,8 @@ export const translations: Record<Language, Translations> = {
     invoiceItemCabinetRequired: "Silakan pilih lemari",
     invoiceItemShelfRequired: "Silakan pilih rak",
     invoiceItemBinRequired: "Silakan pilih laci",
+    invoiceItemLocationOptional: "Lokasi penyimpanan — opsional, bisa diatur nanti di menu Penyimpanan",
+    invoiceItemNoLocation: "Belum ada lokasi",
     invoicePaymentSectionTitle: "Riwayat Pembayaran",
     invoicePaymentAdd: "Tambah Pembayaran",
     invoicePaymentAddBtn: "Tambah",
