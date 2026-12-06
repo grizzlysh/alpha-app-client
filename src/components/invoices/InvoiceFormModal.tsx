@@ -6,6 +6,7 @@ import {
   useForm,
   useFieldArray,
   Controller,
+  type SubmitErrorHandler,
   type SubmitHandler,
 } from "react-hook-form";
 import type { RootState } from "@/store";
@@ -27,6 +28,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Combobox } from "@/components/ui/combobox";
+import { LiveToastMessage } from "@/components/shared/LiveToastMessage";
 import { DateInput } from "@/components/ui/date-input";
 import {
   Dialog,
@@ -950,6 +952,16 @@ export function InvoiceFormModal({
     mutation.mutate(values);
   };
 
+  // Without this a failed check looks like a dead Save button: the red
+  // messages can be scrolled out of view.
+  const onInvalid: SubmitErrorHandler<FormValues> = (errors) => {
+    const itemTypedNotAdded = !!errors.details && fields.length === 0 && !!itemForm.medicineUuid;
+    toast.error(<LiveToastMessage getMessage={(t) => (itemTypedNotAdded ? t.invoiceItemNotAdded : t.formFixHighlighted)} />);
+    requestAnimationFrame(() => {
+      document.querySelector("#invoice-form [aria-invalid='true'], #invoice-form .text-destructive")?.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+  };
+
   return (
     <Dialog
       open
@@ -972,7 +984,7 @@ export function InvoiceFormModal({
         {/* Two-panel body */}
         <form
           id="invoice-form"
-          onSubmit={handleSubmit(onSubmit)}
+          onSubmit={handleSubmit(onSubmit, onInvalid)}
           className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden"
         >
           {/* ── Left panel — header fields ─────────────────────────────── */}

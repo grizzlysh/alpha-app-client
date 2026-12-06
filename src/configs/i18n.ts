@@ -2003,6 +2003,8 @@ export interface Translations {
   invoiceDueDateRequired: string;
   invoiceReceiveDateRequired: string;
   invoiceItemsIncompleteWarning: string;
+  formFixHighlighted: string;
+  invoiceItemNotAdded: string;
   invoiceItemCabinet: string;
   invoiceItemShelf: string;
   invoiceItemBin: string;
@@ -3960,6 +3962,8 @@ export const translations: Record<Language, Translations> = {
     invoiceDueDateRequired: "Due date is required",
     invoiceReceiveDateRequired: "Receive date is required",
     invoiceItemsIncompleteWarning: "Complete all item data (batch no., expiry date, price) before saving",
+    formFixHighlighted: "Some fields still need attention — see the red messages",
+    invoiceItemNotAdded: "The item is filled in but not added yet — press Add Item first",
     invoiceItemCabinet: "Cabinet",
     invoiceItemShelf: "Shelf",
     invoiceItemBin: "Bin",
@@ -6573,6 +6577,8 @@ export const translations: Record<Language, Translations> = {
     invoiceDueDateRequired: "Jatuh tempo wajib diisi",
     invoiceReceiveDateRequired: "Tanggal terima wajib diisi",
     invoiceItemsIncompleteWarning: "Lengkapi semua data item (no. batch, tanggal kadaluarsa, harga) sebelum menyimpan",
+    formFixHighlighted: "Masih ada isian yang perlu diperbaiki — lihat pesan merah",
+    invoiceItemNotAdded: "Item sudah diisi tapi belum ditambahkan — klik Tambah Item dulu",
     invoiceItemCabinet: "Lemari",
     invoiceItemShelf: "Rak",
     invoiceItemBin: "Laci",
