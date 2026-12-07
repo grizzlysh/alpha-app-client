@@ -15,6 +15,7 @@ const ACTION_LABELS: Record<string, keyof Translations> = {
   "business_parameters.update": "audit_business_parameters_update",
   "stock.update_price": "audit_stock_update_price",
   "stock.adjust": "audit_stock_adjust",
+  "stock.relocate": "audit_stock_relocate",
   "sales.cancel": "audit_sales_cancel",
   "sales.refund": "audit_sales_refund",
   "shifts.open": "audit_shifts_open",

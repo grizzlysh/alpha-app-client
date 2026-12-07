@@ -1,12 +1,13 @@
 import type { JSX, CSSProperties, RefObject } from "react";
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import { DndContext } from "@dnd-kit/core";
 import type { DragEndEvent, Modifier } from "@dnd-kit/core";
 import { useDraggable } from "@dnd-kit/core";
-import { GripVertical, RotateCw, Archive, Loader2 } from "lucide-react";
+import { GripVertical, RotateCw, Archive, Loader2, AlertTriangle } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { useLanguage } from "@/hooks/useLanguage";
 import type { InventoryCabinetNode, CanvasPosition, CabinetRotation } from "@/types/inventory";
+import { cabinetStats } from "@/components/inventory/inventoryUtils";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -51,7 +52,8 @@ export function computeMinDimensions(
 
   // 32 px horizontal padding + 12 px extra buffer; clamp ≥ 60 for buttons
   const minW = Math.max(60, Math.ceil(Math.max(nameW, codeW, shelvesW)) + 44);
-  // Fixed height: icon + 3 text lines + top-button zone + bottom-handle zone + gaps
+  // Fixed height: icon + 3 text lines + status line + top-button zone + bottom-handle zone + gaps.
+  // Kept at 100 so saved layouts never grow into their neighbours.
   const minH = 100;
 
   return { width: minW, height: minH };
@@ -218,6 +220,9 @@ interface DraggableCabinetProps {
   cabinet: InventoryCabinetNode;
   position: CanvasPosition;
   isSelected: boolean;
+  /** null = no search running; true/false = matches the search or not. */
+  isMatch: boolean | null;
+  editMode: boolean;
   canvasRef: RefObject<HTMLDivElement | null>;
   onCabinetClick: (cabinet: InventoryCabinetNode) => void;
   onRotateRequest: (
@@ -233,6 +238,9 @@ interface Props {
   cabinets: InventoryCabinetNode[];
   localPositions: Record<string, CanvasPosition>;
   selectedCabinetUuid: string | null;
+  /** Cabinets holding the searched medicine; null when no search is running. */
+  matchedCabinetUuids: Set<string> | null;
+  editMode: boolean;
   isLoading: boolean;
   onCabinetClick: (cabinet: InventoryCabinetNode) => void;
   onPositionChange: (uuid: string, pos: { posX: number; posY: number }) => void;
@@ -250,6 +258,8 @@ function DraggableCabinet({
   cabinet,
   position,
   isSelected,
+  isMatch,
+  editMode,
   canvasRef,
   onCabinetClick,
   onRotateRequest,
@@ -259,7 +269,9 @@ function DraggableCabinet({
   const { t } = useLanguage();
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: cabinet.uuid,
+    disabled: !editMode,
   });
+  const stats = useMemo(() => cabinetStats(cabinet), [cabinet]);
 
   // Compute per-cabinet minimum once; recompute only when text content changes
   const minDims = useMemo(
@@ -356,40 +368,54 @@ function DraggableCabinet({
     <div
       ref={setNodeRef}
       style={style}
+      role="button"
+      tabIndex={0}
+      aria-pressed={isSelected}
       onClick={() => onCabinetClick(cabinet)}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onCabinetClick(cabinet); } }}
       className={cn(
-        "rounded-lg border-2 flex flex-col items-center justify-center gap-0.5 select-none cursor-pointer transition-colors",
-        "bg-card dark:bg-card/80",
+        "rounded-lg border-2 flex flex-col items-center justify-center gap-0.5 select-none cursor-pointer transition-[border-color,box-shadow,opacity]",
+        "bg-card dark:bg-card/80 outline-none focus-visible:ring-2 focus-visible:ring-ring",
         isBlocked
           ? "border-destructive ring-2 ring-destructive/30 shadow-md"
           : isSelected
             ? "border-primary ring-2 ring-primary/30 shadow-md"
-            : "border-border hover:border-primary/50 hover:shadow-sm",
+            : isMatch
+              ? "border-amber-500 ring-4 ring-amber-400/30 shadow-md"
+              : "border-border hover:border-primary/50 hover:shadow-sm",
+        editMode && "border-dashed",
         isDragging && "opacity-80 shadow-xl",
+        isMatch === false && !isSelected && "opacity-35",
         cabinet.status === "INACTIVE" && "opacity-50"
       )}
     >
-      {/* Rotate — top left */}
-      <button
-        title={t.inventoryRotate}
-        className="absolute top-1 left-1 p-0.5 rounded hover:bg-muted text-muted-foreground transition-colors"
-        onClick={handleRotateClick}
-      >
-        <RotateCw size={11} />
-      </button>
+      {editMode && (
+        <>
+          {/* Rotate — top left */}
+          <button
+            type="button"
+            title={t.inventoryRotate}
+            aria-label={t.inventoryRotate}
+            className="absolute top-1 left-1 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            onClick={handleRotateClick}
+          >
+            <RotateCw size={14} />
+          </button>
 
-      {/* Drag handle — top right */}
-      <div
-        {...attributes}
-        {...listeners}
-        className="absolute top-1 right-1 cursor-grab active:cursor-grabbing p-0.5 rounded hover:bg-muted text-muted-foreground transition-colors"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <GripVertical size={11} />
-      </div>
+          {/* Drag handle — top right */}
+          <div
+            {...attributes}
+            {...listeners}
+            className="absolute top-1 right-1 cursor-grab rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:cursor-grabbing"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <GripVertical size={14} />
+          </div>
+        </>
+      )}
 
       {/* Content */}
-      <Archive size={16} className="text-muted-foreground" />
+      <Archive size={16} className={cn(stats.items > 0 ? "text-primary" : "text-muted-foreground")} />
       <span className="text-[11px] font-semibold text-center px-4 leading-tight mt-0.5 whitespace-nowrap">
         {cabinet.name}
       </span>
@@ -397,17 +423,34 @@ function DraggableCabinet({
       <span className="text-[9px] text-muted-foreground mt-0.5 whitespace-nowrap">
         {cabinet.shelves.length} {t.inventoryShelvesLabel}
       </span>
+      <span className="flex items-center gap-1 whitespace-nowrap">
+        <span className={cn("text-[9px]", stats.items > 0 ? "font-medium text-foreground" : "text-muted-foreground")}>
+          {stats.items} {t.inventoryItemCount}
+        </span>
+        {stats.expired > 0 && (
+          <span className="inline-flex items-center gap-0.5 rounded-full bg-red-500/10 px-1.5 text-[9px] font-medium text-red-600 dark:text-red-400">
+            <AlertTriangle size={9} />{stats.expired}
+          </span>
+        )}
+        {stats.expiring > 0 && (
+          <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/10 px-1.5 text-[9px] font-medium text-amber-600 dark:text-amber-400">
+            <AlertTriangle size={9} />{stats.expiring}
+          </span>
+        )}
+      </span>
 
-      {/* Resize handle — bottom right */}
-      <div
-        className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize flex items-end justify-end pb-0.5 pr-0.5"
-        onPointerDown={handleResizePointerDown}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <svg width="8" height="8" viewBox="0 0 8 8" className="text-muted-foreground/60">
-          <path d="M0 8L8 0M4 8L8 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      </div>
+      {editMode && (
+        /* Resize handle — bottom right */
+        <div
+          className="absolute bottom-0 right-0 flex h-5 w-5 cursor-se-resize items-end justify-end pb-1 pr-1"
+          onPointerDown={handleResizePointerDown}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <svg width="9" height="9" viewBox="0 0 8 8" className="text-muted-foreground">
+            <path d="M0 8L8 0M4 8L8 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        </div>
+      )}
     </div>
   );
 }
@@ -418,6 +461,8 @@ export function InventoryCanvas({
   cabinets,
   localPositions,
   selectedCabinetUuid,
+  matchedCabinetUuids,
+  editMode,
   isLoading,
   onCabinetClick,
   onPositionChange,
@@ -426,6 +471,17 @@ export function InventoryCanvas({
 }: Props): JSX.Element {
   const { t } = useLanguage();
   const canvasRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [viewportWidth, setViewportWidth] = useState<number | null>(null);
+
+  // Track the space available so the plan can shrink to fit on a phone.
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([entry]) => setViewportWidth(entry.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isLoading, cabinets.length]);
 
   // The floor plan keeps its saved pixel layout. On a screen narrower than the
   // layout, the canvas keeps this width and its wrapper scrolls sideways.
@@ -507,17 +563,32 @@ export function InventoryCanvas({
     );
   }
 
+  // Viewing: the whole plan is scaled down to fit the screen. Editing keeps
+  // real size (drag maths are in canvas pixels) and scrolls sideways instead.
+  const CANVAS_MARGIN = 24;
+  const scale = !editMode && viewportWidth && contentWidth > viewportWidth - CANVAS_MARGIN
+    ? Math.max(0.4, (viewportWidth - CANVAS_MARGIN) / contentWidth)
+    : 1;
+
   return (
     <DndContext modifiers={[snapModifier]} onDragEnd={handleDragEnd}>
-      <div className="overflow-x-auto">
+      <div ref={viewportRef} className={cn(scale < 1 ? "overflow-hidden" : "overflow-x-auto")}>
+      <div style={scale < 1 ? { height: CANVAS_HEIGHT * scale + CANVAS_MARGIN } : undefined}>
       <div
         ref={canvasRef}
-        className="relative bg-muted/20 overflow-hidden m-3 rounded-lg"
-        style={{ height: CANVAS_HEIGHT, minWidth: contentWidth }}
+        className={cn(
+          "relative overflow-hidden m-3 rounded-lg",
+          editMode ? "bg-primary/[0.03] ring-1 ring-dashed ring-primary/30" : "bg-muted/20"
+        )}
+        style={{
+          height: CANVAS_HEIGHT,
+          minWidth: contentWidth,
+          ...(scale < 1 && { width: contentWidth, transform: `scale(${scale})`, transformOrigin: "top left" }),
+        }}
       >
         {/* Dot-grid — full canvas coverage */}
         <div
-          className="absolute inset-0 pointer-events-none opacity-30 dark:opacity-20"
+          className={cn("absolute inset-0 pointer-events-none dark:opacity-20", editMode ? "opacity-60" : "opacity-30")}
           style={{
             backgroundImage: "radial-gradient(circle, hsl(var(--border)) 1px, transparent 1px)",
             backgroundSize: "20px 20px",
@@ -533,6 +604,8 @@ export function InventoryCanvas({
               cabinet={cabinet}
               position={pos}
               isSelected={selectedCabinetUuid === cabinet.uuid}
+              isMatch={matchedCabinetUuids ? matchedCabinetUuids.has(cabinet.uuid) : null}
+              editMode={editMode}
               canvasRef={canvasRef}
               onCabinetClick={onCabinetClick}
               onRotateRequest={onRotate}
@@ -543,6 +616,7 @@ export function InventoryCanvas({
             />
           );
         })}
+      </div>
       </div>
       </div>
     </DndContext>

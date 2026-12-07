@@ -8,7 +8,10 @@ export interface InventoryBinNode {
   name: string;
   code: string;
   status: string;
+  /** Batches in stock in this bin. */
   itemCount: number;
+  expiringCount: number;
+  expiredCount: number;
 }
 
 export interface InventoryShelfNode {
@@ -46,18 +49,44 @@ export interface InventoryBinItemDistributor {
   name: string;
 }
 
+/** One batch of a medicine in one place (a batch received twice is merged). */
 export interface InventoryBinItem {
   uuid: string;
+  /** Every stock detail of this batch; moving the batch moves them all. */
+  stockDetailUuids: string[];
   batchNumber: string;
   barcode: string;
   expiryDate: string;
   expiryStatus: ExpiryStatus;
-  quantityPieces: number;
   remainingPieces: number;
-  quantityBox: number;
   quantityPerBox: number;
   medicine: InventoryBinItemMedicine;
-  distributor: InventoryBinItemDistributor;
+  distributors: InventoryBinItemDistributor[];
+}
+
+// ── Locate (from GET /inventory/locate) ───────────────────────────────────────
+
+export interface InventoryLocationRef {
+  uuid: string;
+  name: string;
+  code: string;
+}
+
+export interface InventoryMedicineLocation {
+  cabinet: InventoryLocationRef;
+  shelf: InventoryLocationRef;
+  bin: InventoryLocationRef;
+  pieces: number;
+  nearestExpiry: string;
+  expiryStatus: ExpiryStatus;
+}
+
+export interface InventoryLocateResult {
+  medicine: InventoryBinItemMedicine;
+  totalPieces: number;
+  /** Stock with no bin yet. */
+  unplacedPieces: number;
+  locations: InventoryMedicineLocation[];
 }
 
 // ── Canvas local state ────────────────────────────────────────────────────────
@@ -78,4 +107,10 @@ export interface UpdateCabinetPositionPayload {
   width?: number;
   height?: number;
   rotation?: CabinetRotation;
+}
+
+export interface RelocateStockPayload {
+  stockDetailUuids: string[];
+  /** null takes the batches off any bin. */
+  binUuid: string | null;
 }

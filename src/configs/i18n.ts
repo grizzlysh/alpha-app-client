@@ -2156,6 +2156,39 @@ export interface Translations {
   inventoryBinsLabel: string;
   inventoryNoShelves: string;
   inventoryNoBins: string;
+  inventoryLocatePlaceholder: string;
+  inventoryLocateNoResult: string;
+  inventoryLocateNotPlaced: string;
+  inventoryLocateFoundIn: string;
+  inventoryLocateHint: string;
+  inventoryEditLayout: string;
+  inventoryDoneEditing: string;
+  inventoryEditHint: string;
+  inventoryDiscardChanges: string;
+  inventoryUnplacedButton: string;
+  inventoryUnplacedTitle: string;
+  inventoryUnplacedDesc: string;
+  inventoryUnplacedEmpty: string;
+  inventoryMoveBatch: string;
+  inventoryMoveTitle: string;
+  inventoryMoveSelected: string;
+  inventoryMoveTo: string;
+  inventoryRemoveFromBin: string;
+  inventoryMoveSuccess: string;
+  inventoryChooseCabinet: string;
+  inventoryChooseShelf: string;
+  inventoryChooseBin: string;
+  inventorySelectAll: string;
+  inventoryExpiringCount: string;
+  inventoryExpiredCount: string;
+  inventoryEmptyBin: string;
+  inventoryLegendExpiring: string;
+  inventoryLegendExpired: string;
+  inventoryLegendMatch: string;
+  inventorySelectCabinetPrompt: string;
+  inventoryAllCabinets: string;
+  inventoryBatchesInBin: string;
+  audit_stock_relocate: string;
   userTempPasswordTitle: string;
   userTempPasswordDesc: string;
   copy: string;
@@ -3973,7 +4006,7 @@ export const translations: Record<Language, Translations> = {
     invoiceItemCabinetRequired: "Please select a cabinet",
     invoiceItemShelfRequired: "Please select a shelf",
     invoiceItemBinRequired: "Please select a bin",
-    invoiceItemLocationOptional: "Storage location — optional, can be set later from Storage",
+    invoiceItemLocationOptional: "Storage location — optional, can be set later on the Inventory map",
     invoiceItemNoLocation: "No location yet",
     invoicePaymentSectionTitle: "Payment History",
     invoicePaymentAdd: "Add Payment",
@@ -4756,8 +4789,8 @@ export const translations: Record<Language, Translations> = {
     // Inventory page
     navInventory: "Inventory",
     inventorySubtitle: "Visualize and browse your pharmacy's physical storage layout",
-    inventoryCanvasTitle: "Warehouse Floor Plan",
-    inventorySelectBinPrompt: "Select a bin from the left panel to view its contents",
+    inventoryCanvasTitle: "Pharmacy Floor Plan",
+    inventorySelectBinPrompt: "Pick a bin to see what is in it",
     inventoryNoCabinets: "No cabinets found. Add cabinets in the Storage module first.",
     inventoryBinEmpty: "This bin has no items",
     inventoryBinItemsTitle: "Bin Contents",
@@ -4777,6 +4810,39 @@ export const translations: Record<Language, Translations> = {
     inventoryBinsLabel: "bins",
     inventoryNoShelves: "No shelves in this cabinet",
     inventoryNoBins: "No bins in this shelf",
+    inventoryLocatePlaceholder: "Find a medicine on the map (name, ingredient, barcode)",
+    inventoryLocateNoResult: "Not in stock",
+    inventoryLocateNotPlaced: "{n} with no location yet",
+    inventoryLocateFoundIn: "in {n} bin(s)",
+    inventoryLocateHint: "Matching cabinets and bins are highlighted",
+    inventoryEditLayout: "Edit layout",
+    inventoryDoneEditing: "Done",
+    inventoryEditHint: "Drag a cabinet by ⠿, rotate with ↻, resize from the bottom-right corner, then Save.",
+    inventoryDiscardChanges: "Discard",
+    inventoryUnplacedButton: "No location",
+    inventoryUnplacedTitle: "Stock with no location",
+    inventoryUnplacedDesc: "Batches received without a storage location. Tick them, then pick the bin they are in.",
+    inventoryUnplacedEmpty: "All stock has a location",
+    inventoryMoveBatch: "Move",
+    inventoryMoveTitle: "Move batch",
+    inventoryMoveSelected: "Move {n} batch(es)",
+    inventoryMoveTo: "Move to",
+    inventoryRemoveFromBin: "Take off this bin (no location)",
+    inventoryMoveSuccess: "Batch location updated",
+    inventoryChooseCabinet: "Choose cabinet",
+    inventoryChooseShelf: "Choose shelf",
+    inventoryChooseBin: "Choose bin",
+    inventorySelectAll: "Select all",
+    inventoryExpiringCount: "{n} expiring",
+    inventoryExpiredCount: "{n} expired",
+    inventoryEmptyBin: "Empty",
+    inventoryLegendExpiring: "Expiring soon",
+    inventoryLegendExpired: "Expired",
+    inventoryLegendMatch: "Search match",
+    inventorySelectCabinetPrompt: "Click a cabinet on the map to see its shelves and bins",
+    inventoryAllCabinets: "All cabinets",
+    inventoryBatchesInBin: "batch(es)",
+    audit_stock_relocate: "Moved a batch to another location",
     userTempPasswordTitle: "Temporary password",
     userTempPasswordDesc: "Give this password to the user. It is shown only once — they must change it on next login.",
     copy: "Copy",
@@ -6590,7 +6656,7 @@ export const translations: Record<Language, Translations> = {
     invoiceItemCabinetRequired: "Silakan pilih lemari",
     invoiceItemShelfRequired: "Silakan pilih rak",
     invoiceItemBinRequired: "Silakan pilih laci",
-    invoiceItemLocationOptional: "Lokasi penyimpanan — opsional, bisa diatur nanti di menu Penyimpanan",
+    invoiceItemLocationOptional: "Lokasi penyimpanan — opsional, bisa diatur nanti di denah Inventori",
     invoiceItemNoLocation: "Belum ada lokasi",
     invoicePaymentSectionTitle: "Riwayat Pembayaran",
     invoicePaymentAdd: "Tambah Pembayaran",
@@ -7373,10 +7439,10 @@ export const translations: Record<Language, Translations> = {
     // Inventory page
     navInventory: "Inventori",
     inventorySubtitle: "Visualisasikan dan telusuri tata letak penyimpanan fisik apotek Anda",
-    inventoryCanvasTitle: "Denah Gudang",
-    inventorySelectBinPrompt: "Pilih tempat penyimpanan dari panel kiri untuk melihat isinya",
+    inventoryCanvasTitle: "Denah Apotek",
+    inventorySelectBinPrompt: "Pilih laci untuk melihat isinya",
     inventoryNoCabinets: "Tidak ada lemari ditemukan. Tambahkan lemari di modul Penyimpanan terlebih dahulu.",
-    inventoryBinEmpty: "Tempat penyimpanan ini tidak memiliki item",
+    inventoryBinEmpty: "Laci ini kosong",
     inventoryBinItemsTitle: "Isi Tempat Penyimpanan",
     inventoryExpiryOk: "Baik",
     inventoryExpirySoon: "Segera Kadaluarsa",
@@ -7394,6 +7460,39 @@ export const translations: Record<Language, Translations> = {
     inventoryBinsLabel: "tempat",
     inventoryNoShelves: "Tidak ada rak di lemari ini",
     inventoryNoBins: "Tidak ada tempat penyimpanan di rak ini",
+    inventoryLocatePlaceholder: "Cari obat di denah (nama, kandungan, barcode)",
+    inventoryLocateNoResult: "Tidak ada di stok",
+    inventoryLocateNotPlaced: "{n} belum ada lokasi",
+    inventoryLocateFoundIn: "di {n} laci",
+    inventoryLocateHint: "Lemari dan laci yang berisi obat ini ditandai",
+    inventoryEditLayout: "Edit denah",
+    inventoryDoneEditing: "Selesai",
+    inventoryEditHint: "Geser lemari lewat ⠿, putar dengan ↻, ubah ukuran dari pojok kanan bawah, lalu Simpan.",
+    inventoryDiscardChanges: "Batalkan",
+    inventoryUnplacedButton: "Belum ada lokasi",
+    inventoryUnplacedTitle: "Stok belum ada lokasi",
+    inventoryUnplacedDesc: "Batch yang diterima tanpa lokasi. Centang batch-nya, lalu pilih laci tempat barang itu disimpan.",
+    inventoryUnplacedEmpty: "Semua stok sudah punya lokasi",
+    inventoryMoveBatch: "Pindahkan",
+    inventoryMoveTitle: "Pindahkan batch",
+    inventoryMoveSelected: "Pindahkan {n} batch",
+    inventoryMoveTo: "Pindahkan ke",
+    inventoryRemoveFromBin: "Lepas dari laci (belum ada lokasi)",
+    inventoryMoveSuccess: "Lokasi batch diperbarui",
+    inventoryChooseCabinet: "Pilih lemari",
+    inventoryChooseShelf: "Pilih rak",
+    inventoryChooseBin: "Pilih laci",
+    inventorySelectAll: "Pilih semua",
+    inventoryExpiringCount: "{n} hampir ED",
+    inventoryExpiredCount: "{n} sudah ED",
+    inventoryEmptyBin: "Kosong",
+    inventoryLegendExpiring: "Hampir ED",
+    inventoryLegendExpired: "Sudah ED",
+    inventoryLegendMatch: "Hasil cari",
+    inventorySelectCabinetPrompt: "Klik lemari di denah untuk melihat rak dan lacinya",
+    inventoryAllCabinets: "Semua lemari",
+    inventoryBatchesInBin: "batch",
+    audit_stock_relocate: "Memindahkan lokasi batch",
     userTempPasswordTitle: "Kata sandi sementara",
     userTempPasswordDesc: "Berikan kata sandi ini ke pengguna. Hanya ditampilkan sekali — pengguna wajib menggantinya saat login berikutnya.",
     copy: "Salin",
