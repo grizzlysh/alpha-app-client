@@ -664,6 +664,14 @@ Order, left → right:
 
 # Choice between a few modes
 - Big radio cards (icon + title + hint), as in the print-label modal — not a select.
+
+# Draggable / editable canvases (e.g. Inventory floor plan)
+- Open in view mode: nothing can be dragged, rotated or resized by accident.
+- An "Edit <what>" button (shown only with the update permission) switches to edit
+  mode: handles appear, cards get a dashed border.
+- Edit mode ends with "Batalkan" (discard to the saved state) or "Simpan".
+- In view mode on small screens, scale the canvas to fit the width; edit mode keeps
+  real size and scrolls.
 ```
 
 ---
