@@ -5,6 +5,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
+        brand: ["'Plus Jakarta Sans'", "ui-sans-serif", "system-ui", "sans-serif"],
         display: ["'Playfair Display'", "ui-serif", "Georgia", "Cambria", "serif"],
       },
       borderRadius: {
@@ -62,6 +63,10 @@ export default {
            Use as: from-brand-start via-brand-mid to-brand-end
            Hover:  hover:from-brand-hover-start hover:to-brand-hover-end
         ──────────────────────────────────────────────────────── */
+        logo: {
+          front:        "hsl(var(--logo-front))",
+          back:         "hsl(var(--logo-back))",
+        },
         brand: {
           start:        "hsl(var(--brand-start))",
           mid:          "hsl(var(--brand-mid))",

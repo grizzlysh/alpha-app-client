@@ -8,7 +8,6 @@ import {
   Loader2,
   Eye,
   EyeOff,
-  Pill,
   Moon,
   Sun,
   Languages,
@@ -31,6 +30,7 @@ import { cn } from "@/utils/cn";
 
 import { useLogin } from "@/hooks/useLogin";
 import { ForcePasswordChange } from "@/components/shared/ForcePasswordChange";
+import { EmaraMark } from "@/components/shared/EmaraMark";
 import { useTheme } from "@/hooks/useTheme";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -111,11 +111,9 @@ export default function LoginPage(): JSX.Element {
 
         {/* Logo */}
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm">
-            <Pill className="h-5 w-5" />
-          </div>
+          <EmaraMark tone="white" className="h-9" />
           <div>
-            <p className="text-base font-bold leading-none tracking-tight">
+            <p className="font-brand text-2xl font-semibold leading-none tracking-tight">
               {t.appName}
             </p>
             <p className="mt-0.5 text-xs text-white/55">{t.appSubtitle}</p>
@@ -160,10 +158,8 @@ export default function LoginPage(): JSX.Element {
         <header className="relative z-10 flex items-center justify-between px-6 py-5 lg:justify-end">
           {/* Mobile-only brand */}
           <div className="flex items-center gap-2 lg:hidden">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-brand-start to-brand-end shadow-sm">
-              <Pill className="h-4 w-4 text-white" />
-            </div>
-            <span className="text-sm font-semibold text-foreground">
+            <EmaraMark className="h-6" />
+            <span className="font-brand text-lg font-semibold leading-none tracking-tight text-foreground">
               {t.appName}
             </span>
           </div>

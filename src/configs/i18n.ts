@@ -2703,7 +2703,7 @@ const SUPPORTED_LANGUAGES: Language[] = ["en", "id"];
 
 export const translations: Record<Language, Translations> = {
   en: {
-    appName: "PharmaCare",
+    appName: "emara",
     appSubtitle: "Pharmacy Management System",
     featureHeadline: "Modern Pharmacy Management",
     featureDesc:
@@ -2735,7 +2735,7 @@ export const translations: Record<Language, Translations> = {
     unexpectedError: "An unexpected error occurred. Please try again.",
     showPassword: "Show password",
     hidePassword: "Hide password",
-    copyright: "© 2026 PharmaCare. All rights reserved.",
+    copyright: "© 2026 emara. All rights reserved.",
     switchToLight: "Switch to light mode",
     switchToDark: "Switch to dark mode",
     selectPharmacyTitle: "Select Pharmacy",
@@ -4144,7 +4144,7 @@ export const translations: Record<Language, Translations> = {
     labelBalance: "Balance",
     labelInitials: "Initials",
     labelOpeningBalance: "Opening balance",
-    labelPrintedOn: "Printed from PharmaCare ·",
+    labelPrintedOn: "Printed from emara ·",
     labelPage: "Page",
     labelNotes: "Notes",
     labelPeriod: "Period",
@@ -5353,7 +5353,7 @@ export const translations: Record<Language, Translations> = {
     printContentsPerBatch: "Name · batch · ED · price · stock · barcode",
   },
   id: {
-    appName: "PharmaCare",
+    appName: "emara",
     appSubtitle: "Sistem Manajemen Apotek",
     featureHeadline: "Manajemen Apotek Modern",
     featureDesc:
@@ -5385,7 +5385,7 @@ export const translations: Record<Language, Translations> = {
     unexpectedError: "Terjadi kesalahan yang tidak terduga. Silakan coba lagi.",
     showPassword: "Tampilkan kata sandi",
     hidePassword: "Sembunyikan kata sandi",
-    copyright: "© 2026 PharmaCare. Hak cipta dilindungi.",
+    copyright: "© 2026 emara. Hak cipta dilindungi.",
     switchToLight: "Ganti ke mode terang",
     switchToDark: "Ganti ke mode gelap",
     selectPharmacyTitle: "Pilih Apotek",
@@ -6794,7 +6794,7 @@ export const translations: Record<Language, Translations> = {
     labelBalance: "Sisa",
     labelInitials: "Paraf",
     labelOpeningBalance: "Saldo awal",
-    labelPrintedOn: "Dicetak dari PharmaCare ·",
+    labelPrintedOn: "Dicetak dari emara ·",
     labelPage: "Lembar",
     labelNotes: "Keterangan",
     labelPeriod: "Periode",

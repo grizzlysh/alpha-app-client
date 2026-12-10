@@ -1,9 +1,10 @@
 import type { JSX } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Layers, RefreshCw, Pill, ChevronLeft, ChevronRight, ChevronDown, Languages, Moon, Sun } from "lucide-react";
+import { Layers, RefreshCw, ChevronLeft, ChevronRight, ChevronDown, Languages, Moon, Sun } from "lucide-react";
 
 import { cn } from "@/utils/cn";
+import { EmaraMark } from "@/components/shared/EmaraMark";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useTheme } from "@/hooks/useTheme";
 import { toggleSidebar, setMobileSidebarOpen, toggleNavGroup } from "@/store/uiSlice";
@@ -82,12 +83,10 @@ export function Sidebar(): JSX.Element {
           collapsed && "md:justify-center md:px-0"
         )}
       >
-        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-start to-brand-end shadow-sm">
-          <Pill className="h-4 w-4 text-white" />
-        </div>
+        <EmaraMark className="h-6" />
         <span
           className={cn(
-            "truncate text-sm font-bold text-foreground",
+            "truncate font-brand text-lg font-semibold leading-none tracking-tight text-foreground",
             collapsed && "md:hidden"
           )}
         >

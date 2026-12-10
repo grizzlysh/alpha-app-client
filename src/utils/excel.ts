@@ -8,7 +8,7 @@ export type Cell = string | number | boolean | Date | null | undefined;
 export async function newWorkbook(): Promise<Workbook> {
   const { default: ExcelJS } = await import("exceljs");
   const wb = new ExcelJS.Workbook();
-  wb.creator = "PharmaCare";
+  wb.creator = "emara";
   wb.created = new Date();
   return wb;
 }

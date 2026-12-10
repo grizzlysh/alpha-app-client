@@ -54,6 +54,11 @@
        Rich forest green — vibrant, not sage
        Maps: from-brand-start via-brand-mid to-brand-end
     ──────────────────────────────────────────────────────── */
+    /* ── emara logo mark (EmaraMark) ─────────────────────── */
+    --logo-front:           143 48% 36%;           /* #308751 ribbon front */
+    --logo-back:            143 54% 20%;           /* #174D2C ribbon back  */
+    --logo-on-brand-back:   142 43% 82%;           /* back face on green panels */
+
     --brand-start:          142 52% 34%;           /* lush forest green    */
     --brand-mid:            140 56% 25%;           /* deep forest green    */
     --brand-end:            138 60% 18%;           /* dark forest green    */
@@ -138,6 +143,11 @@
     --ring:                 142 44% 46%;
 
     /* ── Brand Gradient (dark — rich deep green) ─────────── */
+    /* ── emara logo mark (dark) ──────────────────────────── */
+    --logo-front:           143 46% 56%;           /* #5BC283 */
+    --logo-back:            147 55% 37%;           /* #2A9058 */
+    --logo-on-brand-back:   142 43% 82%;
+
     --brand-start:          142 44% 26%;           /* dark rich green      */
     --brand-mid:            140 48% 19%;           /* deeper forest green  */
     --brand-end:            138 52% 13%;           /* very dark green      */
