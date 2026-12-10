@@ -1,10 +1,10 @@
-# CLAUDE.md — [Pharmacy Web App]
+# CLAUDE.md — [emara]
 
 ---
 
 ## 1. Project Overview
 
-- Name : [Pharmacy Web App]
+- Name : [emara]
 - Description : [A modern Pharmacy POS web application focused on pharmacy operations, medicine sales, inventory monitoring, prescriptions, and cashier workflows — Client Side]
 - Goal : [To provide pharmacists and pharmacy staff with a fast, responsive, and user-friendly system for managing daily pharmacy transactions, medicine inventory, prescriptions, and operational workflows efficiently.]
 - Target Users: [Pharmacists, cashiers, pharmacy staff, inventory managers, and pharmacy owners.]
