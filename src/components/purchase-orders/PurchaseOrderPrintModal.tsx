@@ -138,7 +138,7 @@ export function PurchaseOrderPrintModal({
             onBlur={() => setCopiesInput(String(copies))}
             className="w-20 rounded-xl"
           />
-          {copies > 1 && <p className="min-w-0 text-xs text-muted-foreground">{t.poCopiesHint}</p>}
+          {copies > 1 && <p className="min-w-0 truncate text-xs text-muted-foreground" title={t.poCopiesHint}>{t.poCopiesHint}</p>}
         </div>
 
         {/* Preview of the first sheet */}
