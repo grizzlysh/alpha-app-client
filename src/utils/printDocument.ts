@@ -148,7 +148,7 @@ export function printReceipt({
     </table>
     <div class="divider"></div>
     <p class="center muted">${slHtml("Pasien", "Patient")}: <span>${escapeHtml(nm(sale.customer.name))}</span></p>
-    <p class="center muted">${slHtml("Kasir", "Cashier")}: ${escapeHtml(cashierName)}</p>
+    <p class="center muted">${slHtml("Kasir", "Cashier")}: ${escapeHtml(nm(cashierName))}</p>
     <p class="center muted">Terima kasih atas kunjungan Anda</p>
     <p class="center muted" style="font-style:italic;font-size:0.9em;opacity:0.7">Thank you for your visit</p>
   `;

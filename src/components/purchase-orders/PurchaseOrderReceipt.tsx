@@ -86,7 +86,7 @@ export function PurchaseOrderReceipt({
           {headPharmacist && (
             <>
               <div style={{ fontSize: "18px", fontWeight: "bold", lineHeight: "1.3" }}>
-                {headPharmacist.name}
+                {nm(headPharmacist.name)}
               </div>
               <div style={{ fontSize: "10px", color: "#444", marginTop: "1px" }}>
                 SIP: {headPharmacist.practiceLicenseNumber}
@@ -227,7 +227,7 @@ export function PurchaseOrderReceipt({
           </div>
           {headPharmacist && (
             <>
-              <div style={{ fontWeight: "bold" }}>{headPharmacist.name}</div>
+              <div style={{ fontWeight: "bold" }}>{nm(headPharmacist.name)}</div>
               <div style={{ fontSize: "10px", color: "#444" }}>SIP: {headPharmacist.practiceLicenseNumber}</div>
             </>
           )}

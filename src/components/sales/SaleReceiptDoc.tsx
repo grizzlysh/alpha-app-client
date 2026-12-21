@@ -166,7 +166,7 @@ export function SaleReceiptDoc({
 
       {/* ── Footer ───────────────────────────────── */}
       <div style={{ textAlign: "center", fontSize: "11px", color: "#777", lineHeight: 1.6 }}>
-        <div>{sl(ID.posReceiptCashierLabel, EN.posReceiptCashierLabel)}: {cashierName}</div>
+        <div>{sl(ID.posReceiptCashierLabel, EN.posReceiptCashierLabel)}: {nm(cashierName)}</div>
         <div style={{ marginTop: "6px" }}>{ID.saleDocThankYouVisit}</div>
         <div style={{ fontStyle: "italic", fontSize: "0.9em", opacity: 0.7 }}>{EN.saleDocThankYouVisit}</div>
       </div>

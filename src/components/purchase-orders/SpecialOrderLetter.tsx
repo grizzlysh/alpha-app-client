@@ -97,7 +97,7 @@ export function SpecialOrderLetter({ kind, order, printData, copyLabel }: Specia
       <div>Yang bertanda tangan di bawah ini:</div>
       <Fields
         rows={[
-          ["Nama", apj?.name ?? ""],
+          ["Nama", apj ? nm(apj.name) : ""],
           ["Jabatan", "Apoteker Penanggung Jawab"],
           ["Nomor SIPA", apj?.practiceLicenseNumber ?? ""],
         ]}
@@ -133,7 +133,7 @@ export function SpecialOrderLetter({ kind, order, printData, copyLabel }: Specia
               <td style={{ ...cell, textAlign: "center" }}>{i + 1}</td>
               <td style={{ ...cell, fontWeight: "bold" }}>{nm(d.medicine.name)}</td>
               <td style={cell}>
-                {d.medicine.ingredients.map((ing) => (ing.strength ? `${ing.name} ${ing.strength}` : ing.name)).join(", ") || "-"}
+                {d.medicine.ingredients.map((ing) => (ing.strength ? `${nm(ing.name)} ${ing.strength}` : nm(ing.name))).join(", ") || "-"}
               </td>
               <td style={cell}>{d.medicine.shape?.name ?? "-"}</td>
               <td style={cell}>{d.unit}</td>
@@ -162,7 +162,7 @@ export function SpecialOrderLetter({ kind, order, printData, copyLabel }: Specia
           </div>
           <div>Apoteker Penanggung Jawab,</div>
           <div style={{ height: "24mm", fontSize: "10px", color: "#777", paddingTop: "8mm" }}>(tanda tangan &amp; stempel apotek)</div>
-          <div style={{ fontWeight: "bold", textDecoration: "underline" }}>{apj?.name ?? "...................................."}</div>
+          <div style={{ fontWeight: "bold", textDecoration: "underline" }}>{apj ? nm(apj.name) : "...................................."}</div>
           <div>SIPA: {apj?.practiceLicenseNumber ?? ".................."}</div>
         </div>
       </div>
