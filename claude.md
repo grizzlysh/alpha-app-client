@@ -662,6 +662,15 @@ Order, left → right:
   <input type="checkbox">. size="sm" for dense lists; `indeterminate` for
   "some of a group" (select-all headers, permission groups).
 
+# Names (NAME_DISPLAY_CASE)
+- Every stored name (medicine, distributor, patient, doctor, user, ingredient)
+  follows the pharmacy's name setting — on screen, in drop-downs and in prints.
+- Screen text: className="name-case". Drop-down labels and print/HTML documents:
+  useNameFormat() → fmt(name) (doctors: fmt(name, { doctor: true })), or
+  formatName(name, currentNameCase()) outside React.
+- Format only the name: codes, numbers, strengths and role labels stay as they are,
+  e.g. `${fmt(u.name)} · ${t.roleTypeHeadPharmacist}`. Option values stay raw.
+
 # Choice between a few modes
 - Big radio cards (icon + title + hint), as in the print-label modal — not a select.
 
