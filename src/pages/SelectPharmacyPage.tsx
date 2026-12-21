@@ -52,9 +52,14 @@ export default function SelectPharmacyPage(): JSX.Element {
   const [searchFocused, setSearchFocused] = useState(false);
   const [redirectReason, setRedirectReason] = useState<string | null>(null);
 
+  // Auto-select a lone pharmacy once. If it fails (e.g. no Head Pharmacist yet),
+  // don't try again: every retry would show the same error toast, forever.
+  const autoSelectTried = useRef(false);
   useEffect(() => {
     const isPlatformUser = user !== null && user.platformRole !== null;
+    if (autoSelectTried.current) return;
     if (!isPlatformUser && pharmacies.length === 1 && !isSelecting) {
+      autoSelectTried.current = true;
       select(pharmacies[0].uuid);
     }
   }, [user, pharmacies, isSelecting, select]);

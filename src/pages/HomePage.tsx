@@ -57,10 +57,15 @@ export default function HomePage(): JSX.Element {
     document.title = `${t.selectPharmacyTitle} — ${t.appName}`;
   }, [t.selectPharmacyTitle, t.appName]);
 
+  // Auto-select a lone pharmacy once. If it fails (e.g. no Head Pharmacist yet),
+  // don't try again: every retry would show the same error toast, forever.
+  const autoSelectTried = useRef(false);
   useEffect(() => {
     const isPlatformUser = user !== null && user.platformRole !== null;
     const isOwner = pharmacies.length === 1 && pharmacies[0].role?.type === "OWNER";
+    if (autoSelectTried.current) return;
     if (!isPlatformUser && !isOwner && !pharmacySelected && pharmacies.length === 1 && !isSelecting) {
+      autoSelectTried.current = true;
       select(pharmacies[0].uuid);
     }
   }, [user, pharmacySelected, pharmacies, isSelecting, select]);
