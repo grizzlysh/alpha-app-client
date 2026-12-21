@@ -209,8 +209,8 @@ export function PrescriptionFormModal({
 
   const patientOptions = useMemo(
     () =>
-      (patientsData?.data ?? []).map((c) => ({ value: c.uuid, label: c.name })),
-    [patientsData]
+      (patientsData?.data ?? []).map((c) => ({ value: c.uuid, label: fmt(c.name) })),
+    [fmt, patientsData]
   );
 
   const doctorOptions = useMemo(
@@ -225,8 +225,8 @@ export function PrescriptionFormModal({
   );
 
   const medicineOptions = useMemo(
-    () => (medicinesData?.data ?? []).map((m) => ({ value: m.name, label: m.name })),
-    [medicinesData]
+    () => (medicinesData?.data ?? []).map((m) => ({ value: m.name, label: fmt(m.name) })),
+    [fmt, medicinesData]
   );
 
   const todayIso = new Date().toISOString().split("T")[0];
@@ -388,7 +388,7 @@ export function PrescriptionFormModal({
                       onValueChange={field.onChange}
                       options={
                         fromVisit && !patientOptions.some((o) => o.value === fromVisit.customerUuid)
-                          ? [{ value: fromVisit.customerUuid, label: fromVisit.customerName }, ...patientOptions]
+                          ? [{ value: fromVisit.customerUuid, label: fmt(fromVisit.customerName) }, ...patientOptions]
                           : patientOptions
                       }
                       placeholder={t.prescriptionPatientPlaceholder}

@@ -21,6 +21,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useNameFormat } from "@/hooks/useNameFormat";
 import { getApiErrorMessage } from "@/utils/apiError";
 import { LiveToastMessage } from "@/components/shared/LiveToastMessage";
 import { createPrescription } from "@/service/prescriptionService";
@@ -69,6 +70,7 @@ export function PosPrescriptionModal({
 }: PosPrescriptionModalProps): JSX.Element {
   const queryClient = useQueryClient();
   const { t, language } = useLanguage();
+  const fmt = useNameFormat();
 
   const { data: doctorsData } = useQuery({
     queryKey: ["doctors-dropdown"],
@@ -81,10 +83,10 @@ export function PosPrescriptionModal({
       { value: "", label: `— ${t.prescriptionDoctorPlaceholder} —` },
       ...(doctorsData?.data ?? []).map((d) => ({
         value: d.uuid,
-        label: d.clinicName ? `${d.name} (${d.clinicName})` : d.name,
+        label: d.clinicName ? `${fmt(d.name, { doctor: true })} (${d.clinicName})` : fmt(d.name, { doctor: true }),
       })),
     ],
-    [doctorsData, t]
+    [fmt, doctorsData, t]
   );
 
   const todayIso = new Date().toISOString().split("T")[0];

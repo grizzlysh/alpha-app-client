@@ -38,6 +38,7 @@ import {
 import { useSelector } from "react-redux";
 import type { RootState } from "@/store";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useNameFormat } from "@/hooks/useNameFormat";
 import type { Translations } from "@/configs/i18n";
 import { getApiErrorMessage } from "@/utils/apiError";
 import type {
@@ -128,6 +129,7 @@ export function StockDisposalFormModal({
 }: StockDisposalFormModalProps): JSX.Element {
   const queryClient = useQueryClient();
   const { t, language } = useLanguage();
+  const fmt = useNameFormat();
   const pharmacyUuid = useSelector((state: RootState) => state.auth.currentPharmacy?.uuid);
   const onSuccessRef = useRef(onSuccess);
   onSuccessRef.current = onSuccess;
@@ -234,9 +236,9 @@ export function StockDisposalFormModal({
   const signerOptions = useMemo(
     () => [
       { value: "", label: t.sdSelectSignedBy },
-      ...(usersData?.data ?? []).map((u) => ({ value: u.uuid, label: u.name })),
+      ...(usersData?.data ?? []).map((u) => ({ value: u.uuid, label: fmt(u.name) })),
     ],
-    [usersData?.data, t.sdSelectSignedBy]
+    [fmt, usersData?.data, t.sdSelectSignedBy]
   );
 
   const isAddFormVisible = selectedDetail !== null;

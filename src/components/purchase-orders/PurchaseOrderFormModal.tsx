@@ -32,6 +32,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useNameFormat } from "@/hooks/useNameFormat";
 import type { Translations } from "@/configs/i18n";
 import { getApiErrorMessage } from "@/utils/apiError";
 import type {
@@ -393,6 +394,7 @@ export function PurchaseOrderFormModal({
 }: PurchaseOrderFormModalProps): JSX.Element {
   const queryClient = useQueryClient();
   const { t, language } = useLanguage();
+  const fmt = useNameFormat();
 
   const onSuccessRef = useRef(onSuccess);
   onSuccessRef.current = onSuccess;
@@ -456,8 +458,8 @@ export function PurchaseOrderFormModal({
   });
 
   const distributorOptions = useMemo(
-    () => (distributorsData?.data ?? []).map((d) => ({ value: d.uuid, label: d.name })),
-    [distributorsData?.data]
+    () => (distributorsData?.data ?? []).map((d) => ({ value: d.uuid, label: fmt(d.name) })),
+    [fmt, distributorsData?.data]
   );
 
   const medicines = useMemo(
@@ -470,9 +472,9 @@ export function PurchaseOrderFormModal({
     () =>
       medicines.map((m) => ({
         value: m.uuid,
-        label: isSpecialOrderLetter(m.orderLetterKind) ? `${m.name} · ${orderLetterKindLabel(m.orderLetterKind, t)}` : m.name,
+        label: isSpecialOrderLetter(m.orderLetterKind) ? `${fmt(m.name)} · ${orderLetterKindLabel(m.orderLetterKind, t)}` : fmt(m.name),
       })),
-    [medicines, t]
+    [fmt, medicines, t]
   );
 
   // The letter this order is: the kind of its items (all the same).
@@ -487,10 +489,10 @@ export function PurchaseOrderFormModal({
       { value: "", label: t.poSelectSignedBy },
       ...(usersData?.data ?? []).filter((u) => !orderKind || !isSpecialOrderLetter(orderKind) || u.isHeadPharmacist).map((u) => ({
         value: u.uuid,
-        label: u.isHeadPharmacist ? `${u.name} · ${t.roleTypeHeadPharmacist}` : u.name,
+        label: u.isHeadPharmacist ? `${fmt(u.name)} · ${t.roleTypeHeadPharmacist}` : fmt(u.name),
       })),
     ],
-    [usersData?.data, t.poSelectSignedBy, t.roleTypeHeadPharmacist, orderKind]
+    [fmt, usersData?.data, t.poSelectSignedBy, t.roleTypeHeadPharmacist, orderKind]
   );
 
   // ── Item sub-form handlers ──────────────────────────────────────────────────

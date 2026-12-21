@@ -816,9 +816,9 @@ export function InvoiceFormModal({
       { value: "", label: t.invoiceSelectSignedBy },
       ...(usersData?.data ?? [])
         .filter((u) => !specialDelivery || u.isHeadPharmacist)
-        .map((u) => ({ value: u.uuid, label: u.isHeadPharmacist ? `${u.name} · ${t.roleTypeHeadPharmacist}` : u.name })),
+        .map((u) => ({ value: u.uuid, label: u.isHeadPharmacist ? `${fmt(u.name)} · ${t.roleTypeHeadPharmacist}` : fmt(u.name) })),
     ],
-    [usersData?.data, t.invoiceSelectSignedBy, t.roleTypeHeadPharmacist, specialDelivery]
+    [fmt, usersData?.data, t.invoiceSelectSignedBy, t.roleTypeHeadPharmacist, specialDelivery]
   );
   // Drop a receiver who may no longer receive this delivery.
   const watchedSigner = watch("signedByUuid");

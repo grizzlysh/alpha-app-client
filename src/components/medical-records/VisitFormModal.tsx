@@ -31,6 +31,7 @@ import { DateInput } from "@/components/ui/date-input";
 import { FormSectionLabel } from "./FormSection";
 import { LiveToastMessage } from "@/components/shared/LiveToastMessage";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useNameFormat } from "@/hooks/useNameFormat";
 import { createVisit, updateVisit } from "@/service/medicalRecordService";
 import { getDoctorsDropdown } from "@/service/doctorService";
 import { getApiErrorMessage } from "@/utils/apiError";
@@ -75,6 +76,7 @@ export function VisitFormModal({
   onSuccess,
 }: VisitFormModalProps): JSX.Element {
   const { t, language } = useLanguage();
+  const fmt = useNameFormat();
   const queryClient = useQueryClient();
   const isEdit = Boolean(visit);
 
@@ -131,7 +133,7 @@ export function VisitFormModal({
 
   const doctorOptions = [
     { value: "", label: `— ${t.medicalRecordVisitDoctorPlaceholder} —` },
-    ...(doctorsData?.data ?? []).map((d) => ({ value: d.uuid, label: d.name })),
+    ...(doctorsData?.data ?? []).map((d) => ({ value: d.uuid, label: fmt(d.name, { doctor: true }) })),
   ];
 
   const createMutation = useMutation({

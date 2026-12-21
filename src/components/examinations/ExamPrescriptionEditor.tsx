@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ComboboxCreatable } from "@/components/ui/combobox-creatable";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useNameFormat } from "@/hooks/useNameFormat";
 import { getMedicinesDropdown } from "@/service/medicineService";
 import { checkExamAllergies } from "@/service/examinationService";
 import { cn } from "@/utils/cn";
@@ -52,11 +53,12 @@ export function ExamPrescriptionEditor({
   disabled,
 }: ExamPrescriptionEditorProps): JSX.Element {
   const { t } = useLanguage();
+  const fmt = useNameFormat();
 
   const { data: medicines } = useQuery({ queryKey: ["medicines-dropdown"], queryFn: getMedicinesDropdown });
   const medicineOptions = useMemo(
-    () => (medicines?.data ?? []).map((m) => ({ value: m.name, label: m.name })),
-    [medicines]
+    () => (medicines?.data ?? []).map((m) => ({ value: m.name, label: fmt(m.name) })),
+    [fmt, medicines]
   );
 
   // Live allergy screening on the server (it also knows each medicine's ingredients).

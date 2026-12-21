@@ -98,7 +98,7 @@ export function OpeningStockImportModal({ onClose }: { onClose: () => void }): J
             onValueChange={setSignedByUuid}
             options={(signers?.data ?? []).map((u) => ({
               value: u.uuid,
-              label: u.isHeadPharmacist ? `${u.name} · ${t.roleTypeHeadPharmacist}` : u.name,
+              label: u.isHeadPharmacist ? `${fmt(u.name)} · ${t.roleTypeHeadPharmacist}` : fmt(u.name),
             }))}
             placeholder={t.poSelectSignedBy}
             className="rounded-xl"

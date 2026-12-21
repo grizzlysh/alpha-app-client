@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Combobox } from "@/components/ui/combobox";
 import type { RootState } from "@/store";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useNameFormat } from "@/hooks/useNameFormat";
 import { useCan } from "@/hooks/usePermission";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useTablePageState } from "@/hooks/useTablePageState";
@@ -43,6 +44,7 @@ type ModalState =
 
 export default function PurchaseOrdersPage(): JSX.Element {
   const { t } = useLanguage();
+  const fmt = useNameFormat();
   const can = useCan();
   const pharmacyUuid = useSelector((state: RootState) => state.auth.currentPharmacy?.uuid);
   const pageTitleRef = useScrollAwareTitle();
@@ -65,7 +67,7 @@ export default function PurchaseOrdersPage(): JSX.Element {
     { value: "all", label: `${t.poFilterDistributor}: ${t.filterAll}` },
     ...(distributorsData?.data ?? []).map((d) => ({
       value: d.uuid,
-      label: d.name,
+      label: fmt(d.name),
     })),
   ];
 

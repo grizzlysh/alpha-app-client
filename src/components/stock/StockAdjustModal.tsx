@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useNameFormat } from "@/hooks/useNameFormat";
 import type { Translations } from "@/configs/i18n";
 import { getApiErrorMessage } from "@/utils/apiError";
 import type { Stock, StockDetail } from "@/types/stock";
@@ -62,6 +63,7 @@ export function StockAdjustModal({
 }: StockAdjustModalProps): JSX.Element {
   const queryClient = useQueryClient();
   const { t, language } = useLanguage();
+  const fmt = useNameFormat();
   const schema = useMemo(() => makeSchema(t), [t]);
   const onSuccessRef = useRef(onSuccess);
   onSuccessRef.current = onSuccess;
@@ -84,7 +86,7 @@ export function StockAdjustModal({
 
   const userOptions = (usersData?.data ?? []).map((u) => ({
     value: u.uuid,
-    label: u.name,
+    label: fmt(u.name),
   }));
 
   const mutation = useMutation({

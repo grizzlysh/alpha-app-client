@@ -570,9 +570,9 @@ export function StockReturnFormModal({
   const signerOptions = useMemo(
     () => [
       { value: "", label: t.srSelectSignedBy },
-      ...(usersData?.data ?? []).map((u) => ({ value: u.uuid, label: u.name })),
+      ...(usersData?.data ?? []).map((u) => ({ value: u.uuid, label: fmt(u.name) })),
     ],
-    [usersData?.data, t.srSelectSignedBy]
+    [fmt, usersData?.data, t.srSelectSignedBy]
   );
 
   const invoiceSearchResults = invoiceSearchData?.data ?? [];
