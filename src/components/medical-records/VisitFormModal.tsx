@@ -32,6 +32,7 @@ import { FormSectionLabel } from "./FormSection";
 import { LiveToastMessage } from "@/components/shared/LiveToastMessage";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useNameFormat } from "@/hooks/useNameFormat";
+import { usePatientCare } from "@/hooks/usePatientCare";
 import { createVisit, updateVisit } from "@/service/medicalRecordService";
 import { getDoctorsDropdown } from "@/service/doctorService";
 import { getApiErrorMessage } from "@/utils/apiError";
@@ -56,11 +57,21 @@ function buildSchema(t: { medicalRecordVisitDateRequired: string; medicalRecordV
     temperatureCelsius: z.string().trim().optional(),
     pulsePerMinute: z.string().trim().optional(),
     oxygenSaturation: z.string().trim().optional(),
+    bloodGlucose: z.string().trim().optional(),
+    cholesterol: z.string().trim().optional(),
+    uricAcid: z.string().trim().optional(),
     doctorUuid: z.string().optional(),
   });
 }
 
 type FormValues = z.infer<ReturnType<typeof buildSchema>>;
+
+/** Optional health-check results, all in mg/dL. */
+const LAB_FIELDS: { name: "bloodGlucose" | "cholesterol" | "uricAcid"; labelKey: "vitalBloodGlucose" | "vitalCholesterol" | "vitalUricAcid"; step: string; placeholder: string }[] = [
+  { name: "bloodGlucose", labelKey: "vitalBloodGlucose", step: "1", placeholder: "100" },
+  { name: "cholesterol", labelKey: "vitalCholesterol", step: "1", placeholder: "180" },
+  { name: "uricAcid", labelKey: "vitalUricAcid", step: "0.1", placeholder: "5.5" },
+];
 
 export interface VisitFormModalProps {
   customerUuid: string;
@@ -79,6 +90,8 @@ export function VisitFormModal({
   const fmt = useNameFormat();
   const queryClient = useQueryClient();
   const isEdit = Boolean(visit);
+  // Without a doctor's practice this is a health check: no doctor, complaint or assessment.
+  const isClinic = usePatientCare().atLeast("CLINIC");
 
   const schema = buildSchema(t);
 
@@ -102,6 +115,9 @@ export function VisitFormModal({
       temperatureCelsius: visit?.temperatureCelsius != null ? String(visit.temperatureCelsius) : "",
       pulsePerMinute: visit?.pulsePerMinute != null ? String(visit.pulsePerMinute) : "",
       oxygenSaturation: visit?.oxygenSaturation != null ? String(visit.oxygenSaturation) : "",
+      bloodGlucose: visit?.bloodGlucose != null ? String(visit.bloodGlucose) : "",
+      cholesterol: visit?.cholesterol != null ? String(visit.cholesterol) : "",
+      uricAcid: visit?.uricAcid != null ? String(Number(visit.uricAcid)) : "",
       doctorUuid: visit?.doctor?.uuid ?? "",
     },
   });
@@ -121,6 +137,9 @@ export function VisitFormModal({
       temperatureCelsius: visit?.temperatureCelsius != null ? String(visit.temperatureCelsius) : "",
       pulsePerMinute: visit?.pulsePerMinute != null ? String(visit.pulsePerMinute) : "",
       oxygenSaturation: visit?.oxygenSaturation != null ? String(visit.oxygenSaturation) : "",
+      bloodGlucose: visit?.bloodGlucose != null ? String(visit.bloodGlucose) : "",
+      cholesterol: visit?.cholesterol != null ? String(visit.cholesterol) : "",
+      uricAcid: visit?.uricAcid != null ? String(Number(visit.uricAcid)) : "",
       doctorUuid: visit?.doctor?.uuid ?? "",
     });
   }, [visit, form]);
@@ -167,6 +186,12 @@ export function VisitFormModal({
 
   const isPending = createMutation.isPending || updateMutation.isPending;
 
+  function labValue(raw: string | undefined, parse: (v: string) => number): number | null | undefined {
+    const n = raw ? parse(raw.replace(",", ".")) : NaN;
+    if (Number.isFinite(n)) return n;
+    return isEdit ? null : undefined;
+  }
+
   function onSubmit(values: FormValues): void {
     const payload: CreateVisitPayload = {
       // Noon local time, so the stored date never shifts a day across time zones.
@@ -182,8 +207,19 @@ export function VisitFormModal({
       temperatureCelsius: values.temperatureCelsius ? parseFloat(values.temperatureCelsius) : undefined,
       pulsePerMinute: values.pulsePerMinute ? parseInt(values.pulsePerMinute, 10) : undefined,
       oxygenSaturation: values.oxygenSaturation ? parseInt(values.oxygenSaturation, 10) : undefined,
+      // Lab results are optional; clearing one on edit removes it.
+      bloodGlucose: labValue(values.bloodGlucose, parseInt),
+      cholesterol: labValue(values.cholesterol, parseInt),
+      uricAcid: labValue(values.uricAcid, parseFloat),
       doctorUuid: values.doctorUuid || undefined,
     };
+    if (!isClinic) {
+      payload.chiefComplaint = undefined;
+      payload.findings = undefined;
+      payload.diagnosis = undefined;
+      payload.advice = undefined;
+      payload.doctorUuid = undefined;
+    }
 
     if (isEdit) {
       updateMutation.mutate(payload);
@@ -196,7 +232,11 @@ export function VisitFormModal({
     <Dialog open onOpenChange={(open) => !open && !isPending && onClose()}>
       <DialogContent className="sm:max-h-[90vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{isEdit ? t.medicalRecordVisitEdit : t.medicalRecordVisitAdd}</DialogTitle>
+          <DialogTitle>
+            {isClinic
+              ? isEdit ? t.medicalRecordVisitEdit : t.medicalRecordVisitAdd
+              : isEdit ? t.healthCheckEdit : t.healthCheckAdd}
+          </DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
@@ -222,25 +262,28 @@ export function VisitFormModal({
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="doctorUuid"
-                render={({ field }) => (
-                  <FormItem className="sm:col-span-2">
-                    <FormLabel>{t.medicalRecordVisitDoctor}</FormLabel>
-                    <FormControl>
-                      <Combobox
-                        value={field.value ?? ""}
-                        onValueChange={field.onChange}
-                        options={doctorOptions}
-                        placeholder={t.medicalRecordVisitDoctorPlaceholder}
-                        className="h-10 w-full rounded-xl text-sm"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {isClinic && (
+                <FormField
+                  control={form.control}
+                  name="doctorUuid"
+                  render={({ field }) => (
+                    <FormItem className="sm:col-span-2">
+                      <FormLabel>{t.medicalRecordVisitDoctor}</FormLabel>
+                      <FormControl>
+                        <Combobox
+                          value={field.value ?? ""}
+                          onValueChange={field.onChange}
+                          options={doctorOptions}
+                          placeholder={t.medicalRecordVisitDoctorPlaceholder}
+                          className="h-10 w-full rounded-xl text-sm"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+              {isClinic && (
                 <FormField
                   control={form.control}
                   name="chiefComplaint"
@@ -254,6 +297,7 @@ export function VisitFormModal({
                     </FormItem>
                   )}
                 />
+              )}
             </div>
 
             <div className="space-y-4">
@@ -391,47 +435,76 @@ export function VisitFormModal({
             </div>
 
             <div className="space-y-4">
-              <FormSectionLabel>{t.medicalRecordVisitSectionAssessment}</FormSectionLabel>
+              <FormSectionLabel>{t.vitalSectionLab}</FormSectionLabel>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {LAB_FIELDS.map((lab) => (
+                  <FormField
+                    key={lab.name}
+                    control={form.control}
+                    name={lab.name}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t[lab.labelKey]}</FormLabel>
+                        <FormControl>
+                          <div className="relative">
+                            <Input {...field} type="number" step={lab.step} inputMode="decimal" className="h-10 rounded-xl pr-16" placeholder={lab.placeholder} />
+                            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">mg/dL</span>
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <FormSectionLabel>{isClinic ? t.medicalRecordVisitSectionAssessment : t.medicalRecordVisitNotesLabel}</FormSectionLabel>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-                <FormField
-                  control={form.control}
-                  name="findings"
-                  render={({ field }) => (
-                    <FormItem className="sm:col-span-4">
-                      <FormLabel>{t.examFindings}</FormLabel>
-                      <FormControl>
-                        <Textarea {...field} placeholder={t.examFindingsPlaceholder} rows={2} className="resize-none rounded-xl" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="diagnosis"
-                  render={({ field }) => (
-                    <FormItem className="sm:col-span-4">
-                      <FormLabel>{t.medicalRecordVisitDiagnosis}</FormLabel>
-                      <FormControl>
-                        <Textarea {...field} placeholder={t.medicalRecordVisitDiagnosisPlaceholder} rows={2} className="resize-none rounded-xl" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="advice"
-                  render={({ field }) => (
-                    <FormItem className="sm:col-span-4">
-                      <FormLabel>{t.examAdvice}</FormLabel>
-                      <FormControl>
-                        <Textarea {...field} placeholder={t.examAdvicePlaceholder} rows={2} className="resize-none rounded-xl" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {isClinic && (
+                  <>
+                    <FormField
+                      control={form.control}
+                      name="findings"
+                      render={({ field }) => (
+                        <FormItem className="sm:col-span-4">
+                          <FormLabel>{t.examFindings}</FormLabel>
+                          <FormControl>
+                            <Textarea {...field} placeholder={t.examFindingsPlaceholder} rows={2} className="resize-none rounded-xl" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="diagnosis"
+                      render={({ field }) => (
+                        <FormItem className="sm:col-span-4">
+                          <FormLabel>{t.medicalRecordVisitDiagnosis}</FormLabel>
+                          <FormControl>
+                            <Textarea {...field} placeholder={t.medicalRecordVisitDiagnosisPlaceholder} rows={2} className="resize-none rounded-xl" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="advice"
+                      render={({ field }) => (
+                        <FormItem className="sm:col-span-4">
+                          <FormLabel>{t.examAdvice}</FormLabel>
+                          <FormControl>
+                            <Textarea {...field} placeholder={t.examAdvicePlaceholder} rows={2} className="resize-none rounded-xl" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </>
+                )}
                 <FormField
                   control={form.control}
                   name="notes"

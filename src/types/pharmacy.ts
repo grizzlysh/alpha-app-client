@@ -1,4 +1,5 @@
 import type { RecordStatus } from "@/types/role";
+import type { PatientCareMode } from "@/utils/patientCare";
 
 export type PharmacyCategory = "APOTEK" | "KLINIK" | "RUMAH_SAKIT" | "PUSKESMAS";
 
@@ -57,6 +58,8 @@ export interface CreatePharmacyPayload {
   address: string;
   location: string;
   email?: string;
+  /** Patient services for an APOTEK; other categories always get every service. */
+  patientCareMode?: PatientCareMode;
   license?: { licenseNumber: string; validFrom: string; validUntil: string };
   owner?: PharmacyOwnerInput;
   /** Start from this pharmacy's medicines, classifications and parameters instead of the default template. */

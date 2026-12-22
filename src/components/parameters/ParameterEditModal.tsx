@@ -23,11 +23,13 @@ import { getApiErrorMessage } from "@/utils/apiError";
 import type { ApiResponse } from "@/types/api";
 import type { Parameter, UpdateParameterPayload } from "@/types/parameters";
 import { useDispatch } from "react-redux";
-import { setMedicineNameFormat, setNameCase } from "@/store/authSlice";
+import { setMedicineNameFormat, setNameCase, setPatientCareMode } from "@/store/authSlice";
 import { useNameFormat } from "@/hooks/useNameFormat";
 import { NAME_CASES, formatName, isNameCase } from "@/utils/nameFormat";
 import { MEDICINE_NAME_FORMATS, buildMedicineName, isMedicineNameFormat } from "@/utils/medicineName";
+import { isPatientCareMode, PATIENT_CARE_MODE_KEY } from "@/utils/patientCare";
 import { medicineNameFormatLabel, nameCaseLabel } from "./parameterUtils";
+import { PatientCareModeCards } from "./PatientCareModeCards";
 
 // ── Schema ────────────────────────────────────────────────────────────────────
 
@@ -68,6 +70,7 @@ export function ParameterEditModal({
   const dispatch = useDispatch();
   const isNameCaseParam = parameter.key === "NAME_DISPLAY_CASE";
   const isNameFormatParam = parameter.key === "MEDICINE_NAME_FORMAT";
+  const isPatientCareParam = parameter.key === PATIENT_CARE_MODE_KEY;
   const fmt = useNameFormat();
 
   const onSuccessRef = useRef(onSuccess);
@@ -99,6 +102,7 @@ export function ParameterEditModal({
         // Apply the new name display at once, without signing in again.
         if (isNameCaseParam && isNameCase(values.value)) dispatch(setNameCase(values.value));
         if (isNameFormatParam && isMedicineNameFormat(values.value)) dispatch(setMedicineNameFormat(values.value));
+        if (isPatientCareParam && isPatientCareMode(values.value)) dispatch(setPatientCareMode(values.value));
         onSuccessRef.current();
       } else {
         toast.error(res.message[language]);
@@ -149,7 +153,12 @@ export function ParameterEditModal({
               <Controller
                 name="value"
                 control={form.control}
-                render={({ field }) => isNameFormatParam ? (
+                render={({ field }) => isPatientCareParam ? (
+                  <div className="space-y-2">
+                    <PatientCareModeCards value={field.value} onChange={field.onChange} />
+                    <p className="text-xs text-muted-foreground">{t.patientCareNote}</p>
+                  </div>
+                ) : isNameFormatParam ? (
                   <div className="grid gap-2" role="radiogroup" aria-label={t.medicineNameFormatLabel}>
                     {MEDICINE_NAME_FORMATS.map((format) => (
                       <button

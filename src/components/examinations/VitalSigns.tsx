@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/utils/cn";
 import type { Translations } from "@/configs/i18n";
-import { TONE_TILE, TONE_VALUE, bmiOf, bpTone, numOrNull, pulseTone, spo2Tone, tempTone, type Tone, type VitalValues, type VitalsForm } from "./vitals";
+import { TONE_TILE, TONE_VALUE, bmiOf, bpTone, cholesterolTone, glucoseTone, numOrNull, pulseTone, spo2Tone, tempTone, toNumber, uricAcidTone, type Tone, type VitalValues, type VitalsForm } from "./vitals";
 
 // ── Inputs ────────────────────────────────────────────────────────────────────
 
@@ -28,6 +28,12 @@ export function VitalsInputs({
         <VitalInput id="spo2" label={t.examSpo2} unit="%" value={value.oxygenSaturation} onChange={(v) => onChange("oxygenSaturation", v)} disabled={disabled} placeholder="98" inputMode="numeric" />
         <VitalInput id="weight" label={t.medicalRecordVisitWeight} unit="kg" value={value.weightKg} onChange={(v) => onChange("weightKg", v)} disabled={disabled} placeholder="60" />
         <VitalInput id="height" label={t.medicalRecordVisitHeight} unit="cm" value={value.heightCm} onChange={(v) => onChange("heightCm", v)} disabled={disabled} placeholder="165" />
+      </div>
+      {/* Optional health-check results */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <VitalInput id="glucose" label={t.vitalBloodGlucose} unit="mg/dL" value={value.bloodGlucose} onChange={(v) => onChange("bloodGlucose", v)} disabled={disabled} placeholder="100" inputMode="numeric" />
+        <VitalInput id="cholesterol" label={t.vitalCholesterol} unit="mg/dL" value={value.cholesterol} onChange={(v) => onChange("cholesterol", v)} disabled={disabled} placeholder="180" inputMode="numeric" />
+        <VitalInput id="uric-acid" label={t.vitalUricAcid} unit="mg/dL" value={value.uricAcid} onChange={(v) => onChange("uricAcid", v)} disabled={disabled} placeholder="5.5" />
       </div>
       {bmi != null && (
         <p className="text-xs text-muted-foreground">
@@ -91,6 +97,9 @@ export function VitalsSummary({ values, t, compact }: { values: VitalValues; t: 
     { label: t.examVitalWeight, value: values.weightKg != null ? String(values.weightKg) : null, unit: "kg", tone: "normal" },
     { label: t.examVitalHeight, value: values.heightCm != null ? String(values.heightCm) : null, unit: "cm", tone: "normal" },
     { label: t.examBmi, value: bmi != null ? String(bmi) : null, unit: "", tone: "normal" },
+    { label: t.vitalBloodGlucose, value: values.bloodGlucose != null ? String(values.bloodGlucose) : null, unit: "mg/dL", tone: glucoseTone(values.bloodGlucose) },
+    { label: t.vitalCholesterol, value: values.cholesterol != null ? String(values.cholesterol) : null, unit: "mg/dL", tone: cholesterolTone(values.cholesterol) },
+    { label: t.vitalUricAcid, value: toNumber(values.uricAcid) != null ? String(toNumber(values.uricAcid)) : null, unit: "mg/dL", tone: uricAcidTone(toNumber(values.uricAcid)) },
   ];
   const shown = tiles.filter((x) => x.value);
 

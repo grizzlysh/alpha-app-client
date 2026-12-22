@@ -8,6 +8,7 @@ import type {
 } from "@/types/auth";
 import { storeToken, clearToken, hasSessionHint } from "@/utils/tokenStore";
 import type { NameCase } from "@/utils/nameFormat";
+import type { PatientCareMode } from "@/utils/patientCare";
 
 const initialState: AuthState = {
   // Never persisted; re-issued from the refresh cookie on startup.
@@ -77,6 +78,9 @@ const authSlice = createSlice({
     setMedicineNameFormat(state, action: PayloadAction<MedicineNameFormat>) {
       if (state.currentPharmacy) state.currentPharmacy.medicineNameFormat = action.payload;
     },
+    setPatientCareMode(state, action: PayloadAction<PatientCareMode>) {
+      if (state.currentPharmacy) state.currentPharmacy.patientCareMode = action.payload;
+    },
     clearPharmacy(state) {
       state.currentPharmacy = null;
       state.permissions = {};
@@ -98,5 +102,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { setLoginCredentials, setPharmacy, setFullAuth, restoreSession, updateUserProfile, setNameCase, setMedicineNameFormat, clearPharmacy, logout, setAccessToken } = authSlice.actions;
+export const { setLoginCredentials, setPharmacy, setFullAuth, restoreSession, updateUserProfile, setNameCase, setMedicineNameFormat, setPatientCareMode, clearPharmacy, logout, setAccessToken } = authSlice.actions;
 export const authReducer = authSlice.reducer;

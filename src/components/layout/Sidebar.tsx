@@ -9,7 +9,8 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useTheme } from "@/hooks/useTheme";
 import { toggleSidebar, setMobileSidebarOpen, toggleNavGroup } from "@/store/uiSlice";
 import { clearPharmacy } from "@/store/authSlice";
-import { GLOBAL_NAV_GROUPS, PHARMACY_NAV_GROUPS, PHARMACY_STAFF_PRE_SELECT_NAV_GROUPS, PHARMACY_OWNER_PRE_SELECT_NAV_GROUPS } from "@/configs/navigation";
+import { usePatientCare } from "@/hooks/usePatientCare";
+import { GLOBAL_NAV_GROUPS, PHARMACY_NAV_GROUPS, PHARMACY_STAFF_PRE_SELECT_NAV_GROUPS, PHARMACY_OWNER_PRE_SELECT_NAV_GROUPS, type NavItem } from "@/configs/navigation";
 import type { RootState, AppDispatch } from "@/store";
 
 export function Sidebar(): JSX.Element {
@@ -43,6 +44,9 @@ export function Sidebar(): JSX.Element {
   const collapsedNavGroups = useSelector((state: RootState) => state.ui.collapsedNavGroups);
 
   const isOwnerOfCurrentPharmacy = currentPharmacy?.role?.type === "OWNER";
+  const patientCare = usePatientCare();
+  const itemLabel = (item: NavItem): string =>
+    t[item.labelKeyWithoutClinic && !patientCare.atLeast("CLINIC") ? item.labelKeyWithoutClinic : item.labelKey];
 
   const allNavGroups = (() => {
     if (isPlatformUser) {
@@ -60,7 +64,12 @@ export function Sidebar(): JSX.Element {
     return PHARMACY_STAFF_PRE_SELECT_NAV_GROUPS;
   })();
   const navGroups = allNavGroups
-    .map((g) => ({ ...g, items: g.items.filter((item) => !item.platformAdminOnly || isPlatformAdmin) }))
+    .map((g) => ({
+      ...g,
+      items: g.items
+        .filter((item) => !item.platformAdminOnly || isPlatformAdmin)
+        .filter((item) => !item.patientCare || patientCare.atLeast(item.patientCare)),
+    }))
     .filter((g) => g.items.length > 0);
 
   return (
@@ -189,7 +198,7 @@ export function Sidebar(): JSX.Element {
                     key={item.key}
                     to={item.path}
                     end={item.end}
-                    title={collapsed ? t[item.labelKey] : undefined}
+                    title={collapsed ? itemLabel(item) : undefined}
                     onClick={closeMobile}
                     className={({ isActive }) =>
                       cn(
@@ -211,7 +220,7 @@ export function Sidebar(): JSX.Element {
                           )}
                         />
                         <span className={cn("truncate", collapsed && "md:hidden")}>
-                          {t[item.labelKey]}
+                          {itemLabel(item)}
                         </span>
                       </>
                     )}

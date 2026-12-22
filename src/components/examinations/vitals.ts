@@ -9,6 +9,9 @@ export interface VitalsForm {
   oxygenSaturation: string;
   weightKg: string;
   heightCm: string;
+  bloodGlucose: string;
+  cholesterol: string;
+  uricAcid: string;
 }
 
 export interface VitalValues {
@@ -18,6 +21,10 @@ export interface VitalValues {
   oxygenSaturation: number | null;
   weightKg: number | null;
   heightCm: number | null;
+  /** Optional health-check results, mg/dL. */
+  bloodGlucose: number | null;
+  cholesterol: number | null;
+  uricAcid: number | string | null;
 }
 
 const str = (v: number | string | null | undefined): string => (v == null ? "" : String(v));
@@ -29,6 +36,9 @@ export const vitalsFormOf = (v: VitalValues): VitalsForm => ({
   oxygenSaturation: str(v.oxygenSaturation),
   weightKg: str(v.weightKg),
   heightCm: str(v.heightCm),
+  bloodGlucose: str(v.bloodGlucose),
+  cholesterol: str(v.cholesterol),
+  uricAcid: str(v.uricAcid),
 });
 
 export const numOrNull = (v: string): number | null => {
@@ -48,11 +58,21 @@ export const vitalsPayloadOf = (f: VitalsForm): Omit<VitalsPayload, "chiefCompla
   oxygenSaturation: intOrNull(f.oxygenSaturation),
   weightKg: numOrNull(f.weightKg),
   heightCm: numOrNull(f.heightCm),
+  bloodGlucose: intOrNull(f.bloodGlucose),
+  cholesterol: intOrNull(f.cholesterol),
+  uricAcid: numOrNull(f.uricAcid),
 });
 
 export const hasAnyVital = (v: VitalValues): boolean =>
   Boolean(v.bloodPressure) ||
-  [v.temperatureCelsius, v.pulsePerMinute, v.oxygenSaturation, v.weightKg, v.heightCm].some((x) => x != null);
+  [v.temperatureCelsius, v.pulsePerMinute, v.oxygenSaturation, v.weightKg, v.heightCm, v.bloodGlucose, v.cholesterol, v.uricAcid].some((x) => x != null);
+
+/** A numeric value that may arrive as a string (Prisma decimals); null when empty. */
+export const toNumber = (v: number | string | null | undefined): number | null => {
+  if (v == null || v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+};
 
 // ── Reference ranges (adult; a hint for the doctor, not a diagnosis) ─────────
 
@@ -71,6 +91,10 @@ export function bpTone(bp: string | null): Tone {
 export const tempTone = (t: number | null): Tone => (t == null ? "normal" : t >= 38 || t < 35 ? "danger" : t >= 37.5 ? "warn" : "normal");
 export const pulseTone = (p: number | null): Tone => (p == null ? "normal" : p > 120 || p < 50 ? "danger" : p > 100 || p < 60 ? "warn" : "normal");
 export const spo2Tone = (s: number | null): Tone => (s == null ? "normal" : s < 92 ? "danger" : s < 95 ? "warn" : "normal");
+/** Blood glucose, mg/dL. The test (fasting or random) isn't recorded, so the hint uses the random-test limits. */
+export const glucoseTone = (g: number | null): Tone => (g == null ? "normal" : g < 70 || g >= 200 ? "danger" : g >= 140 ? "warn" : "normal");
+export const cholesterolTone = (c: number | null): Tone => (c == null ? "normal" : c >= 240 ? "danger" : c >= 200 ? "warn" : "normal");
+export const uricAcidTone = (u: number | null): Tone => (u == null ? "normal" : u >= 9 ? "danger" : u > 7 ? "warn" : "normal");
 
 export function bmiOf(weightKg: number | null, heightCm: number | null): number | null {
   if (!weightKg || !heightCm) return null;
@@ -103,5 +127,13 @@ export function vitalsInline(v: VitalValues): string {
 
 /** True when any vital is outside the adult reference range above. */
 export function hasAbnormalVital(v: VitalValues): boolean {
-  return [bpTone(v.bloodPressure), tempTone(v.temperatureCelsius), pulseTone(v.pulsePerMinute), spo2Tone(v.oxygenSaturation)].some((x) => x !== "normal");
+  return [
+    bpTone(v.bloodPressure),
+    tempTone(v.temperatureCelsius),
+    pulseTone(v.pulsePerMinute),
+    spo2Tone(v.oxygenSaturation),
+    glucoseTone(v.bloodGlucose),
+    cholesterolTone(v.cholesterol),
+    uricAcidTone(toNumber(v.uricAcid)),
+  ].some((x) => x !== "normal");
 }

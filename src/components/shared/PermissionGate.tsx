@@ -2,7 +2,8 @@ import type { JSX } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 
 import { useCan, type PermissionCheck } from "@/hooks/usePermission";
-import { PHARMACY_ROUTE_PERMISSIONS } from "@/configs/navigation";
+import { usePatientCare } from "@/hooks/usePatientCare";
+import { PHARMACY_ROUTE_PATIENT_CARE, PHARMACY_ROUTE_PERMISSIONS } from "@/configs/navigation";
 import StatusPage from "@/pages/StatusPage";
 
 interface PermissionGateProps {
@@ -17,7 +18,10 @@ interface PermissionGateProps {
 export function PermissionGate({ perm }: PermissionGateProps): JSX.Element {
   const can = useCan();
   const { pathname } = useLocation();
+  const care = usePatientCare();
   const required = perm ?? PHARMACY_ROUTE_PERMISSIONS[pathname];
+  const careNeeded = PHARMACY_ROUTE_PATIENT_CARE[pathname];
+  if (careNeeded && !care.atLeast(careNeeded)) return <StatusPage kind="service-off" />;
   if (!can(required)) return <StatusPage kind="forbidden" />;
   return <Outlet />;
 }

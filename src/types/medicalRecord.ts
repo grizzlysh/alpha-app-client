@@ -54,6 +54,10 @@ export interface MedicalVisit {
   temperatureCelsius: number | null;
   pulsePerMinute: number | null;
   oxygenSaturation: number | null;
+  /** Optional health-check results, mg/dL (uric acid may arrive as a decimal string). */
+  bloodGlucose: number | null;
+  cholesterol: number | null;
+  uricAcid: number | string | null;
   triagedAt: string | null;
   prescription: MedicalVisitPrescription | null;
   doctor: MedicalVisitDoctor | null;
@@ -90,6 +94,9 @@ export interface CreateVisitPayload {
   temperatureCelsius?: number;
   pulsePerMinute?: number;
   oxygenSaturation?: number;
+  bloodGlucose?: number | null;
+  cholesterol?: number | null;
+  uricAcid?: number | null;
   prescriptionUuid?: string;
   doctorUuid?: string;
 }

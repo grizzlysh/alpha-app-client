@@ -44,6 +44,10 @@ export interface Examination {
   temperatureCelsius: number | null;
   pulsePerMinute: number | null;
   oxygenSaturation: number | null;
+  /** Optional health-check results, mg/dL (uric acid may arrive as a decimal string). */
+  bloodGlucose: number | null;
+  cholesterol: number | null;
+  uricAcid: number | string | null;
   doctor: { uuid: string; name: string } | null;
   prescription: {
     uuid: string;
@@ -79,6 +83,9 @@ export interface VitalsPayload {
   temperatureCelsius?: number | null;
   pulsePerMinute?: number | null;
   oxygenSaturation?: number | null;
+  bloodGlucose?: number | null;
+  cholesterol?: number | null;
+  uricAcid?: number | null;
 }
 
 export interface ExamFieldsPayload extends VitalsPayload {
