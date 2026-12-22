@@ -81,6 +81,9 @@ const authSlice = createSlice({
     setPatientCareMode(state, action: PayloadAction<PatientCareMode>) {
       if (state.currentPharmacy) state.currentPharmacy.patientCareMode = action.payload;
     },
+    setExpiryAlertDays(state, action: PayloadAction<number>) {
+      if (state.currentPharmacy) state.currentPharmacy.expiryAlertDays = action.payload;
+    },
     clearPharmacy(state) {
       state.currentPharmacy = null;
       state.permissions = {};
@@ -102,5 +105,6 @@ const authSlice = createSlice({
   },
 });
 
-export const { setLoginCredentials, setPharmacy, setFullAuth, restoreSession, updateUserProfile, setNameCase, setMedicineNameFormat, setPatientCareMode, clearPharmacy, logout, setAccessToken } = authSlice.actions;
+export const { setLoginCredentials, setPharmacy, setFullAuth, restoreSession, updateUserProfile, setNameCase, setMedicineNameFormat, setPatientCareMode,
+  setExpiryAlertDays, clearPharmacy, logout, setAccessToken } = authSlice.actions;
 export const authReducer = authSlice.reducer;

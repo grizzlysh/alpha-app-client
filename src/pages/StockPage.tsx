@@ -41,7 +41,7 @@ type ModalState =
   | { mode: "return"; stock: Stock; stockDetail: StockDetail }
   | null;
 
-type StockFilter = "all" | "lowStock" | "expiringSoon";
+type StockFilter = "all" | "lowStock" | "expiringSoon" | "expired";
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
@@ -78,6 +78,7 @@ export default function StockPage(): JSX.Element {
         search: debouncedSearch || undefined,
         isLowStock: filter === "lowStock" ? true : undefined,
         isExpiringSoon: filter === "expiringSoon" ? true : undefined,
+        isExpired: filter === "expired" ? true : undefined,
       }),
     placeholderData: keepPreviousData,
   });
@@ -168,6 +169,7 @@ export default function StockPage(): JSX.Element {
                 { value: "all", label: `${t.stockFilterStatus}: ${t.filterAll}` },
                 { value: "lowStock", label: t.stockFilterLowStock },
                 { value: "expiringSoon", label: t.stockFilterExpiringSoon },
+                { value: "expired", label: t.stockFilterExpired },
               ]}
               placeholder={t.stockFilterStatus}
               className="h-10 w-[13rem] shrink-0 rounded-xl text-sm"

@@ -29,6 +29,7 @@ import { DetailModal, InfoPair, DetailDatesCard } from "@/components/shared/Deta
 import { LockedCabinetBadge } from "@/components/shared/LockedCabinetBadge";
 import { needsLockedCabinet } from "@/utils/orderLetter";
 import { useNameFormat } from "@/hooks/useNameFormat";
+import { useExpiryAlertDays } from "@/hooks/useExpiryAlertDays";
 
 // ── Batch table ───────────────────────────────────────────────────────────────
 
@@ -52,6 +53,7 @@ function BatchTable({
   onPrint,
 }: BatchTableProps): JSX.Element {
   const [selectedUuid, setSelectedUuid] = useState<string | null>(null);
+  const expiryAlertDays = useExpiryAlertDays();
 
   const toggle = (uuid: string): void =>
     setSelectedUuid((prev) => (prev === uuid ? null : uuid));
@@ -94,8 +96,8 @@ function BatchTable({
             <tbody className="divide-y divide-border">
               {details.map((detail) => {
                 const days = daysUntilExpiry(detail.expiryDate);
-                const isExpiringSoon = days <= 90;
                 const isExpired = days < 0;
+                const isExpiringSoon = !isExpired && days <= expiryAlertDays;
                 const isSelected = selectedUuid === detail.uuid;
 
                 return (

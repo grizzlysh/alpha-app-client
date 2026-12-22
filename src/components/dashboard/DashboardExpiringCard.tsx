@@ -3,6 +3,7 @@ import { CalendarX2 } from "lucide-react";
 
 import { cn } from "@/utils/cn";
 import { Card } from "@/components/ui/card";
+import { useExpiryAlertDays } from "@/hooks/useExpiryAlertDays";
 import type { Translations } from "@/configs/i18n";
 import type { ExpiringBatch } from "@/types/dashboard";
 
@@ -26,6 +27,7 @@ export function DashboardExpiringCard({
   isLoading,
 }: DashboardExpiringCardProps): JSX.Element {
   const rows = items.slice(0, MAX_ROWS);
+  const expiryAlertDays = useExpiryAlertDays();
 
   return (
     <Card className="p-4">
@@ -45,7 +47,7 @@ export function DashboardExpiringCard({
             <div key={i} className="h-12 animate-pulse rounded-xl bg-muted/50" />
           ))
         ) : rows.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">{t.dashboardExpiringSoonEmpty}</p>
+          <p className="py-6 text-center text-sm text-muted-foreground">{t.dashboardExpiringSoonEmpty.replace("{n}", String(expiryAlertDays))}</p>
         ) : (
           rows.map((item) => (
             <div

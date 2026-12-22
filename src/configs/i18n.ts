@@ -1286,6 +1286,7 @@ export interface Translations {
   stockFilterStatus: string;
   stockFilterLowStock: string;
   stockFilterExpiringSoon: string;
+  stockFilterExpired: string;
   stockManualPriceNote: string;
   stockAdjust: string;
   stockAdjustTitle: string;
@@ -2836,7 +2837,7 @@ export const translations: Record<Language, Translations> = {
     dashboardNeedRestockTitle: "Need to Restock",
     dashboardNeedRestockEmpty: "All stock levels are sufficient.",
     dashboardExpiringSoonTitle: "Expiring Soon",
-    dashboardExpiringSoonEmpty: "No items expiring within 90 days.",
+    dashboardExpiringSoonEmpty: "No items expiring within {n} days.",
     dashboardRecentTransactionsTitle: "Recent Transactions",
     dashboardRecentTransactionsEmpty: "No transactions today.",
     dashboardTopByQtyTitle: "Top by Units Sold",
@@ -4087,6 +4088,7 @@ export const translations: Record<Language, Translations> = {
     stockFilterStatus: "Status",
     stockFilterLowStock: "Low Stock",
     stockFilterExpiringSoon: "Expiring Soon",
+    stockFilterExpired: "Expired",
     stockManualPriceNote: "Manual price override",
     stockAdjust: "Adjust",
     stockAdjustTitle: "Adjust Stock",
@@ -5509,7 +5511,7 @@ export const translations: Record<Language, Translations> = {
     dashboardNeedRestockTitle: "Perlu Restock",
     dashboardNeedRestockEmpty: "Semua stok dalam kondisi cukup.",
     dashboardExpiringSoonTitle: "Segera Kedaluwarsa",
-    dashboardExpiringSoonEmpty: "Tidak ada item kedaluwarsa dalam 90 hari ke depan.",
+    dashboardExpiringSoonEmpty: "Tidak ada item kedaluwarsa dalam {n} hari ke depan.",
     dashboardRecentTransactionsTitle: "Transaksi Terbaru",
     dashboardRecentTransactionsEmpty: "Belum ada transaksi hari ini.",
     dashboardTopByQtyTitle: "Terlaris (Unit)",
@@ -6759,7 +6761,8 @@ export const translations: Record<Language, Translations> = {
     stockStatusCritical: "Kritis",
     stockFilterStatus: "Status",
     stockFilterLowStock: "Stok Rendah",
-    stockFilterExpiringSoon: "Hampir Kadaluarsa",
+    stockFilterExpiringSoon: "Hampir Kedaluwarsa",
+    stockFilterExpired: "Sudah Kedaluwarsa",
     stockManualPriceNote: "Harga diatur manual",
     stockAdjust: "Sesuaikan",
     stockAdjustTitle: "Sesuaikan Stok",

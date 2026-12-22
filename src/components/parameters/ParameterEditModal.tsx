@@ -23,7 +23,7 @@ import { getApiErrorMessage } from "@/utils/apiError";
 import type { ApiResponse } from "@/types/api";
 import type { Parameter, UpdateParameterPayload } from "@/types/parameters";
 import { useDispatch } from "react-redux";
-import { setMedicineNameFormat, setNameCase, setPatientCareMode } from "@/store/authSlice";
+import { setExpiryAlertDays, setMedicineNameFormat, setNameCase, setPatientCareMode } from "@/store/authSlice";
 import { useNameFormat } from "@/hooks/useNameFormat";
 import { NAME_CASES, formatName, isNameCase } from "@/utils/nameFormat";
 import { MEDICINE_NAME_FORMATS, buildMedicineName, isMedicineNameFormat } from "@/utils/medicineName";
@@ -103,6 +103,10 @@ export function ParameterEditModal({
         if (isNameCaseParam && isNameCase(values.value)) dispatch(setNameCase(values.value));
         if (isNameFormatParam && isMedicineNameFormat(values.value)) dispatch(setMedicineNameFormat(values.value));
         if (isPatientCareParam && isPatientCareMode(values.value)) dispatch(setPatientCareMode(values.value));
+        if (parameter.key === "EXPIRY_ALERT_DAYS") {
+          const days = Number(values.value);
+          if (Number.isInteger(days) && days >= 0) dispatch(setExpiryAlertDays(days));
+        }
         onSuccessRef.current();
       } else {
         toast.error(res.message[language]);
