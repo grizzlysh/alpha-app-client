@@ -1,5 +1,6 @@
 import type { MedicineNameFormat } from "@/utils/medicineName";
 import type { NameCase } from "@/utils/nameFormat";
+import type { PatientCareMode } from "@/utils/patientCare";
 import type { PharmacyRole } from "@/types/role";
 
 export type PlatformRole = "PLATFORM_ADMIN" | "PLATFORM_VIEWER" | "PLATFORM_SUPPORT";
@@ -53,6 +54,8 @@ export interface CurrentPharmacyData {
   nameCase?: NameCase;
   /** How structured medicine names are put together. */
   medicineNameFormat?: MedicineNameFormat;
+  /** Patient services this pharmacy offers (always CLINIC unless category APOTEK). */
+  patientCareMode?: PatientCareMode;
 }
 
 export interface LoginPayload {

@@ -25,6 +25,7 @@ import { LiveToastMessage } from "@/components/shared/LiveToastMessage";
 import { PrescriptionFormModal } from "@/components/prescriptions/PrescriptionFormModal";
 import { PrescriptionStatusBadge } from "@/components/prescriptions/PrescriptionTable";
 import { useLanguage } from "@/hooks/useLanguage";
+import { usePatientCare } from "@/hooks/usePatientCare";
 import { useCan } from "@/hooks/usePermission";
 import { PurchaseHistory } from "@/components/customers/PurchaseHistory";
 import { getMedicalRecord, getVisits, removeAllergy, deleteVisit } from "@/service/medicalRecordService";
@@ -134,7 +135,12 @@ export function MedicalRecordPanel({ customer }: MedicalRecordPanelProps): JSX.E
   const labels = useLabels(t);
   const [modal, setModal] = useState<ModalState>(null);
   const [visitPage, setVisitPage] = useState(1);
-  const [tab, setTab] = useState("visits");
+  // PATIENT_CARE_MODE: a pharmacy-only apotek keeps notes and allergies but has no visits;
+  // a health-check apotek has visits without the doctor's parts.
+  const care = usePatientCare();
+  const hasVisits = care.atLeast("HEALTH_CHECK");
+  const isClinic = care.atLeast("CLINIC");
+  const [tab, setTab] = useState(hasVisits ? "visits" : "allergies");
 
   const { data: recordData, isLoading: recordLoading } = useQuery({
     queryKey: ["medical-record", customer.uuid],
@@ -145,6 +151,7 @@ export function MedicalRecordPanel({ customer }: MedicalRecordPanelProps): JSX.E
     queryKey: ["medical-visits", customer.uuid, visitPage],
     queryFn: () => getVisits(customer.uuid, { page: visitPage, limit: VISIT_LIMIT }),
     placeholderData: keepPreviousData,
+    enabled: hasVisits,
   });
 
   const record = recordData?.data;
@@ -242,12 +249,14 @@ export function MedicalRecordPanel({ customer }: MedicalRecordPanelProps): JSX.E
                   value={emergencyContact}
                   empty={t.medicalRecordNotSet}
                 />
-                <SummaryItem
-                  label={t.medicalRecordLastVisit}
-                  value={lastVisit ? formatVisitDate(lastVisit.visitDate, language) : null}
-                  empty="—"
-                  className="col-span-2 sm:col-span-1"
-                />
+                {hasVisits && (
+                  <SummaryItem
+                    label={isClinic ? t.medicalRecordLastVisit : t.healthCheckLast}
+                    value={lastVisit ? formatVisitDate(lastVisit.visitDate, language) : null}
+                    empty="—"
+                    className="col-span-2 sm:col-span-1"
+                  />
+                )}
               </dl>
 
               <div className="mt-3 border-t border-border/70 pt-3">
@@ -290,11 +299,13 @@ export function MedicalRecordPanel({ customer }: MedicalRecordPanelProps): JSX.E
             <Tabs value={tab} onValueChange={setTab} className="mt-2 flex min-h-0 flex-1 flex-col gap-0">
               <div className="border-b border-border px-2 sm:px-5">
                 <TabsList className="flex h-auto w-full gap-0 rounded-none bg-transparent p-0">
-                  <TabsTrigger value="visits" className={TAB_TRIGGER}>
-                    <Stethoscope className="h-4 w-4" />
-                    {t.medicalRecordVisitsTab}
-                    <CountBadge n={visitTotal} />
-                  </TabsTrigger>
+                  {hasVisits && (
+                    <TabsTrigger value="visits" className={TAB_TRIGGER}>
+                      <Stethoscope className="h-4 w-4" />
+                      {isClinic ? t.medicalRecordVisitsTab : t.healthCheckTab}
+                      <CountBadge n={visitTotal} />
+                    </TabsTrigger>
+                  )}
                   <TabsTrigger value="allergies" className={TAB_TRIGGER}>
                     <AlertTriangle className="h-4 w-4" />
                     {t.medicalRecordAllergiesTab}
@@ -310,68 +321,70 @@ export function MedicalRecordPanel({ customer }: MedicalRecordPanelProps): JSX.E
               </div>
 
               {/* Visits */}
-              <TabsContent value="visits" className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
-                {canWrite && (
-                  <div className="flex justify-end px-5 pt-3">
-                    <Button size="sm" className="h-8 gap-1.5 rounded-xl text-xs" onClick={() => setModal({ mode: "addVisit" })}>
-                      <Plus className="h-3.5 w-3.5" />
-                      {t.medicalRecordVisitAdd}
-                    </Button>
-                  </div>
-                )}
-
-                {visitsLoading ? (
-                  <div className="flex flex-1 items-center justify-center py-10">
-                    <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-                  </div>
-                ) : visits.length === 0 ? (
-                  <EmptyBox icon={<Stethoscope className="h-6 w-6 text-muted-foreground/40" />} text={t.medicalRecordVisitNoData} />
-                ) : (
-                  <>
-                    <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-                      <VisitTimeline
-                        visits={visits}
-                        language={language}
-                        isFirstPage={visitPage === 1}
-                        onEdit={canWrite ? (v) => setModal({ mode: "editVisit", visit: v }) : undefined}
-                        onDelete={canWrite ? (v) => setModal({ mode: "deleteVisit", visit: v }) : undefined}
-                        onPrescribe={canPrescribe ? (v) => setModal({ mode: "prescribe", visit: v }) : undefined}
-                        onOpenPrescription={
-                          canOpenPrescription ? (uuid) => navigate(`/prescriptions?open=${uuid}`) : undefined
-                        }
-                      />
+              {hasVisits && (
+                <TabsContent value="visits" className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
+                  {canWrite && (
+                    <div className="flex justify-end px-5 pt-3">
+                      <Button size="sm" className="h-8 gap-1.5 rounded-xl text-xs" onClick={() => setModal({ mode: "addVisit" })}>
+                        <Plus className="h-3.5 w-3.5" />
+                        {isClinic ? t.medicalRecordVisitAdd : t.healthCheckAdd}
+                      </Button>
                     </div>
+                  )}
 
-                    {visitMeta && visitMeta.totalPages > 1 && (
-                      <div className="flex items-center justify-between border-t border-border px-5 py-2.5 text-xs text-muted-foreground">
-                        <span className="tabular-nums">
-                          {visitPage} / {visitMeta.totalPages}
-                        </span>
-                        <div className="flex gap-1">
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            className="h-7 w-7 rounded-lg"
-                            disabled={visitPage <= 1}
-                            onClick={() => setVisitPage((p) => p - 1)}
-                          >
-                            <ChevronLeft className="h-3.5 w-3.5" />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            className="h-7 w-7 rounded-lg"
-                            disabled={visitPage >= visitMeta.totalPages}
-                            onClick={() => setVisitPage((p) => p + 1)}
-                          >
-                            <ChevronRight className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
+                  {visitsLoading ? (
+                    <div className="flex flex-1 items-center justify-center py-10">
+                      <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                    </div>
+                  ) : visits.length === 0 ? (
+                    <EmptyBox icon={<Stethoscope className="h-6 w-6 text-muted-foreground/40" />} text={t.medicalRecordVisitNoData} />
+                  ) : (
+                    <>
+                      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+                        <VisitTimeline
+                          visits={visits}
+                          language={language}
+                          isFirstPage={visitPage === 1}
+                          onEdit={canWrite ? (v) => setModal({ mode: "editVisit", visit: v }) : undefined}
+                          onDelete={canWrite ? (v) => setModal({ mode: "deleteVisit", visit: v }) : undefined}
+                          onPrescribe={canPrescribe && isClinic ? (v) => setModal({ mode: "prescribe", visit: v }) : undefined}
+                          onOpenPrescription={
+                            canOpenPrescription ? (uuid) => navigate(`/prescriptions?open=${uuid}`) : undefined
+                          }
+                        />
                       </div>
-                    )}
-                  </>
-                )}
-              </TabsContent>
+
+                      {visitMeta && visitMeta.totalPages > 1 && (
+                        <div className="flex items-center justify-between border-t border-border px-5 py-2.5 text-xs text-muted-foreground">
+                          <span className="tabular-nums">
+                            {visitPage} / {visitMeta.totalPages}
+                          </span>
+                          <div className="flex gap-1">
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              className="h-7 w-7 rounded-lg"
+                              disabled={visitPage <= 1}
+                              onClick={() => setVisitPage((p) => p - 1)}
+                            >
+                              <ChevronLeft className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              className="h-7 w-7 rounded-lg"
+                              disabled={visitPage >= visitMeta.totalPages}
+                              onClick={() => setVisitPage((p) => p + 1)}
+                            >
+                              <ChevronRight className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </TabsContent>
+              )}
 
               {/* Allergies */}
               <TabsContent value="allergies" className="min-h-0 flex-1 overflow-y-auto data-[state=inactive]:hidden">
@@ -693,6 +706,9 @@ function VisitCard({
     visit.oxygenSaturation != null ? `SpO₂ ${visit.oxygenSaturation}%` : null,
     visit.weightKg != null ? `${visit.weightKg} kg` : null,
     visit.heightCm != null ? `${visit.heightCm} cm` : null,
+    visit.bloodGlucose != null ? `${t.vitalBloodGlucoseShort} ${visit.bloodGlucose} mg/dL` : null,
+    visit.cholesterol != null ? `${t.vitalCholesterolShort} ${visit.cholesterol} mg/dL` : null,
+    visit.uricAcid != null ? `${t.vitalUricAcidShort} ${Number(visit.uricAcid)} mg/dL` : null,
   ].filter(Boolean) as string[];
 
   const rx = visit.prescription;

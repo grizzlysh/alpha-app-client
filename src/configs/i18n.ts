@@ -2367,6 +2367,29 @@ export interface Translations {
   nameCaseAsTyped: string;
   nameCaseSample: string;
   nameCaseAsTypedNote: string;
+  navPatientNotes: string;
+  patientNotesSubtitle: string;
+  patientCareLabel: string;
+  patientCareNote: string;
+  patientCarePharmacyOnly: string;
+  patientCarePharmacyOnlyHint: string;
+  patientCareHealthCheck: string;
+  patientCareHealthCheckHint: string;
+  patientCareClinic: string;
+  patientCareClinicHint: string;
+  patientCareOffTitle: string;
+  patientCareOffDesc: string;
+  healthCheckTab: string;
+  healthCheckAdd: string;
+  healthCheckEdit: string;
+  healthCheckLast: string;
+  vitalSectionLab: string;
+  vitalBloodGlucose: string;
+  vitalCholesterol: string;
+  vitalUricAcid: string;
+  vitalBloodGlucoseShort: string;
+  vitalCholesterolShort: string;
+  vitalUricAcidShort: string;
   poSignerHint: string;
   sdSignerHint: string;
   pharmaNoOwner: string;
@@ -5021,6 +5044,29 @@ export const translations: Record<Language, Translations> = {
     nameCaseAsTyped: "As typed",
     nameCaseSample: "paracetamol 500mg Tablet",
     nameCaseAsTypedNote: "Names saved before this setting existed were stored in lowercase and will show that way.",
+    navPatientNotes: "Patient Notes",
+    patientNotesSubtitle: "Allergies, blood type, emergency contact and medication history",
+    patientCareLabel: "Patient services",
+    patientCareNote: "Clinics, hospitals and puskesmas always offer every service.",
+    patientCarePharmacyOnly: "Pharmacy only",
+    patientCarePharmacyOnlyHint: "Patient notes, allergies and medication history",
+    patientCareHealthCheck: "Pharmacy + health check",
+    patientCareHealthCheckHint: "Adds blood pressure, blood sugar, cholesterol and uric acid checks",
+    patientCareClinic: "Pharmacy + doctor's practice",
+    patientCareClinicHint: "Adds the exam queue, diagnosis, medical records and doctor/nurse roles",
+    patientCareOffTitle: "Service turned off",
+    patientCareOffDesc: "This pharmacy doesn't offer this service. It can be turned on in Business Parameters → Patient services.",
+    healthCheckTab: "Health checks",
+    healthCheckAdd: "Add health check",
+    healthCheckEdit: "Edit health check",
+    healthCheckLast: "Last health check",
+    vitalSectionLab: "Lab checks (optional)",
+    vitalBloodGlucose: "Blood sugar",
+    vitalCholesterol: "Cholesterol",
+    vitalUricAcid: "Uric acid",
+    vitalBloodGlucoseShort: "Sugar",
+    vitalCholesterolShort: "Chol.",
+    vitalUricAcidShort: "Uric",
     poSignerHint: "Pharmacists with an active practice license. Orders with narcotics, psychotropics or precursors must be signed by the Head Pharmacist.",
     sdSignerHint: "Disposal records are signed by the Head Pharmacist (active practice license).",
     pharmaNoOwner: "No owner yet",
@@ -7671,6 +7717,29 @@ export const translations: Record<Language, Translations> = {
     nameCaseAsTyped: "Sesuai ketikan",
     nameCaseSample: "paracetamol 500mg Tablet",
     nameCaseAsTypedNote: "Nama yang disimpan sebelum ada pengaturan ini tersimpan huruf kecil dan akan tampil begitu.",
+    navPatientNotes: "Catatan Pasien",
+    patientNotesSubtitle: "Alergi, golongan darah, kontak darurat dan riwayat obat pasien",
+    patientCareLabel: "Layanan pasien",
+    patientCareNote: "Klinik, rumah sakit dan puskesmas selalu memakai semua layanan.",
+    patientCarePharmacyOnly: "Apotek saja",
+    patientCarePharmacyOnlyHint: "Catatan pasien, alergi dan riwayat obat",
+    patientCareHealthCheck: "Apotek + cek kesehatan",
+    patientCareHealthCheckHint: "Ditambah cek tensi, gula darah, kolesterol dan asam urat",
+    patientCareClinic: "Apotek + praktik dokter",
+    patientCareClinicHint: "Ditambah antrean periksa, diagnosis, rekam medis dan role dokter/perawat",
+    patientCareOffTitle: "Layanan tidak aktif",
+    patientCareOffDesc: "Apotek ini tidak memakai layanan ini. Bisa diaktifkan di Parameter Bisnis → Layanan pasien.",
+    healthCheckTab: "Cek Kesehatan",
+    healthCheckAdd: "Tambah Cek Kesehatan",
+    healthCheckEdit: "Ubah Cek Kesehatan",
+    healthCheckLast: "Cek terakhir",
+    vitalSectionLab: "Cek lab (opsional)",
+    vitalBloodGlucose: "Gula darah",
+    vitalCholesterol: "Kolesterol",
+    vitalUricAcid: "Asam urat",
+    vitalBloodGlucoseShort: "Gula",
+    vitalCholesterolShort: "Kol.",
+    vitalUricAcidShort: "AU",
     poSignerHint: "Apoteker dengan SIPA aktif. Pesanan narkotika, psikotropika, atau prekursor wajib ditandatangani Head Pharmacist.",
     sdSignerHint: "Berita acara pemusnahan ditandatangani Head Pharmacist (SIPA aktif).",
     pharmaNoOwner: "Belum ada pemilik",

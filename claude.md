@@ -662,6 +662,14 @@ Order, left → right:
   <input type="checkbox">. size="sm" for dense lists; `indeterminate` for
   "some of a group" (select-all headers, permission groups).
 
+# Patient services (PATIENT_CARE_MODE)
+- An apotek offers PHARMACY_ONLY, HEALTH_CHECK or CLINIC; clinics, hospitals and
+  puskesmas are always CLINIC (the server decides and sends currentPharmacy.patientCareMode).
+- Anything for health checks or the doctor's practice checks usePatientCare().atLeast(...):
+  a menu item sets `patientCare` in configs/navigation.ts (PermissionGate then shows
+  "Layanan tidak aktif"), a page or form hides the parts above the pharmacy's level.
+- Choose the mode with <PatientCareModeCards> (big radio cards).
+
 # Choice between a few modes
 - Big radio cards (icon + title + hint), as in the print-label modal — not a select.
 

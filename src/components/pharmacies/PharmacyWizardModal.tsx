@@ -7,6 +7,8 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { Hospital, Check, Loader2, AlertCircle, UserPlus, Users, Clock, LayoutTemplate, Copy, Search, PartyPopper } from "lucide-react";
 import { cn } from "@/utils/cn";
+import { PatientCareModeCards } from "@/components/parameters/PatientCareModeCards";
+import type { PatientCareMode } from "@/utils/patientCare";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
@@ -119,6 +121,8 @@ interface Step1Values {
   address: string;
   location: string;
   email: string;
+  /** Patient services; only used when the category is APOTEK. */
+  patientCareMode: PatientCareMode;
 }
 
 function makeStep1Schema(t: Translations) {
@@ -137,6 +141,7 @@ function makeStep1Schema(t: Translations) {
     address: z.string().trim().min(1, t.pharmaAddressRequired).max(500),
     location: z.string().trim().min(1, t.pharmaLocationRequired).max(200),
     email: z.string().trim().email(t.pharmaEmailInvalid).max(200).optional().or(z.literal("")),
+    patientCareMode: z.enum(["PHARMACY_ONLY", "HEALTH_CHECK", "CLINIC"] as const),
   });
 }
 
@@ -222,6 +227,17 @@ function Step1Form({ t, defaultValues, onCancel, onNext }: Step1FormProps): JSX.
             )} />
             <FieldError message={err("category")} />
           </div>
+
+          {/* Only an apotek chooses; clinics, hospitals and puskesmas offer every patient service. */}
+          {form.watch("category") === "APOTEK" && (
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label>{t.patientCareLabel}</Label>
+              <Controller name="patientCareMode" control={form.control} render={({ field }) => (
+                <PatientCareModeCards value={field.value} onChange={field.onChange} />
+              )} />
+              <p className="text-xs text-muted-foreground">{t.patientCareNote}</p>
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <Label htmlFor="w-phone">
@@ -706,7 +722,7 @@ export function PharmacyWizardModal({ onClose, onSuccess }: PharmacyWizardModalP
   const [step, setStep] = useState<Step>(1);
   const [step1Data, setStep1Data] = useState<Step1Values>({
     name: "", code: "", category: undefined as unknown as PharmacyCategory,
-    phone: "", address: "", location: "", email: "",
+    phone: "", address: "", location: "", email: "", patientCareMode: "PHARMACY_ONLY",
   });
   const [license, setLicense] = useState<Step2Values | null>(null);
   const [result, setResult] = useState<PharmacyCreateResult | null>(null);
@@ -744,6 +760,7 @@ export function PharmacyWizardModal({ onClose, onSuccess }: PharmacyWizardModalP
       name: step1Data.name.trim(),
       code: step1Data.code.trim().toUpperCase(),
       category: step1Data.category,
+      patientCareMode: step1Data.category === "APOTEK" ? step1Data.patientCareMode : undefined,
       phone: step1Data.phone.trim(),
       address: step1Data.address.trim(),
       location: step1Data.location.trim(),

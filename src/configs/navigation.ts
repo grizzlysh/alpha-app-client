@@ -30,6 +30,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { useSelector } from "react-redux";
 import type { Translations } from "@/configs/i18n";
+import type { PatientCareMode } from "@/utils/patientCare";
 import type { RootState } from "@/store";
 import { useCan, type PermissionCheck } from "@/hooks/usePermission";
 
@@ -43,6 +44,10 @@ export interface NavItem {
   permission?: PermissionCheck;
   /** Only the platform admin sees it (other platform roles do not). */
   platformAdminOnly?: boolean;
+  /** Hidden unless the pharmacy offers at least these patient services (PATIENT_CARE_MODE). */
+  patientCare?: PatientCareMode;
+  /** Label used when the pharmacy has no doctor's practice (PATIENT_CARE_MODE below CLINIC). */
+  labelKeyWithoutClinic?: keyof Translations;
 }
 
 export interface NavGroup {
@@ -109,8 +114,8 @@ export const PHARMACY_NAV_GROUPS: NavGroup[] = [
       { key: "shifts", labelKey: "navShifts", icon: Wallet, path: "/shifts", permission: ["shifts.read", "shifts.manage"] },
       { key: "prescriptions", labelKey: "navPrescriptions", icon: FileText, path: "/prescriptions", permission: "prescriptions.read" },
       { key: "customers", labelKey: "navCustomers", icon: Users, path: "/customers", permission: "customers.read" },
-      { key: "examinations", labelKey: "navExaminations", icon: HeartPulse, path: "/examinations", permission: "examinations.read" },
-      { key: "medical-records", labelKey: "navMedicalRecords", icon: ClipboardPlus, path: "/medical-records", permission: "medical_records.read" },
+      { key: "examinations", labelKey: "navExaminations", icon: HeartPulse, path: "/examinations", permission: "examinations.read", patientCare: "CLINIC" },
+      { key: "medical-records", labelKey: "navMedicalRecords", labelKeyWithoutClinic: "navPatientNotes", icon: ClipboardPlus, path: "/medical-records", permission: "medical_records.read" },
     ],
   },
   {
@@ -164,6 +169,11 @@ export const NAV_GROUPS: NavGroup[] = [
 /** Every pharmacy route and the permission needed to open it (used by route guards). */
 export const PHARMACY_ROUTE_PERMISSIONS: Record<string, PermissionCheck> = Object.fromEntries(
   PHARMACY_NAV_GROUPS.flatMap((g) => g.items.map((item) => [item.path, item.permission]))
+);
+
+/** Pages that need a patient service (PATIENT_CARE_MODE), by path. */
+export const PHARMACY_ROUTE_PATIENT_CARE: Record<string, PatientCareMode | undefined> = Object.fromEntries(
+  PHARMACY_NAV_GROUPS.flatMap((g) => g.items.map((item) => [item.path, item.patientCare]))
 );
 
 /** Filters nav groups to the items the user may open, dropping empty groups. */

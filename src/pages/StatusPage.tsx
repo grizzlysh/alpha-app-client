@@ -1,22 +1,25 @@
 import type { JSX } from "react";
 import { Link } from "react-router-dom";
-import { FileQuestion, ShieldOff } from "lucide-react";
+import { FileQuestion, PowerOff, ShieldOff } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useLandingPath } from "@/configs/navigation";
 
 interface StatusPageProps {
-  kind: "forbidden" | "not-found";
+  /** service-off: the page belongs to a patient service this pharmacy doesn't offer (PATIENT_CARE_MODE). */
+  kind: "forbidden" | "not-found" | "service-off";
 }
 
 /** In-layout page for routes the user can't open (no permission) or that don't exist. */
 export default function StatusPage({ kind }: StatusPageProps): JSX.Element {
   const { t } = useLanguage();
   const home = useLandingPath();
-  const Icon = kind === "forbidden" ? ShieldOff : FileQuestion;
-  const title = kind === "forbidden" ? t.forbiddenTitle : t.notFoundTitle;
-  const desc = kind === "forbidden" ? t.forbiddenDesc : t.notFoundDesc;
+  const { Icon, title, desc } = {
+    forbidden: { Icon: ShieldOff, title: t.forbiddenTitle, desc: t.forbiddenDesc },
+    "not-found": { Icon: FileQuestion, title: t.notFoundTitle, desc: t.notFoundDesc },
+    "service-off": { Icon: PowerOff, title: t.patientCareOffTitle, desc: t.patientCareOffDesc },
+  }[kind];
 
   return (
     <div className="flex h-full min-h-[50vh] flex-col items-center justify-center gap-3 px-4 text-center">

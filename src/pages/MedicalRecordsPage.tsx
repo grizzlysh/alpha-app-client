@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { SearchInput } from "@/components/shared/SearchInput";
 import type { RootState } from "@/store";
 import { useLanguage } from "@/hooks/useLanguage";
+import { usePatientCare } from "@/hooks/usePatientCare";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useDebounce } from "use-debounce";
 import { getCustomers } from "@/service/customerService";
@@ -28,6 +29,8 @@ export default function MedicalRecordsPage(): JSX.Element {
   const { t } = useLanguage();
   const pharmacyUuid = useSelector((state: RootState) => state.auth.currentPharmacy?.uuid);
   const pageTitleRef = useScrollAwareTitle();
+  // Without a doctor's practice the page holds patient notes, not medical records.
+  const isClinic = usePatientCare().atLeast("CLINIC");
 
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch] = useDebounce(searchInput, 400);
@@ -59,9 +62,9 @@ export default function MedicalRecordsPage(): JSX.Element {
           ref={pageTitleRef}
           className="text-2xl font-bold tracking-tight text-foreground"
         >
-          {t.navMedicalRecords}
+          {isClinic ? t.navMedicalRecords : t.navPatientNotes}
         </h2>
-        <p className="mt-0.5 text-sm text-muted-foreground">{t.medicalRecordsSubtitle}</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">{isClinic ? t.medicalRecordsSubtitle : t.patientNotesSubtitle}</p>
       </div>
 
       {/* Split layout — phones show the list or the record, one at a time */}
