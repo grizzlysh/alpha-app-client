@@ -1,4 +1,4 @@
-export type StockReturnStatus = "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | "REJECTED";
+export type StockReturnStatus = "IN_PROCESS" | "COMPLETED" | "CANCELLED" | "REJECTED";
 
 export interface StockReturnMedicine {
   uuid: string;
@@ -25,6 +25,7 @@ export interface StockReturnDetail {
   quantityBox: number;
   price: string;
   totalAmount: string;
+  reason: string | null;
   medicine: StockReturnMedicine;
   stockDetail: StockReturnBatch;
 }
@@ -47,7 +48,7 @@ export interface StockReturn {
   createdAt: string;
   updatedAt: string;
   distributor: StockReturnParty;
-  signedBy: StockReturnParty | null;
+  signedByUser: StockReturnParty | null;
   details: StockReturnDetail[];
 }
 

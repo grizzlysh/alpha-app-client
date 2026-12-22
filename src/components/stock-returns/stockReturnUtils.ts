@@ -9,7 +9,7 @@ export function getSRStatusLabel(
   t: Translations
 ): string {
   const map: Record<StockReturnStatus, string> = {
-    IN_PROGRESS: t.srStatusInProgress,
+    IN_PROCESS: t.srStatusInProgress,
     COMPLETED: t.srStatusCompleted,
     CANCELLED: t.srStatusCancelled,
     REJECTED: t.srStatusRejected,
@@ -35,17 +35,17 @@ export function canEdit(_status: StockReturnStatus): boolean {
 }
 
 export function canComplete(status: StockReturnStatus): boolean {
-  return status === "IN_PROGRESS";
+  return status === "IN_PROCESS";
 }
 
 export function canReject(status: StockReturnStatus): boolean {
-  return status === "IN_PROGRESS";
+  return status === "IN_PROCESS";
 }
 
 export function canCancel(status: StockReturnStatus): boolean {
-  return status === "IN_PROGRESS";
+  return status === "IN_PROCESS";
 }
 
 export function canDelete(status: StockReturnStatus): boolean {
-  return status === "IN_PROGRESS";
+  return status === "IN_PROCESS";
 }

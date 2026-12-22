@@ -1,10 +1,12 @@
 import type { JSX } from "react";
-import { useRef } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CheckCircle2, Loader2, AlertTriangle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
+import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
@@ -13,9 +15,11 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useNameFormat } from "@/hooks/useNameFormat";
 import { getApiErrorMessage } from "@/utils/apiError";
 import type { StockReturn } from "@/types/stockReturn";
-import { completeStockReturn } from "@/service/stockReturnService";
+import { completeStockReturn, updateStockReturn } from "@/service/stockReturnService";
+import { getSigners } from "@/service/userService";
 
 export interface StockReturnCompleteModalProps {
   stockReturn: StockReturn;
@@ -30,12 +34,34 @@ export function StockReturnCompleteModal({
 }: StockReturnCompleteModalProps): JSX.Element {
   const queryClient = useQueryClient();
   const { t, language } = useLanguage();
+  const fmt = useNameFormat();
+  // A return made without a signer gets one here, right before completing.
+  const missingSignedBy = !stockReturn.signedByUser;
+  const [signedByUuid, setSignedByUuid] = useState("");
+
+  const { data: signersData } = useQuery({
+    queryKey: ["users-signers", "PHARMACIST"],
+    // Only pharmacists with an active practice license can sign.
+    queryFn: () => getSigners("PHARMACIST"),
+    staleTime: 5 * 60 * 1000,
+    enabled: missingSignedBy,
+  });
+  const signerOptions = useMemo(
+    () => (signersData?.data ?? []).map((u) => ({ value: u.uuid, label: fmt(u.name) })),
+    [fmt, signersData?.data]
+  );
 
   const onSuccessRef = useRef(onSuccess);
   onSuccessRef.current = onSuccess;
 
   const mutation = useMutation({
-    mutationFn: () => completeStockReturn(stockReturn.uuid),
+    mutationFn: async () => {
+      if (missingSignedBy) {
+        const signed = await updateStockReturn(stockReturn.uuid, { signedByUuid });
+        if (!signed.success) return signed;
+      }
+      return completeStockReturn(stockReturn.uuid);
+    },
     onSuccess: (res) => {
       if (res.success && res.data) {
         queryClient.invalidateQueries({ queryKey: ["stock-returns"] });
@@ -51,7 +77,6 @@ export function StockReturnCompleteModal({
   });
 
   const isPending = mutation.isPending;
-  const missingSignedBy = !stockReturn.signedBy;
 
   return (
     <Dialog
@@ -91,11 +116,21 @@ export function StockReturnCompleteModal({
           </div>
 
           {missingSignedBy && (
-            <div className="mt-3 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2.5">
-              <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-destructive" />
-              <p className="text-xs text-destructive">
-                {t.srCompleteNoSignerWarning}
-              </p>
+            <div className="mt-4 space-y-1.5">
+              <Label>{t.srSignedBy}</Label>
+              <Combobox
+                value={signedByUuid}
+                onValueChange={setSignedByUuid}
+                options={signerOptions}
+                placeholder={t.srSelectSignedBy}
+                disabled={isPending}
+              />
+              {!signedByUuid && (
+                <p className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400">
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
+                  {t.srCompleteNoSignerWarning}
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -113,7 +148,7 @@ export function StockReturnCompleteModal({
           <Button
             type="button"
             variant="success"
-            disabled={isPending || missingSignedBy}
+            disabled={isPending || (missingSignedBy && !signedByUuid)}
             onClick={() => mutation.mutate()}
             className="min-w-[9rem] gap-2 rounded-xl"
           >

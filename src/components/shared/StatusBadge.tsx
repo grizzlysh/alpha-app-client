@@ -12,6 +12,7 @@ const STATUS_CLASS_MAP: Record<string, string> = {
   INACTIVE:  "bg-muted text-muted-foreground",
   DELETED:   "bg-destructive/15 text-destructive",
   IN_PROGRESS: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
+  IN_PROCESS: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
   SENT:       "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
   COMPLETED:  "bg-success/15 text-success",
   CANCELLED:  "bg-muted text-muted-foreground",

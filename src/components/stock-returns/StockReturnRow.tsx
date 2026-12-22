@@ -103,8 +103,8 @@ export function StockReturnRow({
       {/* Signed By — lg+ */}
       <td className="hidden min-w-[140px] px-5 py-4 lg:table-cell">
         <span className="text-sm text-foreground">
-          {stockReturn.signedBy ? (
-            stockReturn.signedBy.name
+          {stockReturn.signedByUser ? (
+            <span className="name-case">{stockReturn.signedByUser.name}</span>
           ) : (
             <span className="text-muted-foreground/40">—</span>
           )}

@@ -116,14 +116,14 @@ export function StockReturnDetailPanel({
 
       {/* Info pairs */}
       <div className="divide-y divide-border px-5">
-        <InfoPair label={t.srSignedBy} value={stockReturn.signedBy?.name} />
+        <InfoPair label={t.srSignedBy} value={stockReturn.signedByUser?.name} />
         {isCompleted && (
           <InfoPair
             label={t.srReturnedAt}
             value={stockReturn.returnedAt ? formatDate(stockReturn.returnedAt) : undefined}
           />
         )}
-        <InfoPair label={t.srReason} value={stockReturn.reason} />
+        {stockReturn.reason && <InfoPair label={t.srReason} value={stockReturn.reason} />}
         <InfoPair label={t.srDescription} value={stockReturn.description} />
         {isCancelled && (
           <InfoPair label={t.srCancellationReason} value={stockReturn.cancellationReason} />
@@ -158,6 +158,11 @@ export function StockReturnDetailPanel({
                 <p className="text-xs text-muted-foreground">
                   {t.srExpiryLabel}: {formatDate(item.stockDetail.expiryDate)}
                 </p>
+                {item.reason && (
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {t.srReason}: <span className="text-foreground">{item.reason}</span>
+                  </p>
+                )}
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {t.srInvoiceLabel}: <span className="uppercase">{item.stockDetail.invoiceDetail.invoice.invoiceNumber}</span>
                 </p>

@@ -150,7 +150,7 @@ export default function StockReturnsPage(): JSX.Element {
               onValueChange={handleFilterStatus}
               options={[
                 { value: "all", label: `${t.srFilterStatus}: ${t.filterAll}` },
-                { value: "IN_PROGRESS", label: t.srStatusInProgress },
+                { value: "IN_PROCESS", label: t.srStatusInProgress },
                 { value: "COMPLETED", label: t.srStatusCompleted },
                 { value: "CANCELLED", label: t.srStatusCancelled },
                 { value: "REJECTED", label: t.srStatusRejected },

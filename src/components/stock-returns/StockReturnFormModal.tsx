@@ -479,7 +479,7 @@ export function StockReturnFormModal({
   onSuccessRef.current = onSuccess;
 
   // ── Shared state ───────────────────────────────────────────────────────────
-  const [signedByUuid, setSignedByUuid] = useState(stockReturn?.signedBy?.uuid ?? "");
+  const [signedByUuid, setSignedByUuid] = useState(stockReturn?.signedByUser?.uuid ?? "");
   const [description, setDescription] = useState(stockReturn?.description ?? "");
 
   // ── Create mode: invoice state ─────────────────────────────────────────────
