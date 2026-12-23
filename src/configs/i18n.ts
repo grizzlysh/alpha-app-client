@@ -847,8 +847,6 @@ export interface Translations {
   medicineFormatNote: string;
   medicineGenericName: string;
   medicineGenericNamePlaceholder: string;
-  medicineBarcode: string;
-  medicineBarcodePlaceholder: string;
   medicineShapeLabel: string;
   medicineTypeLabel: string;
   medicineClassLabel: string;
@@ -857,9 +855,6 @@ export interface Translations {
   medicineSelectClass: string;
   medicineUnit: string;
   medicineUnitPlaceholder: string;
-  medicineBarcodeGenerate: string;
-  medicineBarcodeHint: string;
-  medicineBarcodeInvalid: string;
   medicineSellingPrice: string;
   medicinePurchasePrice: string;
   medicineStock: string;
@@ -2706,6 +2701,8 @@ export interface Translations {
   printRemoveBatch: string;
   printLabels: string;
   printLabelsSelected: string;
+  printLabelsAll: string;
+  printBatchLimit: string;
   printAllBatches: string;
   printSelectMedicine: string;
   printClearSelection: string;
@@ -3516,8 +3513,6 @@ export const translations: Record<Language, Translations> = {
     medicineFormatNote: "All medicines with a structured name are renamed. Custom names stay as typed.",
     medicineGenericName: "Generic Name",
     medicineGenericNamePlaceholder: "e.g. Acetaminophen",
-    medicineBarcode: "Barcode",
-    medicineBarcodePlaceholder: "Scan or enter barcode",
     medicineShapeLabel: "Shape",
     medicineTypeLabel: "Type",
     medicineClassLabel: "Therapeutic Class",
@@ -3526,9 +3521,6 @@ export const translations: Record<Language, Translations> = {
     medicineSelectClass: "Select a therapeutic class",
     medicineUnit: "Unit",
     medicineUnitPlaceholder: "e.g. Tablet, Strip, Box",
-    medicineBarcodeGenerate: "Generate",
-    medicineBarcodeHint: "One code for every batch. Leave empty to use batch barcodes only.",
-    medicineBarcodeInvalid: "Only letters, digits and - . / are allowed",
     medicineSellingPrice: "Selling Price",
     medicinePurchasePrice: "Purchase Price",
     medicineStock: "Stock",
@@ -5384,6 +5376,8 @@ export const translations: Record<Language, Translations> = {
     printRemoveBatch: "Remove",
     printLabels: "Print labels",
     printLabelsSelected: "Print labels ({n})",
+    printLabelsAll: "Print all labels",
+    printBatchLimit: "Only the first {n} batches are shown. Narrow the filter or search to print the rest.",
     printAllBatches: "Print labels for all batches",
     printSelectMedicine: "Select for printing",
     printClearSelection: "Clear selection",
@@ -6190,8 +6184,6 @@ export const translations: Record<Language, Translations> = {
     medicineFormatNote: "Semua obat dengan nama terstruktur ikut berganti. Nama sendiri tidak berubah.",
     medicineGenericName: "Nama Generik",
     medicineGenericNamePlaceholder: "cth. Asetaminofen",
-    medicineBarcode: "Barcode",
-    medicineBarcodePlaceholder: "Scan atau masukkan barcode",
     medicineShapeLabel: "Bentuk",
     medicineTypeLabel: "Golongan",
     medicineClassLabel: "Kelas Terapi",
@@ -6200,9 +6192,6 @@ export const translations: Record<Language, Translations> = {
     medicineSelectClass: "Pilih kelas terapi",
     medicineUnit: "Satuan",
     medicineUnitPlaceholder: "cth. Tablet, Strip, Box",
-    medicineBarcodeGenerate: "Buat",
-    medicineBarcodeHint: "Satu kode untuk semua batch. Kosongkan bila hanya memakai barcode per batch.",
-    medicineBarcodeInvalid: "Hanya huruf, angka dan - . / yang diperbolehkan",
     medicineSellingPrice: "Harga Jual",
     medicinePurchasePrice: "Harga Beli",
     medicineStock: "Stok",
@@ -8058,6 +8047,8 @@ export const translations: Record<Language, Translations> = {
     printRemoveBatch: "Hapus",
     printLabels: "Cetak label",
     printLabelsSelected: "Cetak label ({n})",
+    printLabelsAll: "Cetak semua label",
+    printBatchLimit: "Hanya {n} batch pertama yang tampil. Persempit filter atau pencarian untuk mencetak sisanya.",
     printAllBatches: "Cetak label semua batch",
     printSelectMedicine: "Pilih untuk dicetak",
     printClearSelection: "Batalkan pilihan",

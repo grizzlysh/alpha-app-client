@@ -13,6 +13,7 @@ import type {
   UpdateStockReorderLevelPayload,
   AdjustStockPayload,
   BatchLabel,
+  BatchLabelsPayload,
   MedicineStockCard,
   MedicineStockCardParams,
 } from "@/types/stock";
@@ -110,7 +111,7 @@ export async function getBatchLabel(stockDetailUuid: string): Promise<ApiRespons
 }
 
 /** Label data for many batches: the batches named and every in-stock batch of the medicines named. */
-export async function getBatchLabels(payload: { stockDetailUuids?: string[]; medicineUuids?: string[] }): Promise<ApiResponse<BatchLabel[]>> {
+export async function getBatchLabels(payload: BatchLabelsPayload): Promise<ApiResponse<BatchLabel[]>> {
   const response = await axiosInstance.post<ApiResponse<BatchLabel[]>>("/stock/labels", payload);
   return response.data;
 }

@@ -639,7 +639,9 @@ Order, left → right:
   1. Filters (Combobox)
   2. Search (SearchInput, fills the rest)
   3. Contextual buttons that act on the current view/selection
-     e.g. "Cetak label (n)" + "Batalkan pilihan" on Stock — only these may be visible outline buttons
+     e.g. on Stock "Cetak label (n)" (ticked medicines) or "Cetak semua label" (nothing ticked:
+     every in-stock batch behind the current filter/search) + "Batalkan pilihan" — only these may be
+     visible outline buttons
   4. "⋮" ToolbarMoreMenu — secondary actions
   5. Primary "Tambah" button (variant="success"), always last
 - Component: src/components/shared/ToolbarMoreMenu.tsx

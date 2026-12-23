@@ -309,18 +309,13 @@ export default function PosPage(): JSX.Element {
   }
 
   // ── Barcode lookup (camera modal, USB scanner, Enter in search) ────────────
-  // A batch barcode picks that batch; a medicine barcode picks its batch with
-  // the earliest expiry that still has stock (FEFO). The server returns either
-  // the one batch or the medicine's sellable batches, earliest expiry first.
+  // A batch barcode (or an item label of a batch) picks that batch.
   const addByBarcode = useCallback(
     async (code: string): Promise<boolean> => {
       try {
         const res = await getStockDetails({ barcode: code });
         const batches = res.data ?? [];
-        const match =
-          batches.find((item) => item.barcode === code) ??
-          batches.find((item) => item.availablePieces > 0) ??
-          batches[0];
+        const match = batches.find((item) => item.barcode === code) ?? batches[0];
         if (!match) return false;
         // An item label stands for one box of its batch.
         const quantity = match.scanMatch === "ITEM" ? Math.max(1, match.quantityPerBox) : 1;

@@ -11,15 +11,6 @@ function eanCheckDigit(first12: string): number {
   return (10 - (sum % 10)) % 10;
 }
 
-/**
- * A new in-store EAN-13. Codes starting with "2" are reserved by GS1 for use
- * inside a shop, so they never clash with a maker's barcode on a pack.
- */
-export function generateInStoreEan13(): string {
-  const body = "2" + Array.from({ length: 11 }, () => Math.floor(Math.random() * 10)).join("");
-  return body + eanCheckDigit(body);
-}
-
 export interface BarcodeSvgOptions {
   /** Bar height in px of the SVG's own coordinate space (it is scaled to the label). */
   height?: number;

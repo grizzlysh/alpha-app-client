@@ -25,7 +25,7 @@ import { StockUpdatePriceModal } from "@/components/stock/StockUpdatePriceModal"
 import { StockUpdateReorderModal } from "@/components/stock/StockUpdateReorderModal";
 import { StockDisposalFormModal } from "@/components/stock-disposals/StockDisposalFormModal";
 import { StockReturnFormModal } from "@/components/stock-returns/StockReturnFormModal";
-import type { Stock, StockDetail } from "@/types/stock";
+import type { Stock, StockDetail, StockLabelFilter } from "@/types/stock";
 import { ToolbarMoreMenu } from "@/components/shared/ToolbarMoreMenu";
 import { OpeningStockImportModal } from "@/components/data-transfer/ImportModals";
 
@@ -63,23 +63,22 @@ export default function StockPage(): JSX.Element {
 
   const [modal, setModal] = useState<ModalState>(null);
   // Label printing: what to start with; null = closed.
-  const [labelPrint, setLabelPrint] = useState<Pick<LabelPrintModalProps, "stockDetailUuids" | "medicineUuids"> | null>(null);
+  const [labelPrint, setLabelPrint] = useState<Pick<LabelPrintModalProps, "stockDetailUuids" | "medicineUuids" | "filter"> | null>(null);
   const [selectedMedicines, setSelectedMedicines] = useState<string[]>([]);
   const [cardStock, setCardStock] = useState<Stock | null>(null);
   const [filter, setFilter] = useState<StockFilter>("all");
 
   // ── Main query ────────────────────────────────────────────────────────────────
+  // The list's filter, shared by the table and "print all labels".
+  const listFilter: StockLabelFilter = {
+    search: debouncedSearch || undefined,
+    isLowStock: filter === "lowStock" ? true : undefined,
+    isExpiringSoon: filter === "expiringSoon" ? true : undefined,
+    isExpired: filter === "expired" ? true : undefined,
+  };
   const { data, isLoading, isFetching } = useQuery({
     queryKey: ["stocks", pharmacyUuid, page, limit, debouncedSearch, filter],
-    queryFn: () =>
-      getStocks({
-        page,
-        limit,
-        search: debouncedSearch || undefined,
-        isLowStock: filter === "lowStock" ? true : undefined,
-        isExpiringSoon: filter === "expiringSoon" ? true : undefined,
-        isExpired: filter === "expired" ? true : undefined,
-      }),
+    queryFn: () => getStocks({ page, limit, ...listFilter }),
     placeholderData: keepPreviousData,
   });
 
@@ -182,17 +181,19 @@ export default function StockPage(): JSX.Element {
               placeholder={t.stockSearchPlaceholder}
               isFetching={isFetching && !isLoading}
             />
-            {/* Labels for the medicines ticked in the table (or empty, to scan batches) */}
+            {/* Labels for the medicines ticked in the table; none ticked = every batch behind the filter */}
             <Button
               variant="outline"
               className="shrink-0 gap-2 rounded-xl"
-              onClick={() => setLabelPrint({ medicineUuids: selectedMedicines })}
+              onClick={() =>
+                setLabelPrint(selectedMedicines.length > 0 ? { medicineUuids: selectedMedicines } : { filter: listFilter })
+              }
             >
               <Printer className="h-4 w-4" />
               <span className="hidden md:inline">
                 {selectedMedicines.length > 0
                   ? t.printLabelsSelected.replace("{n}", String(selectedMedicines.length))
-                  : t.printLabels}
+                  : t.printLabelsAll}
               </span>
             </Button>
             {selectedMedicines.length > 0 && (

@@ -200,6 +200,8 @@ const SIZE_CSS: Record<LabelSize, string> = {
 };
 
 export const MAX_LABELS = 1000;
+/** Batches the server returns for one print (POST /stock/labels). */
+export const MAX_LABEL_BATCHES = 300;
 export const clampCopies = (n: number): number => Math.max(1, Math.min(500, Math.floor(n) || 1));
 
 /** How many labels the jobs print in total. */
@@ -233,7 +235,6 @@ const BATCHES_SHOWN = 4;
 export function stockCardDocument(card: MedicineStockCard, text: LabelText, opts: Pick<SheetOptions, "locale" | "formatName">): string {
   const m = card.medicine;
   const unit = m.unit.toLowerCase();
-  const svg = m.barcode ? barcodeSvg(m.barcode, { height: 40, width: 1.5, fontSize: 11 }) ?? "" : "";
   const mark = drugClassMark(m.type, m.isControlled, 5);
   const today = fullDate(new Date().toISOString(), opts.locale);
   const day = (iso: string): string => fullDate(`${iso}T00:00:00`, opts.locale);
@@ -279,7 +280,6 @@ export function stockCardDocument(card: MedicineStockCard, text: LabelText, opts
         <div class="muted">${esc(card.pharmacy.name)} · ${esc(card.pharmacy.code)}</div>
         <div class="med">${mark}<div><div class="mname">${esc(opts.formatName(m.name))}</div><div class="muted">${esc(m.type)} · ${esc(m.therapeuticClass)}${needsLockedCabinet(m.orderLetterKind) ? ` · <b style="color:#b91c1c">${esc(text.lockedCabinet.toUpperCase())}</b>` : ""}</div></div></div>
       </div>
-      ${svg ? `<div class="bcbox">${svg}</div>` : ""}
     </div>
     <dl>
       <dt>${text.packaging}</dt><dd>${esc(m.shape)} · ${esc(m.unit)}${card.quantityPerBox > 1 ? ` (${esc(contentsText(m.unit, card.quantityPerBox, text).replace(`${text.contents} `, ""))})` : ""}</dd>
@@ -319,8 +319,6 @@ export function stockCardDocument(card: MedicineStockCard, text: LabelText, opts
     .muted { color: #555; font-size: 6.8pt; }
     .med { display: flex; gap: 2mm; align-items: center; margin-top: 2mm; }
     .mname { font-size: 10pt; font-weight: 700; text-transform: uppercase; }
-    .bcbox { width: 52mm; height: 15mm; flex: none; }
-    .bcbox svg { width: 100%; height: 100%; }
     dl { display: grid; grid-template-columns: 22mm 1fr 16mm 1fr; gap: 1mm 2mm; margin: 2.5mm 0 1.5mm; }
     dt { color: #555; } dd { margin: 0; font-weight: 600; }
     dd.wide { grid-column: span 3; }

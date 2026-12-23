@@ -2,8 +2,8 @@ import type { OrderLetterKind } from "@/utils/orderLetter";
 // ── Detail Search Result ──────────────────────────────────────────────────────
 
 export interface StockDetailSearchResult {
-  /** On a barcode scan: what the code was (a batch, a medicine, or one item of a batch). */
-  scanMatch?: "BATCH" | "MEDICINE" | "ITEM";
+  /** On a barcode scan: what the code was (a batch, or one item of a batch). */
+  scanMatch?: "BATCH" | "ITEM";
   uuid: string;
   barcode: string | null;
   batchNumber: string;
@@ -19,7 +19,6 @@ export interface StockDetailSearchResult {
     uuid: string;
     name: string;
     unit: string;
-    barcode?: string | null;
     shape: { name: string };
     /** The medicine's own order letter kind; null follows its type. */
     orderLetterKind?: OrderLetterKind | null;
@@ -169,11 +168,24 @@ export interface AdjustStockPayload {
   description: string;
 }
 
+/** The stock list's filter, for printing every in-stock batch behind it. */
+export interface StockLabelFilter {
+  search?: string;
+  isLowStock?: boolean;
+  isExpiringSoon?: boolean;
+  isExpired?: boolean;
+}
+
+export interface BatchLabelsPayload {
+  stockDetailUuids?: string[];
+  medicineUuids?: string[];
+  filter?: StockLabelFilter;
+}
+
 export interface StockCardMedicine {
   uuid: string;
   name: string;
   unit: string;
-  barcode: string | null;
   shape: string;
   type: string;
   isControlled: boolean;

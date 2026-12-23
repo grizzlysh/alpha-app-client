@@ -10,7 +10,7 @@ const SHEET = { mode: "per-pack" as const, size: "50x30" as const, locale: "id-I
 
 const label = (batchNumber: string, barcode: string, quantityPieces: number, quantityPerBox: number): BatchLabel => ({
   pharmacy: { name: "Apotek Uji", code: "UJI" },
-  medicine: { uuid: "m1", name: "Paracetamol 500 mg Tablet", unit: "Strip", barcode: null, shape: "Tablet", type: "Obat Bebas", isControlled: false, requiredPrescription: false, therapeuticClass: "Analgesik" },
+  medicine: { uuid: "m1", name: "Paracetamol 500 mg Tablet", unit: "Strip", shape: "Tablet", type: "Obat Bebas", isControlled: false, requiredPrescription: false, therapeuticClass: "Analgesik" },
   batch: { uuid: barcode, batchNumber, barcode, expiryDate: "2027-12-31T00:00:00.000Z", quantityPieces, quantityPerBox, distributor: "PT A", location: null },
   reorderLevel: 0,
   medicineTotalPieces: quantityPieces,

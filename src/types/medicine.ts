@@ -92,8 +92,6 @@ export interface Medicine {
   /** The ingredients' strengths as in the name ("500/50 mg"); "" when none. */
   strength: string;
   unit: string;
-  /** One code for all batches (maker's EAN-13 or in-house); null when not set. */
-  barcode: string | null;
   status: "ACTIVE" | "INACTIVE";
   medicineShape: { uuid: string; name: string };
   medicineType: { uuid: string; name: string; orderLetterKind: OrderLetterKind };
@@ -129,7 +127,6 @@ export interface CreateMedicinePayload {
   medicineTypeUuid: string;
   medicineClassUuid: string;
   unit: string;
-  barcode?: string | null;
   ingredients: MedicineIngredientInput[];
 }
 
@@ -143,7 +140,6 @@ export interface UpdateMedicinePayload {
   medicineTypeUuid?: string;
   medicineClassUuid?: string;
   unit?: string;
-  barcode?: string | null;
   ingredients?: MedicineIngredientInput[];
   status?: "ACTIVE" | "INACTIVE";
 }

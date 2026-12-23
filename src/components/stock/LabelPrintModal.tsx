@@ -10,10 +10,10 @@ import { useBarcodeScanner } from "@/hooks/useBarcodeScanner";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useNameFormat } from "@/hooks/useNameFormat";
 import { getBatchLabels, getStockDetails } from "@/service/stockService";
-import type { BatchLabel } from "@/types/stock";
+import type { BatchLabel, StockLabelFilter } from "@/types/stock";
 import { getApiErrorMessage } from "@/utils/apiError";
 import { cn } from "@/utils/cn";
-import { type PrintMode, MAX_LABELS, boxCount, clampCopies, labelsDocument, printDocument } from "./barcodeLabels";
+import { type PrintMode, MAX_LABELS, MAX_LABEL_BATCHES, boxCount, clampCopies, labelsDocument, printDocument } from "./barcodeLabels";
 import { LabelSettings } from "./LabelSettings";
 import { PrintPreview } from "./PrintPreview";
 import { type PrintPrefs, labelText, loadPrefs, previewZoom, savePrefs } from "./printPrefs";
@@ -23,12 +23,15 @@ export interface LabelPrintModalProps {
   stockDetailUuids?: string[];
   /** Medicines whose in-stock batches are added. */
   medicineUuids?: string[];
+  /** Every in-stock batch behind the stock list's filter ("print all"). */
+  filter?: StockLabelFilter;
   onClose: () => void;
 }
 
 interface Request {
   stockDetailUuids: string[];
   medicineUuids: string[];
+  filter?: StockLabelFilter;
 }
 
 const addUnique = (list: string[], value: string): string[] => (list.includes(value) ? list : [...list, value]);
@@ -38,17 +41,17 @@ const addUnique = (list: string[], value: string): string[] => (list.includes(va
  * or one per batch (to keep where it is stored). The label is the same; only
  * how many are printed differs, and each batch's number can be changed.
  */
-export function LabelPrintModal({ stockDetailUuids = [], medicineUuids = [], onClose }: LabelPrintModalProps): JSX.Element {
+export function LabelPrintModal({ stockDetailUuids = [], medicineUuids = [], filter, onClose }: LabelPrintModalProps): JSX.Element {
   const { t, language } = useLanguage();
   const fmt = useNameFormat();
   const locale = language === "id" ? "id-ID" : "en-GB";
   const [mode, setMode] = useState<PrintMode>("per-pack");
   const [prefs, setPrefs] = useState<PrintPrefs>(loadPrefs);
-  const [request, setRequest] = useState<Request>({ stockDetailUuids, medicineUuids });
+  const [request, setRequest] = useState<Request>({ stockDetailUuids, medicineUuids, filter });
   const [copies, setCopies] = useState<Record<string, string>>({});
   const [removed, setRemoved] = useState<string[]>([]);
   const text = useMemo(() => labelText(t), [t]);
-  const hasRequest = request.stockDetailUuids.length + request.medicineUuids.length > 0;
+  const hasRequest = request.stockDetailUuids.length + request.medicineUuids.length > 0 || request.filter !== undefined;
 
   const { data, isLoading, isFetching } = useQuery({
     queryKey: ["batch-labels", request],
@@ -57,6 +60,8 @@ export function LabelPrintModal({ stockDetailUuids = [], medicineUuids = [], onC
     placeholderData: keepPreviousData,
   });
   const labels = (data?.data ?? []).filter((l) => !removed.includes(l.batch.uuid));
+  // The server stops at MAX_LABEL_BATCHES: more may match the filter.
+  const atBatchLimit = (data?.data?.length ?? 0) >= MAX_LABEL_BATCHES;
 
   const defaultCopies = (l: BatchLabel): number =>
     mode === "per-pack" ? boxCount(l.batch.quantityPieces, l.batch.quantityPerBox) : 1;
@@ -67,7 +72,7 @@ export function LabelPrintModal({ stockDetailUuids = [], medicineUuids = [], onC
   const total = labels.reduce((sum, l) => sum + copiesOf(l), 0);
   const tooMany = total > MAX_LABELS;
 
-  // A scanned code adds its batch (a medicine code adds the medicine's batches).
+  // A scanned code (a batch label or an item label) adds its batch.
   const scan = useMutation({
     mutationFn: async (code: string) => (await getStockDetails({ barcode: code })).data ?? [],
     onSuccess: (matches) => {
@@ -77,11 +82,7 @@ export function LabelPrintModal({ stockDetailUuids = [], medicineUuids = [], onC
         return;
       }
       setRemoved((r) => r.filter((u) => u !== first.uuid));
-      setRequest((r) =>
-        first.scanMatch === "MEDICINE"
-          ? { ...r, medicineUuids: addUnique(r.medicineUuids, first.medicine.uuid) }
-          : { ...r, stockDetailUuids: addUnique(r.stockDetailUuids, first.uuid) }
-      );
+      setRequest((r) => ({ ...r, stockDetailUuids: addUnique(r.stockDetailUuids, first.uuid) }));
     },
     onError: (err) => toast.error(getApiErrorMessage(err, language, t.unexpectedError)),
   });
@@ -241,6 +242,12 @@ export function LabelPrintModal({ stockDetailUuids = [], medicineUuids = [], onC
             </div>
           </section>
         </div>
+
+        {atBatchLimit && (
+          <p className="rounded-xl bg-warning/10 px-3 py-2 text-xs text-warning">
+            {t.printBatchLimit.replace("{n}", String(MAX_LABEL_BATCHES))}
+          </p>
+        )}
 
         <div className="flex flex-wrap items-center justify-end gap-3">
           {tooMany ? (
