@@ -11,6 +11,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useCan } from "@/hooks/usePermission";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useTablePageState } from "@/hooks/useTablePageState";
+import { useTableSorting } from "@/hooks/useTableSorting";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { UserTable } from "@/components/users/UserTable";
 import { UserDetailPanel } from "@/components/users/UserDetailPanel";
@@ -35,6 +36,7 @@ export default function UsersPage(): JSX.Element {
   const can = useCan();
   const pageTitleRef = useScrollAwareTitle();
   const { searchInput, debouncedSearch, page, setPage, limit, handleLimitChange, handleSearchChange } = useTablePageState();
+  const tableSort = useTableSorting(["name"] as const, () => setPage(1));
   const [modal, setModal] = useState<ModalState>(null);
   const { user, currentPharmacy } = useSelector((state: RootState) => state.auth);
   const isPlatformUser = user !== null && user.platformRole !== null;
@@ -43,8 +45,8 @@ export default function UsersPage(): JSX.Element {
   const pharmacyUuid = isPlatformUser ? undefined : currentPharmacy?.uuid;
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["users", page, limit, debouncedSearch, pharmacyUuid],
-    queryFn: () => getUsers({ page, limit, search: debouncedSearch || undefined, pharmacyUuid }),
+    queryKey: ["users", tableSort.sortParams, page, limit, debouncedSearch, pharmacyUuid],
+    queryFn: () => getUsers({ ...tableSort.sortParams, page, limit, search: debouncedSearch || undefined, pharmacyUuid }),
     placeholderData: keepPreviousData,
   });
 
@@ -109,6 +111,8 @@ export default function UsersPage(): JSX.Element {
         </div>
 
         <UserTable
+          sorting={tableSort.sorting}
+          onSortingChange={tableSort.onSortingChange}
           users={users}
           isLoading={isLoading}
           search={debouncedSearch}

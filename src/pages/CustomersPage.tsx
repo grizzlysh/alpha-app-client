@@ -13,6 +13,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useCan } from "@/hooks/usePermission";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useTablePageState } from "@/hooks/useTablePageState";
+import { useTableSorting } from "@/hooks/useTableSorting";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { LiveToastMessage } from "@/components/shared/LiveToastMessage";
 import { CustomerTable } from "@/components/customers/CustomerTable";
@@ -41,15 +42,17 @@ export default function CustomersPage(): JSX.Element {
   const pageTitleRef = useScrollAwareTitle();
   const { searchInput, debouncedSearch, page, setPage, limit, handleLimitChange, handleSearchChange } =
     useTablePageState();
+  const tableSort = useTableSorting(["name"] as const, () => setPage(1));
   const [modal, setModal] = useState<ModalState>(null);
   const [filterStatus, setFilterStatus] = useState<"all" | "ACTIVE" | "INACTIVE">("all");
   const [filterIsWalkIn, setFilterIsWalkIn] = useState<"all" | "true" | "false">("all");
   const [filterType, setFilterType] = useState<"all" | CustomerType>("all");
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["customers", pharmacyUuid, page, limit, debouncedSearch, filterStatus, filterIsWalkIn, filterType],
+    queryKey: ["customers", tableSort.sortParams, pharmacyUuid, page, limit, debouncedSearch, filterStatus, filterIsWalkIn, filterType],
     queryFn: () =>
       getCustomers({
+        ...tableSort.sortParams,
         page,
         limit,
         search: debouncedSearch || undefined,
@@ -182,6 +185,8 @@ export default function CustomersPage(): JSX.Element {
         </div>
 
         <CustomerTable
+          sorting={tableSort.sorting}
+          onSortingChange={tableSort.onSortingChange}
           customers={customers}
           isLoading={isLoading}
           search={debouncedSearch}

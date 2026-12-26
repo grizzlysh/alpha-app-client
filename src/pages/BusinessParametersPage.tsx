@@ -11,6 +11,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useCan } from "@/hooks/usePermission";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useTablePageState } from "@/hooks/useTablePageState";
+import { useTableSorting } from "@/hooks/useTableSorting";
 import { SearchInput } from "@/components/shared/SearchInput";
 import type { Parameter } from "@/types/parameters";
 import {
@@ -46,13 +47,15 @@ export default function BusinessParametersPage(): JSX.Element {
     handleLimitChange,
     handleSearchChange,
   } = useTablePageState();
+  const tableSort = useTableSorting(["key", "value", "updatedAt"] as const, () => setPage(1));
 
   const [modal, setModal] = useState<ModalState>(null);
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["business-parameters", page, limit, debouncedSearch, pharmacyUuid],
+    queryKey: ["business-parameters", tableSort.sortParams, page, limit, debouncedSearch, pharmacyUuid],
     queryFn: () =>
       getBusinessParameters({
+        ...tableSort.sortParams,
         page,
         limit,
         search: debouncedSearch || undefined,
@@ -107,6 +110,8 @@ export default function BusinessParametersPage(): JSX.Element {
 
         {/* Data table */}
         <ParameterTable
+          sorting={tableSort.sorting}
+          onSortingChange={tableSort.onSortingChange}
           parameters={parameters}
           isLoading={isLoading}
           search={debouncedSearch}

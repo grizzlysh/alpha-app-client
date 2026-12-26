@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import { ChevronRight, Warehouse } from "lucide-react";
 
+import { useLanguage } from "@/hooks/useLanguage";
 import { cn } from "@/utils/cn";
 import type { StorageCrumb } from "@/types/storage";
 
@@ -17,6 +18,7 @@ export function StorageBreadcrumb({
   onGoToCabinets,
   onGoToShelves,
 }: StorageBreadcrumbProps): JSX.Element {
+  const { t } = useLanguage();
   return (
     <nav className="flex items-center gap-1 text-sm">
       <button
@@ -30,7 +32,7 @@ export function StorageBreadcrumb({
         )}
       >
         <Warehouse className="h-3.5 w-3.5 shrink-0" />
-        <span>Storage</span>
+        <span>{t.navStorage}</span>
       </button>
 
       {cabinet && (

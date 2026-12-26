@@ -1,11 +1,11 @@
 import type { JSX } from "react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
   flexRender,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { Store } from "lucide-react";
@@ -21,6 +21,9 @@ import { PharmacyRow } from "./PharmacyRow";
 // ── PharmacyTable ─────────────────────────────────────────────────────────────
 
 export interface PharmacyTableProps {
+  /** Server-side sorting (useTableSorting). */
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
   pharmacies: Pharmacy[];
   isLoading: boolean;
   search: string;
@@ -38,6 +41,8 @@ export interface PharmacyTableProps {
 }
 
 export function PharmacyTable({
+  sorting,
+  onSortingChange,
   pharmacies,
   isLoading,
   search,
@@ -53,7 +58,6 @@ export function PharmacyTable({
   onEdit,
   onDelete,
 }: PharmacyTableProps): JSX.Element {
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo<ColumnDef<Pharmacy>[]>(
     () => [
@@ -69,9 +73,10 @@ export function PharmacyTable({
     data: pharmacies,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange,
+    manualSorting: true,
+    enableMultiSort: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
   });
 

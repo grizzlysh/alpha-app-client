@@ -13,6 +13,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useCan } from "@/hooks/usePermission";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useTablePageState } from "@/hooks/useTablePageState";
+import { useTableSorting } from "@/hooks/useTableSorting";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { LiveToastMessage } from "@/components/shared/LiveToastMessage";
 import type { StockReturn, StockReturnStatus } from "@/types/stockReturn";
@@ -50,14 +51,16 @@ export default function StockReturnsPage(): JSX.Element {
 
   const { searchInput, debouncedSearch, page, setPage, limit, handleLimitChange, handleSearchChange } =
     useTablePageState();
+  const tableSort = useTableSorting(["returnNumber", "returnedAt"] as const, () => setPage(1));
   const [modal, setModal] = useState<ModalState>(null);
   const [filterStatus, setFilterStatus] = useState<StockReturnStatus | "all">("all");
   const [filterDistributor, setFilterDistributor] = useState("all");
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["stock-returns", pharmacyUuid, page, limit, debouncedSearch, filterStatus, filterDistributor],
+    queryKey: ["stock-returns", tableSort.sortParams, pharmacyUuid, page, limit, debouncedSearch, filterStatus, filterDistributor],
     queryFn: () =>
       getStockReturns({
+        ...tableSort.sortParams,
         page,
         limit,
         search: debouncedSearch || undefined,
@@ -192,6 +195,8 @@ export default function StockReturnsPage(): JSX.Element {
 
         {/* Table */}
         <StockReturnTable
+          sorting={tableSort.sorting}
+          onSortingChange={tableSort.onSortingChange}
           stockReturns={stockReturns}
           isLoading={isLoading}
           search={debouncedSearch}

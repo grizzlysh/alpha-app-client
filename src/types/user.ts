@@ -57,6 +57,8 @@ export interface UserListParams {
   status?: RecordStatus;
   platformRole?: PlatformRole;
   pharmacyUuid?: string;
+  sortBy?: "name" | "createdAt";
+  sortOrder?: "asc" | "desc";
 }
 
 export interface PlacementGroup {

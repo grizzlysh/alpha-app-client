@@ -13,6 +13,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useCan } from "@/hooks/usePermission";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useTablePageState } from "@/hooks/useTablePageState";
+import { useTableSorting } from "@/hooks/useTableSorting";
 import { SearchInput } from "@/components/shared/SearchInput";
 import type { Sale, SaleStatus, SaleType, PaymentStatus } from "@/types/sale";
 import { getSales } from "@/service/saleService";
@@ -47,6 +48,7 @@ export default function SalesPage(): JSX.Element {
 
   const { searchInput, debouncedSearch, page, setPage, limit, handleLimitChange, handleSearchChange } =
     useTablePageState();
+  const tableSort = useTableSorting(["saleNumber", "totalAmount", "soldAt"] as const, () => setPage(1));
   const [modal, setModal] = useState<ModalState>(null);
 
   const [filterStatus, setFilterStatus] = useState<SaleStatus | "all">("all");
@@ -67,7 +69,7 @@ export default function SalesPage(): JSX.Element {
 
   const { data, isLoading, isFetching } = useQuery({
     queryKey: [
-      "sales",
+      "sales", tableSort.sortParams,
       pharmacyUuid,
       page,
       limit,
@@ -79,6 +81,7 @@ export default function SalesPage(): JSX.Element {
     ],
     queryFn: () =>
       getSales({
+        ...tableSort.sortParams,
         page,
         limit,
         search: debouncedSearch || undefined,
@@ -229,6 +232,8 @@ export default function SalesPage(): JSX.Element {
 
         {/* Table */}
         <SaleTable
+          sorting={tableSort.sorting}
+          onSortingChange={tableSort.onSortingChange}
           sales={sales}
           isLoading={isLoading}
           search={debouncedSearch}

@@ -1,11 +1,11 @@
 import type { JSX } from "react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
   flexRender,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { LayoutList } from "lucide-react";
@@ -19,6 +19,9 @@ import { TablePaginationFooter } from "@/components/shared/TablePaginationFooter
 import { ShelfRow } from "./ShelfRow";
 
 export interface ShelfTableProps {
+  /** Server-side sorting (useTableSorting). */
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
   shelves: StorageShelf[];
   isLoading: boolean;
   search: string;
@@ -36,6 +39,8 @@ export interface ShelfTableProps {
 }
 
 export function ShelfTable({
+  sorting,
+  onSortingChange,
   shelves,
   isLoading,
   search,
@@ -51,7 +56,6 @@ export function ShelfTable({
   onDelete,
   onViewBins,
 }: ShelfTableProps): JSX.Element {
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo<ColumnDef<StorageShelf>[]>(
     () => [
@@ -68,9 +72,10 @@ export function ShelfTable({
     data: shelves,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange,
+    manualSorting: true,
+    enableMultiSort: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
   });
 

@@ -10,7 +10,7 @@ export interface Parameter {
 export interface ParameterListParams {
   search?: string;
   pharmacyUuid?: string;
-  sortBy?: "key" | "createdAt";
+  sortBy?: "key" | "value" | "createdAt" | "updatedAt";
   sortOrder?: "asc" | "desc";
   page?: number;
   limit?: number;

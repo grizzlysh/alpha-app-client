@@ -1,11 +1,11 @@
 import type { JSX } from "react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
   flexRender,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { Users } from "lucide-react";
@@ -21,6 +21,9 @@ import { UserRow } from "./UserRow";
 // ── UserTable ─────────────────────────────────────────────────────────────────
 
 export interface UserTableProps {
+  /** Server-side sorting (useTableSorting). */
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
   users: UserListItem[];
   isLoading: boolean;
   search: string;
@@ -39,6 +42,8 @@ export interface UserTableProps {
 }
 
 export function UserTable({
+  sorting,
+  onSortingChange,
   users,
   isLoading,
   search,
@@ -55,7 +60,6 @@ export function UserTable({
   onDelete,
   onResetPassword,
 }: UserTableProps): JSX.Element {
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo<ColumnDef<UserListItem>[]>(
     () => [
@@ -72,9 +76,10 @@ export function UserTable({
     data: users,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange,
+    manualSorting: true,
+    enableMultiSort: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
   });
 

@@ -58,6 +58,9 @@ export interface ReferenceListParams {
   limit?: number;
   search?: string;
   status?: "ACTIVE" | "INACTIVE";
+  /** requiredPrescription: medicine types only (the only tab with that column). */
+  sortBy?: "name" | "status" | "requiredPrescription" | "createdAt";
+  sortOrder?: "asc" | "desc";
 }
 
 export interface ReferencePayload {
@@ -109,7 +112,7 @@ export interface MedicineListParams {
   limit?: number;
   search?: string;
   status?: "ACTIVE" | "INACTIVE";
-  sortBy?: "name" | "createdAt";
+  sortBy?: "name" | "unit" | "status" | "createdAt";
   sortOrder?: "asc" | "desc";
   medicineShapeUuid?: string;
   medicineTypeUuid?: string;

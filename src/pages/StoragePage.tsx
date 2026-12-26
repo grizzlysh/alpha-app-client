@@ -11,6 +11,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useCan } from "@/hooks/usePermission";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useTablePageState } from "@/hooks/useTablePageState";
+import { useTableSorting } from "@/hooks/useTableSorting";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { StorageBreadcrumb } from "@/components/storage/StorageBreadcrumb";
 import { CabinetTable } from "@/components/storage/CabinetTable";
@@ -65,6 +66,9 @@ export default function StoragePage(): JSX.Element {
   const cabState = useTablePageState();
   const shelfState = useTablePageState();
   const binState = useTablePageState();
+  const cabSort = useTableSorting(["name", "status"] as const, () => cabState.setPage(1));
+  const shelfSort = useTableSorting(["name", "status"] as const, () => shelfState.setPage(1));
+  const binSort = useTableSorting(["name", "status"] as const, () => binState.setPage(1));
 
   const [filterStatus, setFilterStatus] = useState<"ACTIVE" | "INACTIVE" | "all">("all");
 
@@ -77,6 +81,7 @@ export default function StoragePage(): JSX.Element {
   const cabinetsQuery = useQuery({
     queryKey: [
       "storage-cabinets",
+      cabSort.sortParams,
       pharmacyUuid,
       cabState.page,
       cabState.limit,
@@ -85,6 +90,7 @@ export default function StoragePage(): JSX.Element {
     ],
     queryFn: () =>
       getCabinets({
+        ...cabSort.sortParams,
         page: cabState.page,
         limit: cabState.limit,
         search: cabState.debouncedSearch || undefined,
@@ -97,6 +103,7 @@ export default function StoragePage(): JSX.Element {
   const shelvesQuery = useQuery({
     queryKey: [
       "storage-shelves",
+      shelfSort.sortParams,
       selectedCabinet?.uuid,
       shelfState.page,
       shelfState.limit,
@@ -105,6 +112,7 @@ export default function StoragePage(): JSX.Element {
     ],
     queryFn: () =>
       getShelves(selectedCabinet!.uuid, {
+        ...shelfSort.sortParams,
         page: shelfState.page,
         limit: shelfState.limit,
         search: shelfState.debouncedSearch || undefined,
@@ -117,6 +125,7 @@ export default function StoragePage(): JSX.Element {
   const binsQuery = useQuery({
     queryKey: [
       "storage-bins",
+      binSort.sortParams,
       selectedShelf?.uuid,
       binState.page,
       binState.limit,
@@ -125,6 +134,7 @@ export default function StoragePage(): JSX.Element {
     ],
     queryFn: () =>
       getBins(selectedCabinet!.uuid, selectedShelf!.uuid, {
+        ...binSort.sortParams,
         page: binState.page,
         limit: binState.limit,
         search: binState.debouncedSearch || undefined,
@@ -296,6 +306,8 @@ export default function StoragePage(): JSX.Element {
         {/* Table */}
         {view === "cabinets" && (
           <CabinetTable
+            sorting={cabSort.sorting}
+            onSortingChange={cabSort.onSortingChange}
             cabinets={cabinets}
             isLoading={cabinetsQuery.isLoading}
             search={cabState.debouncedSearch}
@@ -315,6 +327,8 @@ export default function StoragePage(): JSX.Element {
 
         {view === "shelves" && selectedCabinet && (
           <ShelfTable
+            sorting={shelfSort.sorting}
+            onSortingChange={shelfSort.onSortingChange}
             shelves={shelves}
             isLoading={shelvesQuery.isLoading}
             search={shelfState.debouncedSearch}
@@ -334,6 +348,8 @@ export default function StoragePage(): JSX.Element {
 
         {view === "bins" && selectedCabinet && selectedShelf && (
           <BinTable
+            sorting={binSort.sorting}
+            onSortingChange={binSort.onSortingChange}
             bins={bins}
             isLoading={binsQuery.isLoading}
             search={binState.debouncedSearch}

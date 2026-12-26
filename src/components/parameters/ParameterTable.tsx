@@ -1,11 +1,11 @@
 import type { JSX } from "react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
   flexRender,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { MonitorCog } from "lucide-react";
@@ -38,6 +38,9 @@ function LoadingRows(): JSX.Element {
 // ── ParameterTable ────────────────────────────────────────────────────────────
 
 export interface ParameterTableProps {
+  /** Server-side sorting (useTableSorting). */
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
   parameters: Parameter[];
   isLoading: boolean;
   search: string;
@@ -53,6 +56,8 @@ export interface ParameterTableProps {
 }
 
 export function ParameterTable({
+  sorting,
+  onSortingChange,
   parameters,
   isLoading,
   search,
@@ -66,7 +71,6 @@ export function ParameterTable({
   onDetails,
   onEdit,
 }: ParameterTableProps): JSX.Element {
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo<ColumnDef<Parameter>[]>(
     () => [
@@ -83,9 +87,10 @@ export function ParameterTable({
     data: parameters,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange,
+    manualSorting: true,
+    enableMultiSort: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
   });
 

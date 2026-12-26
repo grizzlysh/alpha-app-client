@@ -13,6 +13,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useCan } from "@/hooks/usePermission";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useTablePageState } from "@/hooks/useTablePageState";
+import { useTableSorting } from "@/hooks/useTableSorting";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { ToolbarMoreMenu } from "@/components/shared/ToolbarMoreMenu";
 import { getMedicines } from "@/service/medicineService";
@@ -50,6 +51,7 @@ export default function MedicinesPage(): JSX.Element {
   const pageTitleRef = useScrollAwareTitle();
 
   const { searchInput, debouncedSearch, page, setPage, limit, handleLimitChange, handleSearchChange } = useTablePageState();
+  const tableSort = useTableSorting(["name", "unit", "status"] as const, () => setPage(1));
   const [modal, setModal] = useState<ModalState>(null);
 
   async function handleExport(): Promise<void> {
@@ -87,7 +89,7 @@ export default function MedicinesPage(): JSX.Element {
   // ── Main query ────────────────────────────────────────────────────────────────
   const { data, isLoading, isFetching } = useQuery({
     queryKey: [
-      "medicines",
+      "medicines", tableSort.sortParams,
       pharmacyUuid,
       page,
       limit,
@@ -99,6 +101,7 @@ export default function MedicinesPage(): JSX.Element {
     ],
     queryFn: () =>
       getMedicines({
+        ...tableSort.sortParams,
         page,
         limit,
         search: debouncedSearch || undefined,
@@ -260,6 +263,8 @@ export default function MedicinesPage(): JSX.Element {
 
         {/* Table */}
         <MedicineTable
+          sorting={tableSort.sorting}
+          onSortingChange={tableSort.onSortingChange}
           medicines={medicines}
           isLoading={isLoading}
           search={debouncedSearch}

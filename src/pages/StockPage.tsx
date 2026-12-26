@@ -13,6 +13,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useCan } from "@/hooks/usePermission";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useTablePageState } from "@/hooks/useTablePageState";
+import { useTableSorting } from "@/hooks/useTableSorting";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { LiveToastMessage } from "@/components/shared/LiveToastMessage";
 import { getStocks } from "@/service/stockService";
@@ -28,6 +29,15 @@ import { StockReturnFormModal } from "@/components/stock-returns/StockReturnForm
 import type { Stock, StockDetail, StockLabelFilter } from "@/types/stock";
 import { ToolbarMoreMenu } from "@/components/shared/ToolbarMoreMenu";
 import { OpeningStockImportModal } from "@/components/data-transfer/ImportModals";
+
+/** Stock table column id → the sortBy the stock endpoint takes. */
+const STOCK_SORT_COLUMNS = {
+  medicine: "name",
+  totalPieces: "totalPieces",
+  type: "type",
+  reorderLevel: "reorderLevel",
+  updatedAt: "updatedAt",
+} as const;
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -60,6 +70,7 @@ export default function StockPage(): JSX.Element {
     handleLimitChange,
     handleSearchChange,
   } = useTablePageState();
+  const tableSort = useTableSorting(STOCK_SORT_COLUMNS, () => setPage(1));
 
   const [modal, setModal] = useState<ModalState>(null);
   // Label printing: what to start with; null = closed.
@@ -77,8 +88,8 @@ export default function StockPage(): JSX.Element {
     isExpired: filter === "expired" ? true : undefined,
   };
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["stocks", pharmacyUuid, page, limit, debouncedSearch, filter],
-    queryFn: () => getStocks({ page, limit, ...listFilter }),
+    queryKey: ["stocks", tableSort.sortParams, pharmacyUuid, page, limit, debouncedSearch, filter],
+    queryFn: () => getStocks({ ...tableSort.sortParams, page, limit, ...listFilter }),
     placeholderData: keepPreviousData,
   });
 
@@ -215,6 +226,8 @@ export default function StockPage(): JSX.Element {
 
         {/* Table */}
         <StockTable
+          sorting={tableSort.sorting}
+          onSortingChange={tableSort.onSortingChange}
           stocks={stocks}
           isLoading={isLoading}
           search={debouncedSearch}

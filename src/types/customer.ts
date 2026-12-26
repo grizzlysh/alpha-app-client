@@ -44,6 +44,8 @@ export interface CustomerListParams {
   customerType?: CustomerType;
   status?: "ACTIVE" | "INACTIVE";
   isWalkIn?: boolean;
+  sortBy?: "name" | "createdAt";
+  sortOrder?: "asc" | "desc";
 }
 
 export interface CreateCustomerPayload {

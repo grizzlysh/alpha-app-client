@@ -1,11 +1,11 @@
 import type { JSX } from "react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
   flexRender,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { UserRound } from "lucide-react";
@@ -19,6 +19,9 @@ import { TablePaginationFooter } from "@/components/shared/TablePaginationFooter
 import { CustomerRow } from "./CustomerRow";
 
 export interface CustomerTableProps {
+  /** Server-side sorting (useTableSorting). */
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
   customers: Customer[];
   isLoading: boolean;
   search: string;
@@ -36,6 +39,8 @@ export interface CustomerTableProps {
 }
 
 export function CustomerTable({
+  sorting,
+  onSortingChange,
   customers,
   isLoading,
   search,
@@ -51,7 +56,6 @@ export function CustomerTable({
   onEdit,
   onDelete,
 }: CustomerTableProps): JSX.Element {
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo<ColumnDef<Customer>[]>(
     () => [
@@ -69,9 +73,10 @@ export function CustomerTable({
     data: customers,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange,
+    manualSorting: true,
+    enableMultiSort: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
   });
 

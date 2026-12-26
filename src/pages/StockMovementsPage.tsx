@@ -9,6 +9,7 @@ import type { RootState } from "@/store";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useTablePageState } from "@/hooks/useTablePageState";
+import { useTableSorting } from "@/hooks/useTableSorting";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { getStockMovements } from "@/service/stockMovementService";
 import { StockMovementTable } from "@/components/stock-movements/StockMovementTable";
@@ -31,14 +32,17 @@ export default function StockMovementsPage(): JSX.Element {
 
   const { searchInput, debouncedSearch, page, setPage, limit, handleLimitChange, handleSearchChange } =
     useTablePageState();
+  // Movements only sort by time; the server takes just the direction (newest first by default).
+  const tableSort = useTableSorting(["createdAt"] as const, () => setPage(1));
   const [modal, setModal] = useState<ModalState>(null);
   const [filterType, setFilterType] = useState<TypeFilter>("all");
   const [filterReason, setFilterReason] = useState<ReasonFilter>("all");
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["stock-movements", pharmacyUuid, page, limit, debouncedSearch, filterType, filterReason],
+    queryKey: ["stock-movements", tableSort.sortParams, pharmacyUuid, page, limit, debouncedSearch, filterType, filterReason],
     queryFn: () =>
       getStockMovements({
+        sortOrder: tableSort.sortParams.sortOrder,
         page,
         limit,
         search: debouncedSearch || undefined,
@@ -128,6 +132,8 @@ export default function StockMovementsPage(): JSX.Element {
 
         {/* Table */}
         <StockMovementTable
+          sorting={tableSort.sorting}
+          onSortingChange={tableSort.onSortingChange}
           movements={movements}
           isLoading={isLoading}
           search={debouncedSearch}

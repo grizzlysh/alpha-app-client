@@ -12,6 +12,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useCan } from "@/hooks/usePermission";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useTablePageState } from "@/hooks/useTablePageState";
+import { useTableSorting } from "@/hooks/useTableSorting";
 import { SearchInput } from "@/components/shared/SearchInput";
 import type { Role } from "@/types/role";
 import { getRoles } from "@/service/roleService";
@@ -39,6 +40,7 @@ export default function RolesPage(): JSX.Element {
   const pageTitleRef = useScrollAwareTitle();
 
   const { searchInput, debouncedSearch, page, setPage, limit, handleLimitChange, handleSearchChange } = useTablePageState();
+  const tableSort = useTableSorting(["name"] as const, () => setPage(1));
   const [modal, setModal] = useState<ModalState>(null);
   const { user, currentPharmacy } = useSelector((state: RootState) => state.auth);
   const isPlatformUser = user !== null && user.platformRole !== null;
@@ -54,7 +56,7 @@ export default function RolesPage(): JSX.Element {
   // ── Main query ────────────────────────────────────────────────────────────────
   const { data, isLoading, isFetching } = useQuery({
     queryKey: [
-      "roles",
+      "roles", tableSort.sortParams,
       page,
       limit,
       debouncedSearch,
@@ -65,6 +67,7 @@ export default function RolesPage(): JSX.Element {
     ],
     queryFn: () =>
       getRoles({
+        ...tableSort.sortParams,
         page,
         limit,
         search: debouncedSearch || undefined,
@@ -207,6 +210,8 @@ export default function RolesPage(): JSX.Element {
 
         {/* Table */}
         <RoleTable
+          sorting={tableSort.sorting}
+          onSortingChange={tableSort.onSortingChange}
           roles={roles}
           isLoading={isLoading}
           search={debouncedSearch}

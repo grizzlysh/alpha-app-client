@@ -4,9 +4,9 @@ import { createPortal } from "react-dom";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
   flexRender,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { Stethoscope, MoreVertical, Eye, Pencil, Trash2 } from "lucide-react";
@@ -202,6 +202,9 @@ function DoctorRow({ doctor, t, onDetails, onEdit, onDelete }: DoctorRowProps): 
 // ── DoctorTable ───────────────────────────────────────────────────────────────
 
 export interface DoctorTableProps {
+  /** Server-side sorting (useTableSorting). */
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
   doctors: Doctor[];
   isLoading: boolean;
   search: string;
@@ -219,6 +222,8 @@ export interface DoctorTableProps {
 }
 
 export function DoctorTable({
+  sorting,
+  onSortingChange,
   doctors,
   isLoading,
   search,
@@ -234,7 +239,6 @@ export function DoctorTable({
   onEdit,
   onDelete,
 }: DoctorTableProps): JSX.Element {
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo<ColumnDef<Doctor>[]>(
     () => [
@@ -252,9 +256,10 @@ export function DoctorTable({
     data: doctors,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange,
+    manualSorting: true,
+    enableMultiSort: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
   });
 

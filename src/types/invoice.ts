@@ -95,7 +95,7 @@ export interface InvoiceListParams {
   distributorUuid?: string;
   dateFrom?: string;
   dateTo?: string;
-  sortBy?: "invoiceDate" | "createdAt" | "totalAmount";
+  sortBy?: "invoiceNumber" | "invoiceDate" | "createdAt" | "totalAmount";
   sortOrder?: "asc" | "desc";
   page?: number;
   limit?: number;

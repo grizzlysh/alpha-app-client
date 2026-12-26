@@ -15,6 +15,8 @@ export interface DistributorListParams {
   page?: number;
   limit?: number;
   search?: string;
+  sortBy?: "name" | "contactPerson" | "phone" | "permitNumber" | "email" | "createdAt";
+  sortOrder?: "asc" | "desc";
 }
 
 export interface CreateDistributorPayload {

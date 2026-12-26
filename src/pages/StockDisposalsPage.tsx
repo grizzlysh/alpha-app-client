@@ -13,6 +13,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useCan } from "@/hooks/usePermission";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useTablePageState } from "@/hooks/useTablePageState";
+import { useTableSorting } from "@/hooks/useTableSorting";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { LiveToastMessage } from "@/components/shared/LiveToastMessage";
 import type { StockDisposal, StockDisposalStatus } from "@/types/stockDisposal";
@@ -45,13 +46,15 @@ export default function StockDisposalsPage(): JSX.Element {
 
   const { searchInput, debouncedSearch, page, setPage, limit, handleLimitChange, handleSearchChange } =
     useTablePageState();
+  const tableSort = useTableSorting(["disposalNumber", "disposedAt"] as const, () => setPage(1));
   const [modal, setModal] = useState<ModalState>(null);
   const [filterStatus, setFilterStatus] = useState<StockDisposalStatus | "all">("all");
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["stock-disposals", pharmacyUuid, page, limit, debouncedSearch, filterStatus],
+    queryKey: ["stock-disposals", tableSort.sortParams, pharmacyUuid, page, limit, debouncedSearch, filterStatus],
     queryFn: () =>
       getStockDisposals({
+        ...tableSort.sortParams,
         page,
         limit,
         search: debouncedSearch || undefined,
@@ -155,6 +158,8 @@ export default function StockDisposalsPage(): JSX.Element {
 
         {/* Table */}
         <StockDisposalTable
+          sorting={tableSort.sorting}
+          onSortingChange={tableSort.onSortingChange}
           disposals={disposals}
           isLoading={isLoading}
           search={debouncedSearch}

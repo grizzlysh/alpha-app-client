@@ -14,6 +14,7 @@ import { useNameFormat } from "@/hooks/useNameFormat";
 import { useCan } from "@/hooks/usePermission";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useTablePageState } from "@/hooks/useTablePageState";
+import { useTableSorting } from "@/hooks/useTableSorting";
 import { SearchInput } from "@/components/shared/SearchInput";
 import type { PurchaseOrder, PurchaseOrderStatus } from "@/types/purchaseOrder";
 import { getPurchaseOrders } from "@/service/purchaseOrderService";
@@ -50,6 +51,7 @@ export default function PurchaseOrdersPage(): JSX.Element {
   const pageTitleRef = useScrollAwareTitle();
 
   const { searchInput, debouncedSearch, page, setPage, limit, handleLimitChange, handleSearchChange } = useTablePageState();
+  const tableSort = useTableSorting(["orderNumber", "orderedAt"] as const, () => setPage(1));
   const [modal, setModal] = useState<ModalState>(null);
 
   // ── Filter state ──────────────────────────────────────────────────────────────
@@ -74,7 +76,7 @@ export default function PurchaseOrdersPage(): JSX.Element {
   // ── Main query ────────────────────────────────────────────────────────────────
   const { data, isLoading, isFetching } = useQuery({
     queryKey: [
-      "purchase-orders",
+      "purchase-orders", tableSort.sortParams,
       pharmacyUuid,
       page,
       limit,
@@ -84,6 +86,7 @@ export default function PurchaseOrdersPage(): JSX.Element {
     ],
     queryFn: () =>
       getPurchaseOrders({
+        ...tableSort.sortParams,
         page,
         limit,
         search: debouncedSearch || undefined,
@@ -224,6 +227,8 @@ export default function PurchaseOrdersPage(): JSX.Element {
 
         {/* Table */}
         <PurchaseOrderTable
+          sorting={tableSort.sorting}
+          onSortingChange={tableSort.onSortingChange}
           orders={orders}
           isLoading={isLoading}
           search={debouncedSearch}

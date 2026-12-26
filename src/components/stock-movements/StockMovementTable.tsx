@@ -1,11 +1,11 @@
 import type { JSX } from "react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
   flexRender,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { ArrowLeftRight } from "lucide-react";
@@ -19,6 +19,9 @@ import { TablePaginationFooter } from "@/components/shared/TablePaginationFooter
 import { StockMovementRow } from "./StockMovementRow";
 
 export interface StockMovementTableProps {
+  /** Server-side sorting (useTableSorting). */
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
   movements: StockMovement[];
   isLoading: boolean;
   search?: string;
@@ -33,6 +36,8 @@ export interface StockMovementTableProps {
 }
 
 export function StockMovementTable({
+  sorting,
+  onSortingChange,
   movements,
   isLoading,
   search,
@@ -45,7 +50,6 @@ export function StockMovementTable({
   onLimitChange,
   onDetails,
 }: StockMovementTableProps): JSX.Element {
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo<ColumnDef<StockMovement>[]>(
     () => [
@@ -64,9 +68,10 @@ export function StockMovementTable({
     data: movements,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange,
+    manualSorting: true,
+    enableMultiSort: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
   });
 

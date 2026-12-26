@@ -137,7 +137,7 @@ export interface StockListParams {
   isLowStock?: boolean;
   isExpiringSoon?: boolean;
   isExpired?: boolean;
-  sortBy?: "name" | "totalPieces" | "updatedAt";
+  sortBy?: "name" | "type" | "totalPieces" | "reorderLevel" | "updatedAt";
   sortOrder?: "asc" | "desc";
 }
 

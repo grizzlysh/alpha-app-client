@@ -1,11 +1,11 @@
 import type { JSX } from "react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
   flexRender,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { ClipboardList } from "lucide-react";
@@ -21,6 +21,9 @@ import { PurchaseOrderRow } from "./PurchaseOrderRow";
 // ── PurchaseOrderTable ────────────────────────────────────────────────────────
 
 export interface PurchaseOrderTableProps {
+  /** Server-side sorting (useTableSorting). */
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
   orders: PurchaseOrder[];
   isLoading: boolean;
   search: string;
@@ -42,6 +45,8 @@ export interface PurchaseOrderTableProps {
 }
 
 export function PurchaseOrderTable({
+  sorting,
+  onSortingChange,
   orders,
   isLoading,
   search,
@@ -61,7 +66,6 @@ export function PurchaseOrderTable({
   onCancel,
   onDelete,
 }: PurchaseOrderTableProps): JSX.Element {
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo<ColumnDef<PurchaseOrder>[]>(
     () => [
@@ -79,9 +83,10 @@ export function PurchaseOrderTable({
     data: orders,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange,
+    manualSorting: true,
+    enableMultiSort: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
   });
 

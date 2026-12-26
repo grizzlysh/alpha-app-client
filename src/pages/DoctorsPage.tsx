@@ -13,6 +13,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useCan } from "@/hooks/usePermission";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useTablePageState } from "@/hooks/useTablePageState";
+import { useTableSorting } from "@/hooks/useTableSorting";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { LiveToastMessage } from "@/components/shared/LiveToastMessage";
 import { DoctorTable } from "@/components/doctors/DoctorTable";
@@ -43,13 +44,15 @@ export default function DoctorsPage(): JSX.Element {
     handleLimitChange,
     handleSearchChange,
   } = useTablePageState();
+  const tableSort = useTableSorting(["name"] as const, () => setPage(1));
   const [modal, setModal] = useState<ModalState>(null);
   const [filterStatus, setFilterStatus] = useState<"all" | "ACTIVE" | "INACTIVE">("all");
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["doctors", pharmacyUuid, page, limit, debouncedSearch, filterStatus],
+    queryKey: ["doctors", tableSort.sortParams, pharmacyUuid, page, limit, debouncedSearch, filterStatus],
     queryFn: () =>
       getDoctors({
+        ...tableSort.sortParams,
         page,
         limit,
         search: debouncedSearch || undefined,
@@ -138,6 +141,8 @@ export default function DoctorsPage(): JSX.Element {
         </div>
 
         <DoctorTable
+          sorting={tableSort.sorting}
+          onSortingChange={tableSort.onSortingChange}
           doctors={doctors}
           isLoading={isLoading}
           search={debouncedSearch}

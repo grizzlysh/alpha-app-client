@@ -9,6 +9,7 @@ import { Combobox } from "@/components/ui/combobox";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { ToolbarMoreMenu, type ToolbarMoreMenuProps } from "@/components/shared/ToolbarMoreMenu";
 import { useTablePageState } from "@/hooks/useTablePageState";
+import { useTableSorting } from "@/hooks/useTableSorting";
 import type { ApiResponse } from "@/types/api";
 import type { ReferenceListParams, ReferencePayload } from "@/types/medicine";
 import { ReferenceTable } from "./ReferenceTable";
@@ -66,14 +67,16 @@ export function ReferenceTabContent({
     handleLimitChange,
     handleSearchChange,
   } = useTablePageState();
+  const tableSort = useTableSorting(["name", "status", "requiredPrescription"] as const, () => setPage(1));
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [modal, setModal] = useState<ModalState>(null);
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: [queryKey, page, limit, debouncedSearch, statusFilter],
+    queryKey: [queryKey, tableSort.sortParams, page, limit, debouncedSearch, statusFilter],
     queryFn: () =>
       queryFn({
+        ...tableSort.sortParams,
         page,
         limit,
         search: debouncedSearch || undefined,
@@ -144,6 +147,8 @@ export function ReferenceTabContent({
 
       {/* Table */}
       <ReferenceTable
+        sorting={tableSort.sorting}
+        onSortingChange={tableSort.onSortingChange}
         items={items}
         isLoading={isLoading}
         search={debouncedSearch}

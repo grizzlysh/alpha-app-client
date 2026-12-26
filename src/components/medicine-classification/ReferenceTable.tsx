@@ -1,11 +1,11 @@
 import type { JSX } from "react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
   flexRender,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { Search, Plus } from "lucide-react";
@@ -70,6 +70,9 @@ function EmptyState({
 // ── ReferenceTable ────────────────────────────────────────────────────────────
 
 export interface ReferenceTableProps {
+  /** Server-side sorting (useTableSorting). */
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
   items: ReferenceItem[];
   isLoading: boolean;
   search: string;
@@ -87,6 +90,8 @@ export interface ReferenceTableProps {
 }
 
 export function ReferenceTable({
+  sorting,
+  onSortingChange,
   items,
   isLoading,
   search,
@@ -102,7 +107,6 @@ export function ReferenceTable({
   onEdit,
   onDelete,
 }: ReferenceTableProps): JSX.Element {
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo<ColumnDef<ReferenceItem>[]>(
     () => [
@@ -120,9 +124,10 @@ export function ReferenceTable({
     data: items,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange,
+    manualSorting: true,
+    enableMultiSort: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
   });
 

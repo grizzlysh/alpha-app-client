@@ -1,11 +1,11 @@
 import type { JSX } from "react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
   flexRender,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { ShieldCheck } from "lucide-react";
@@ -21,6 +21,9 @@ import { RoleRow } from "./RoleRow";
 // ── RoleTable ─────────────────────────────────────────────────────────────────
 
 export interface RoleTableProps {
+  /** Server-side sorting (useTableSorting). */
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
   roles: Role[];
   isLoading: boolean;
   search: string;
@@ -38,6 +41,8 @@ export interface RoleTableProps {
 }
 
 export function RoleTable({
+  sorting,
+  onSortingChange,
   roles,
   isLoading,
   search,
@@ -53,7 +58,6 @@ export function RoleTable({
   onEdit,
   onDelete,
 }: RoleTableProps): JSX.Element {
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo<ColumnDef<Role>[]>(
     () => [
@@ -71,9 +75,10 @@ export function RoleTable({
     data: roles,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange,
+    manualSorting: true,
+    enableMultiSort: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
   });
 

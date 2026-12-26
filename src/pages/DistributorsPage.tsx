@@ -12,6 +12,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useCan } from "@/hooks/usePermission";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useTablePageState } from "@/hooks/useTablePageState";
+import { useTableSorting } from "@/hooks/useTableSorting";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { DistributorTable } from "@/components/distributor/DistributorTable";
 import { DistributorDetailPanel } from "@/components/distributor/DistributorDetailPanel";
@@ -39,11 +40,12 @@ export default function DistributorsPage(): JSX.Element {
   const pharmacyUuid = useSelector((state: RootState) => state.auth.currentPharmacy?.uuid);
   const pageTitleRef = useScrollAwareTitle();
   const { searchInput, debouncedSearch, page, setPage, limit, handleLimitChange, handleSearchChange } = useTablePageState();
+  const tableSort = useTableSorting(["name", "contactPerson", "phone", "permitNumber", "email"] as const, () => setPage(1));
   const [modal, setModal] = useState<ModalState>(null);
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["distributors", pharmacyUuid, page, limit, debouncedSearch],
-    queryFn: () => getDistributors({ page, limit, search: debouncedSearch || undefined }),
+    queryKey: ["distributors", tableSort.sortParams, pharmacyUuid, page, limit, debouncedSearch],
+    queryFn: () => getDistributors({ ...tableSort.sortParams, page, limit, search: debouncedSearch || undefined }),
     placeholderData: keepPreviousData,
   });
 
@@ -114,6 +116,8 @@ export default function DistributorsPage(): JSX.Element {
         </div>
 
         <DistributorTable
+          sorting={tableSort.sorting}
+          onSortingChange={tableSort.onSortingChange}
           distributors={distributors}
           isLoading={isLoading}
           search={debouncedSearch}

@@ -1,11 +1,11 @@
 import type { JSX } from "react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
   flexRender,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { Package } from "lucide-react";
@@ -23,6 +23,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 // ── StockTable ────────────────────────────────────────────────────────────────
 
 export interface StockTableProps {
+  /** Server-side sorting (useTableSorting). */
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
   stocks: Stock[];
   isLoading: boolean;
   search: string;
@@ -42,6 +45,8 @@ export interface StockTableProps {
 }
 
 export function StockTable({
+  sorting,
+  onSortingChange,
   stocks,
   isLoading,
   search,
@@ -75,7 +80,6 @@ export function StockTable({
         : [...selectedMedicineUuids, ...pageUuids.filter((u) => !selectedMedicineUuids.includes(u))]
     );
   }
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo<ColumnDef<Stock>[]>(
     () => [
@@ -107,7 +111,8 @@ export function StockTable({
         id: "effectiveSellingPrice",
         accessorFn: (row) => row.effectiveSellingPrice,
         header: t.stockEffectivePrice,
-        enableSorting: true,
+        // Computed per row (manual or calculated price): not sortable on the server.
+        enableSorting: false,
       },
       {
         id: "updatedAt",
@@ -124,9 +129,10 @@ export function StockTable({
     data: stocks,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange,
+    manualSorting: true,
+    enableMultiSort: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
   });
 

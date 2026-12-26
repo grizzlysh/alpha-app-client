@@ -23,7 +23,7 @@ export interface CabinetListParams {
   limit?: number;
   search?: string;
   status?: RecordStatus;
-  sortBy?: "name" | "code" | "createdAt";
+  sortBy?: "name" | "code" | "status" | "createdAt";
   sortOrder?: "asc" | "desc";
 }
 
@@ -64,7 +64,7 @@ export interface ShelfListParams {
   limit?: number;
   search?: string;
   status?: RecordStatus;
-  sortBy?: "name" | "code" | "level" | "createdAt";
+  sortBy?: "name" | "code" | "level" | "status" | "createdAt";
   sortOrder?: "asc" | "desc";
 }
 
@@ -106,7 +106,7 @@ export interface BinListParams {
   limit?: number;
   search?: string;
   status?: RecordStatus;
-  sortBy?: "name" | "code" | "createdAt";
+  sortBy?: "name" | "code" | "status" | "createdAt";
   sortOrder?: "asc" | "desc";
 }
 

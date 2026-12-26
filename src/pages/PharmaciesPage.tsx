@@ -12,6 +12,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useCan } from "@/hooks/usePermission";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useTablePageState } from "@/hooks/useTablePageState";
+import { useTableSorting } from "@/hooks/useTableSorting";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { PharmacyTable } from "@/components/pharmacies/PharmacyTable";
 import { PharmacyDetailPanel } from "@/components/pharmacies/PharmacyDetailPanel";
@@ -36,11 +37,12 @@ export default function PharmaciesPage(): JSX.Element {
   const isPlatformAdmin = useSelector((state: RootState) => state.auth.user?.platformRole === "PLATFORM_ADMIN");
   const pageTitleRef = useScrollAwareTitle();
   const { searchInput, debouncedSearch, page, setPage, limit, handleLimitChange, handleSearchChange } = useTablePageState();
+  const tableSort = useTableSorting(["name"] as const, () => setPage(1));
   const [modal, setModal] = useState<ModalState>(null);
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["pharmacies", page, limit, debouncedSearch],
-    queryFn: () => getPharmacies({ page, limit, search: debouncedSearch || undefined }),
+    queryKey: ["pharmacies", tableSort.sortParams, page, limit, debouncedSearch],
+    queryFn: () => getPharmacies({ ...tableSort.sortParams, page, limit, search: debouncedSearch || undefined }),
     placeholderData: keepPreviousData,
   });
 
@@ -105,6 +107,8 @@ export default function PharmaciesPage(): JSX.Element {
         </div>
 
         <PharmacyTable
+          sorting={tableSort.sorting}
+          onSortingChange={tableSort.onSortingChange}
           pharmacies={pharmacies}
           isLoading={isLoading}
           search={debouncedSearch}

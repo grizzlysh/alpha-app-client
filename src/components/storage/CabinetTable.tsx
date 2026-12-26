@@ -1,11 +1,11 @@
 import type { JSX } from "react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
   flexRender,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { Warehouse } from "lucide-react";
@@ -19,6 +19,9 @@ import { TablePaginationFooter } from "@/components/shared/TablePaginationFooter
 import { CabinetRow } from "./CabinetRow";
 
 export interface CabinetTableProps {
+  /** Server-side sorting (useTableSorting). */
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
   cabinets: StorageCabinet[];
   isLoading: boolean;
   search: string;
@@ -36,6 +39,8 @@ export interface CabinetTableProps {
 }
 
 export function CabinetTable({
+  sorting,
+  onSortingChange,
   cabinets,
   isLoading,
   search,
@@ -51,7 +56,6 @@ export function CabinetTable({
   onDelete,
   onViewShelves,
 }: CabinetTableProps): JSX.Element {
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo<ColumnDef<StorageCabinet>[]>(
     () => [
@@ -68,9 +72,10 @@ export function CabinetTable({
     data: cabinets,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange,
+    manualSorting: true,
+    enableMultiSort: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
   });
 

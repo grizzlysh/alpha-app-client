@@ -1,11 +1,11 @@
 import type { JSX } from "react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
   flexRender,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { Truck } from "lucide-react";
@@ -23,6 +23,9 @@ export type SortKey = "name" | "contactPerson" | "phone" | "email" | "permitNumb
 // ── DistributorTable ──────────────────────────────────────────────────────────
 
 export interface DistributorTableProps {
+  /** Server-side sorting (useTableSorting). */
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
   distributors: Distributor[];
   isLoading: boolean;
   search: string;
@@ -40,6 +43,8 @@ export interface DistributorTableProps {
 }
 
 export function DistributorTable({
+  sorting,
+  onSortingChange,
   distributors,
   isLoading,
   search,
@@ -55,7 +60,6 @@ export function DistributorTable({
   onEdit,
   onDelete,
 }: DistributorTableProps): JSX.Element {
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo<ColumnDef<Distributor>[]>(
     () => [
@@ -73,9 +77,10 @@ export function DistributorTable({
     data: distributors,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange,
+    manualSorting: true,
+    enableMultiSort: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
   });
 

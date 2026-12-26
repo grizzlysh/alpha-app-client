@@ -1,11 +1,11 @@
 import type { JSX } from "react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
   flexRender,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { Box } from "lucide-react";
@@ -19,6 +19,9 @@ import { TablePaginationFooter } from "@/components/shared/TablePaginationFooter
 import { BinRow } from "./BinRow";
 
 export interface BinTableProps {
+  /** Server-side sorting (useTableSorting). */
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
   bins: StorageBin[];
   isLoading: boolean;
   search: string;
@@ -35,6 +38,8 @@ export interface BinTableProps {
 }
 
 export function BinTable({
+  sorting,
+  onSortingChange,
   bins,
   isLoading,
   search,
@@ -49,7 +54,6 @@ export function BinTable({
   onEdit,
   onDelete,
 }: BinTableProps): JSX.Element {
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo<ColumnDef<StorageBin>[]>(
     () => [
@@ -65,9 +69,10 @@ export function BinTable({
     data: bins,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange,
+    manualSorting: true,
+    enableMultiSort: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
   });
 

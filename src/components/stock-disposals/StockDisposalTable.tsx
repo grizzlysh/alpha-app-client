@@ -1,11 +1,11 @@
 import type { JSX } from "react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
   flexRender,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { ArchiveX } from "lucide-react";
@@ -19,6 +19,9 @@ import { TablePaginationFooter } from "@/components/shared/TablePaginationFooter
 import { StockDisposalRow } from "./StockDisposalRow";
 
 export interface StockDisposalTableProps {
+  /** Server-side sorting (useTableSorting). */
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
   disposals: StockDisposal[];
   isLoading: boolean;
   search: string;
@@ -38,6 +41,8 @@ export interface StockDisposalTableProps {
 }
 
 export function StockDisposalTable({
+  sorting,
+  onSortingChange,
   disposals,
   isLoading,
   search,
@@ -55,7 +60,6 @@ export function StockDisposalTable({
   onCancel,
   onDelete,
 }: StockDisposalTableProps): JSX.Element {
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo<ColumnDef<StockDisposal>[]>(
     () => [
@@ -73,9 +77,10 @@ export function StockDisposalTable({
     data: disposals,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange,
+    manualSorting: true,
+    enableMultiSort: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
   });
 

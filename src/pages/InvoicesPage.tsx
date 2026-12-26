@@ -13,6 +13,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useCan } from "@/hooks/usePermission";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 import { useTablePageState } from "@/hooks/useTablePageState";
+import { useTableSorting } from "@/hooks/useTableSorting";
 import { SearchInput } from "@/components/shared/SearchInput";
 import type { Invoice, PaymentStatus } from "@/types/invoice";
 import { getInvoices } from "@/service/invoiceService";
@@ -43,6 +44,7 @@ export default function InvoicesPage(): JSX.Element {
 
   const { searchInput, debouncedSearch, page, setPage, limit, handleLimitChange, handleSearchChange } =
     useTablePageState();
+  const tableSort = useTableSorting(["invoiceNumber", "totalAmount", "invoiceDate"] as const, () => setPage(1));
   const [modal, setModal] = useState<ModalState>(null);
 
   // ── Filter state ──────────────────────────────────────────────────────────────
@@ -67,7 +69,7 @@ export default function InvoicesPage(): JSX.Element {
   // ── Main query ────────────────────────────────────────────────────────────────
   const { data, isLoading, isFetching } = useQuery({
     queryKey: [
-      "invoices",
+      "invoices", tableSort.sortParams,
       pharmacyUuid,
       page,
       limit,
@@ -77,6 +79,7 @@ export default function InvoicesPage(): JSX.Element {
     ],
     queryFn: () =>
       getInvoices({
+        ...tableSort.sortParams,
         page,
         limit,
         search: debouncedSearch || undefined,
@@ -186,6 +189,8 @@ export default function InvoicesPage(): JSX.Element {
 
         {/* Table */}
         <InvoiceTable
+          sorting={tableSort.sorting}
+          onSortingChange={tableSort.onSortingChange}
           invoices={invoices}
           isLoading={isLoading}
           search={debouncedSearch}

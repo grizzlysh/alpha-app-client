@@ -1,11 +1,11 @@
 import type { JSX } from "react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
   flexRender,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { Receipt } from "lucide-react";
@@ -21,6 +21,9 @@ import { InvoiceRow } from "./InvoiceRow";
 // ── InvoiceTable ──────────────────────────────────────────────────────────────
 
 export interface InvoiceTableProps {
+  /** Server-side sorting (useTableSorting). */
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
   invoices: Invoice[];
   isLoading: boolean;
   search: string;
@@ -37,6 +40,8 @@ export interface InvoiceTableProps {
 }
 
 export function InvoiceTable({
+  sorting,
+  onSortingChange,
   invoices,
   isLoading,
   search,
@@ -51,7 +56,6 @@ export function InvoiceTable({
   onDetails,
   onDelete,
 }: InvoiceTableProps): JSX.Element {
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo<ColumnDef<Invoice>[]>(
     () => [
@@ -70,9 +74,10 @@ export function InvoiceTable({
     data: invoices,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange,
+    manualSorting: true,
+    enableMultiSort: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     manualPagination: true,
   });
 
