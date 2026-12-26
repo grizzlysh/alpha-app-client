@@ -15,7 +15,8 @@ import { ReportDateRangeFilter } from "./ReportDateRangeFilter";
 import { ReportExportButton } from "./ReportExportButton";
 import { ReportSection } from "./ReportSection";
 import { ReportTable } from "./ReportTable";
-import { buildDateParams, formatCurrency, formatDate } from "./reportUtils";
+import { useReportSort } from "@/hooks/useReportSort";
+import { buildDateParams, formatCurrency, formatDate, PURCHASE_SORT_KEYS } from "./reportUtils";
 import { exportToCsv, exportToXlsx } from "./reportExport";
 import { useNameFormat } from "@/hooks/useNameFormat";
 
@@ -31,6 +32,7 @@ export function PurchaseReportTab(): JSX.Element {
   const [distributorUuid, setDistributorUuid] = useState("all");
   const [activeTab, setActiveTab] = useState<DetailTab>("invoices");
   const [invoicePage, setInvoicePage] = useState(1);
+  const invoiceSort = useReportSort(() => setInvoicePage(1));
   const [invoiceLimit, setInvoiceLimit] = useState(25);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -39,7 +41,7 @@ export function PurchaseReportTab(): JSX.Element {
     ...dateParams,
     distributorUuid: distributorUuid !== "all" ? distributorUuid : undefined,
   };
-  const listParams = { ...filterParams, page: invoicePage, limit: invoiceLimit };
+  const listParams = { ...filterParams, ...invoiceSort.params, page: invoicePage, limit: invoiceLimit };
 
   const { data: summaryData, isLoading: summaryLoading } = useQuery({
     queryKey: ["report-purchases-summary", filterParams],
@@ -174,6 +176,7 @@ export function PurchaseReportTab(): JSX.Element {
                 <>
                   <ReportTable
                     rows={invoiceList}
+                    serverSort={{ sort: invoiceSort.sort, onChange: invoiceSort.onChange, keys: PURCHASE_SORT_KEYS }}
                     keyExtractor={(r) => r.invoiceUuid}
                     emptyLabel={t.reportNoData}
                     columns={[

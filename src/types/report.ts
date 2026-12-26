@@ -3,6 +3,18 @@
 export type ReportPeriod = "monthly";
 export type ReportFilterMode = "monthly" | "custom";
 
+/** A report table's column sort; paged lists send it to the server. */
+export interface ReportSort {
+  key: string;
+  dir: "asc" | "desc";
+}
+
+/** Column sort sent with a paged report list (the key is the table's column key). */
+export interface ReportSortParams {
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+}
+
 export interface ReportDateRangeParams {
   period?: ReportPeriod;
   dateFrom?: string;
@@ -58,7 +70,7 @@ export interface SalesSummaryResponse {
   dailyRevenue: SalesDailyRevenue[];
 }
 
-export type SalesListParams = ReportDateRangeParams & { page?: number; limit?: number };
+export type SalesListParams = ReportDateRangeParams & ReportSortParams & { page?: number; limit?: number };
 
 // ── Purchases ────────────────────────────────────────────────
 
@@ -98,7 +110,7 @@ export interface PurchaseReportParams extends ReportDateRangeParams {
   distributorUuid?: string;
 }
 
-export type PurchaseListParams = PurchaseReportParams & { page?: number; limit?: number };
+export type PurchaseListParams = PurchaseReportParams & ReportSortParams & { page?: number; limit?: number };
 
 // ── Inventory ────────────────────────────────────────────────
 
@@ -137,7 +149,7 @@ export interface InventorySummaryResponse {
   expired: InventoryExpiryAlert[];
 }
 
-export interface InventoryListParams {
+export interface InventoryListParams extends ReportSortParams {
   expiryDays?: number;
   isLowStock?: boolean;
   page?: number;
@@ -173,7 +185,7 @@ export interface StockMovementReportParams extends ReportDateRangeParams {
   reason?: string;
 }
 
-export type StockMovementListParams = StockMovementReportParams & {
+export type StockMovementListParams = StockMovementReportParams & ReportSortParams & {
   page?: number;
   limit?: number;
 };
@@ -209,7 +221,7 @@ export interface DisposalSummaryResponse {
 }
 
 export type DisposalReportParams = ReportDateRangeParams;
-export type DisposalListParams = DisposalReportParams & { page?: number; limit?: number };
+export type DisposalListParams = DisposalReportParams & ReportSortParams & { page?: number; limit?: number };
 
 // ── Returns ──────────────────────────────────────────────────
 
@@ -247,7 +259,7 @@ export interface ReturnReportParams extends ReportDateRangeParams {
   distributorUuid?: string;
 }
 
-export type ReturnListParams = ReturnReportParams & { page?: number; limit?: number };
+export type ReturnListParams = ReturnReportParams & ReportSortParams & { page?: number; limit?: number };
 
 // ── Controlled medicines (SIPNAP) ─────────────────────────────
 

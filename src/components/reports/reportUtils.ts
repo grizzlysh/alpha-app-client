@@ -24,3 +24,12 @@ export function buildDateParams(
   if (mode === "custom" && dateFrom && dateTo) return { dateFrom, dateTo };
   return {};
 }
+
+// Column keys each paged report list can sort by on the server (mirrors the
+// server's reports.validation.ts). Other columns are computed per row.
+export const SALES_SORT_KEYS = ["saleNo", "date", "patient", "type", "status", "total", "discPct", "discAmt", "ppn", "grand", "paid", "payStatus"] as const;
+export const PURCHASE_SORT_KEYS = ["number", "date", "distributor", "po", "total", "paid", "status"] as const;
+export const INVENTORY_SORT_KEYS = ["name", "unit", "pieces", "reorder", "basePrice"] as const;
+export const MOVEMENT_SORT_KEYS = ["date", "medicine", "batch", "type", "reason", "qty", "before", "after"] as const;
+export const DISPOSAL_SORT_KEYS = ["number", "date", "medicine", "batch", "qty", "reason", "status"] as const;
+export const RETURN_SORT_KEYS = ["number", "date", "distributor", "medicine", "batch", "qty", "reason", "status"] as const;

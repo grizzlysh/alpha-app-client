@@ -14,7 +14,8 @@ import { ReportDateRangeFilter } from "./ReportDateRangeFilter";
 import { ReportExportButton } from "./ReportExportButton";
 import { ReportSection } from "./ReportSection";
 import { ReportTable } from "./ReportTable";
-import { buildDateParams, formatDate } from "./reportUtils";
+import { useReportSort } from "@/hooks/useReportSort";
+import { buildDateParams, formatDate, MOVEMENT_SORT_KEYS } from "./reportUtils";
 import { exportToCsv, exportToXlsx } from "./reportExport";
 import { useNameFormat } from "@/hooks/useNameFormat";
 
@@ -31,6 +32,7 @@ export function StockMovementReportTab(): JSX.Element {
   const [filterType, setFilterType] = useState<TypeFilter>("all");
   const [filterReason, setFilterReason] = useState<ReasonFilter>("all");
   const [page, setPage] = useState(1);
+  const listSort = useReportSort(() => setPage(1));
   const [limit, setLimit] = useState(25);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -40,7 +42,7 @@ export function StockMovementReportTab(): JSX.Element {
     type: filterType !== "all" ? filterType : undefined,
     reason: filterReason !== "all" ? filterReason : undefined,
   };
-  const listParams = { ...filterParams, page, limit };
+  const listParams = { ...filterParams, ...listSort.params, page, limit };
 
   const { data: summaryData, isLoading: summaryLoading } = useQuery({
     queryKey: ["report-stock-movements-summary", filterParams],
@@ -167,6 +169,7 @@ export function StockMovementReportTab(): JSX.Element {
                 <>
                   <ReportTable
                     rows={listItems}
+                    serverSort={{ sort: listSort.sort, onChange: listSort.onChange, keys: MOVEMENT_SORT_KEYS }}
                     keyExtractor={(r) => r.movementUuid}
                     emptyLabel={t.reportNoData}
                     columns={[

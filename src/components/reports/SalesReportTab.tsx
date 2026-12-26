@@ -13,7 +13,8 @@ import { ReportDateRangeFilter } from "./ReportDateRangeFilter";
 import { ReportExportButton } from "./ReportExportButton";
 import { ReportSection } from "./ReportSection";
 import { ReportTable } from "./ReportTable";
-import { buildDateParams, formatCurrency, formatDate } from "./reportUtils";
+import { useReportSort } from "@/hooks/useReportSort";
+import { buildDateParams, formatCurrency, formatDate, SALES_SORT_KEYS } from "./reportUtils";
 import { exportToCsv, exportToXlsx } from "./reportExport";
 import { useNameFormat } from "@/hooks/useNameFormat";
 
@@ -28,11 +29,12 @@ export function SalesReportTab(): JSX.Element {
   const [dateTo, setDateTo] = useState("");
   const [activeTab, setActiveTab] = useState<DetailTab>("transactions");
   const [txPage, setTxPage] = useState(1);
+  const txSort = useReportSort(() => setTxPage(1));
   const [txLimit, setTxLimit] = useState(25);
   const [isExporting, setIsExporting] = useState(false);
 
   const dateParams = buildDateParams(mode, dateFrom, dateTo);
-  const listParams = { ...dateParams, page: txPage, limit: txLimit };
+  const listParams = { ...dateParams, ...txSort.params, page: txPage, limit: txLimit };
 
   const { data: summaryData, isLoading: summaryLoading } = useQuery({
     queryKey: ["report-sales-summary", dateParams],
@@ -175,6 +177,7 @@ export function SalesReportTab(): JSX.Element {
                 <>
                   <ReportTable
                     rows={listItems}
+                    serverSort={{ sort: txSort.sort, onChange: txSort.onChange, keys: SALES_SORT_KEYS }}
                     keyExtractor={(r) => r.saleNumber}
                     emptyLabel={t.reportNoData}
                     columns={[

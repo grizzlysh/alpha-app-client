@@ -12,7 +12,8 @@ import { getInventorySummary, getInventoryList, getInventoryExport } from "@/ser
 import { ReportExportButton } from "./ReportExportButton";
 import { ReportSection } from "./ReportSection";
 import { ReportTable } from "./ReportTable";
-import { formatCurrency, formatDate } from "./reportUtils";
+import { useReportSort } from "@/hooks/useReportSort";
+import { formatCurrency, formatDate, INVENTORY_SORT_KEYS } from "./reportUtils";
 import { exportToCsv, exportToXlsx } from "./reportExport";
 import { useNameFormat } from "@/hooks/useNameFormat";
 
@@ -25,14 +26,16 @@ export function InventoryReportTab(): JSX.Element {
   const [expiryDays, setExpiryDays] = useState(30);
   const [activeTab, setActiveTab] = useState<DetailTab>("all-stock");
   const [allPage, setAllPage] = useState(1);
+  const allSort = useReportSort(() => setAllPage(1));
   const [allLimit, setAllLimit] = useState(25);
   const [lowPage, setLowPage] = useState(1);
+  const lowSort = useReportSort(() => setLowPage(1));
   const [lowLimit, setLowLimit] = useState(25);
   const [isExporting, setIsExporting] = useState(false);
 
   const summaryParams = { expiryDays };
-  const allStockParams = { page: allPage, limit: allLimit };
-  const lowStockParams = { isLowStock: true as const, page: lowPage, limit: lowLimit };
+  const allStockParams = { ...allSort.params, page: allPage, limit: allLimit };
+  const lowStockParams = { isLowStock: true as const, ...lowSort.params, page: lowPage, limit: lowLimit };
 
   const { data: summaryData, isLoading: summaryLoading } = useQuery({
     queryKey: ["report-inventory-summary", summaryParams],
@@ -205,6 +208,7 @@ export function InventoryReportTab(): JSX.Element {
                 <>
                   <ReportTable
                     rows={allStockList}
+                    serverSort={{ sort: allSort.sort, onChange: allSort.onChange, keys: INVENTORY_SORT_KEYS }}
                     keyExtractor={(r) => r.medicineUuid}
                     emptyLabel={t.reportNoData}
                     columns={[
@@ -248,6 +252,7 @@ export function InventoryReportTab(): JSX.Element {
                 <>
                   <ReportTable
                     rows={lowStockList}
+                    serverSort={{ sort: lowSort.sort, onChange: lowSort.onChange, keys: INVENTORY_SORT_KEYS }}
                     keyExtractor={(r) => r.medicineUuid + "-low"}
                     emptyLabel={t.reportNoData}
                     columns={[

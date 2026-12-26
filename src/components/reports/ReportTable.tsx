@@ -3,12 +3,7 @@ import { useState, useMemo } from "react";
 import { ChevronUp, ChevronDown, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/utils/cn";
 
-type SortDir = "asc" | "desc";
-
-interface SortState {
-  key: string;
-  dir: SortDir;
-}
+import type { ReportSort } from "@/types/report";
 
 export interface ReportTableColumn<T> {
   key: string;
@@ -23,37 +18,55 @@ interface ReportTableProps<T> {
   rows: T[];
   keyExtractor: (row: T, index: number) => string;
   emptyLabel?: string;
+  /**
+   * Paged lists: the server sorts, so a header click orders every row and not
+   * just this page. Pass the current sort, a change handler and the column keys
+   * the endpoint can sort by (others are not clickable).
+   */
+  serverSort?: {
+    sort: ReportSort | null;
+    onChange: (sort: ReportSort | null) => void;
+    keys: readonly string[];
+  };
 }
+
+/** Text in natural order ("Etalase 2" before "Etalase 10"), case side by side. */
+const compareText = (a: string, b: string): number => a.localeCompare(b, "id", { numeric: true, sensitivity: "base" });
 
 export function ReportTable<T>({
   columns,
   rows,
   keyExtractor,
   emptyLabel = "No data",
+  serverSort,
 }: ReportTableProps<T>): JSX.Element {
-  const [sort, setSort] = useState<SortState | null>(null);
+  const [localSort, setLocalSort] = useState<ReportSort | null>(null);
+  const sort = serverSort ? serverSort.sort : localSort;
+  const canSort = (col: ReportTableColumn<T>): boolean =>
+    serverSort ? serverSort.keys.includes(col.key) : !!col.sortValue;
 
   function handleHeaderClick(col: ReportTableColumn<T>): void {
-    if (!col.sortValue) return;
-    setSort((prev) => {
-      if (!prev || prev.key !== col.key) return { key: col.key, dir: "asc" };
-      if (prev.dir === "asc") return { key: col.key, dir: "desc" };
-      return null;
-    });
+    if (!canSort(col)) return;
+    const next: ReportSort | null =
+      !sort || sort.key !== col.key ? { key: col.key, dir: "asc" } : sort.dir === "asc" ? { key: col.key, dir: "desc" } : null;
+    if (serverSort) serverSort.onChange(next);
+    else setLocalSort(next);
   }
 
   const sortedRows = useMemo(() => {
-    if (!sort) return rows;
-    const col = columns.find((c) => c.key === sort.key);
+    // The server already sent the rows in order.
+    if (serverSort || !localSort) return rows;
+    const col = columns.find((c) => c.key === localSort.key);
     if (!col?.sortValue) return rows;
+    const value = col.sortValue;
+    const sign = localSort.dir === "asc" ? 1 : -1;
     return [...rows].sort((a, b) => {
-      const av = col.sortValue!(a);
-      const bv = col.sortValue!(b);
-      if (av < bv) return sort.dir === "asc" ? -1 : 1;
-      if (av > bv) return sort.dir === "asc" ? 1 : -1;
-      return 0;
+      const av = value(a);
+      const bv = value(b);
+      const diff = typeof av === "number" && typeof bv === "number" ? av - bv : compareText(String(av), String(bv));
+      return sign * diff;
     });
-  }, [rows, sort, columns]);
+  }, [rows, localSort, serverSort, columns]);
 
   return (
     <div className="overflow-x-auto rounded-lg border border-border">
@@ -61,7 +74,7 @@ export function ReportTable<T>({
         <thead>
           <tr className="border-b border-border bg-muted/50">
             {columns.map((col) => {
-              const isSortable = !!col.sortValue;
+              const isSortable = canSort(col);
               const isActive = sort?.key === col.key;
               return (
                 <th

@@ -15,7 +15,8 @@ import { ReportDateRangeFilter } from "./ReportDateRangeFilter";
 import { ReportExportButton } from "./ReportExportButton";
 import { ReportSection } from "./ReportSection";
 import { ReportTable } from "./ReportTable";
-import { buildDateParams, formatDate } from "./reportUtils";
+import { useReportSort } from "@/hooks/useReportSort";
+import { buildDateParams, formatDate, RETURN_SORT_KEYS } from "./reportUtils";
 import { exportToCsv, exportToXlsx } from "./reportExport";
 import { useNameFormat } from "@/hooks/useNameFormat";
 
@@ -31,6 +32,7 @@ export function ReturnReportTab(): JSX.Element {
   const [distributorUuid, setDistributorUuid] = useState("all");
   const [activeTab, setActiveTab] = useState<DetailTab>("list");
   const [page, setPage] = useState(1);
+  const listSort = useReportSort(() => setPage(1));
   const [limit, setLimit] = useState(25);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -39,7 +41,7 @@ export function ReturnReportTab(): JSX.Element {
     ...dateParams,
     distributorUuid: distributorUuid !== "all" ? distributorUuid : undefined,
   };
-  const listParams = { ...filterParams, page, limit };
+  const listParams = { ...filterParams, ...listSort.params, page, limit };
 
   const { data: summaryData, isLoading: summaryLoading } = useQuery({
     queryKey: ["report-returns-summary", filterParams],
@@ -173,6 +175,7 @@ export function ReturnReportTab(): JSX.Element {
                 <>
                   <ReportTable
                     rows={listItems}
+                    serverSort={{ sort: listSort.sort, onChange: listSort.onChange, keys: RETURN_SORT_KEYS }}
                     keyExtractor={(r) => r.returnUuid}
                     emptyLabel={t.reportNoData}
                     columns={[

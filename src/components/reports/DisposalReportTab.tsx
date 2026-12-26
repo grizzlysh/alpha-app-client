@@ -13,7 +13,8 @@ import { ReportDateRangeFilter } from "./ReportDateRangeFilter";
 import { ReportExportButton } from "./ReportExportButton";
 import { ReportSection } from "./ReportSection";
 import { ReportTable } from "./ReportTable";
-import { buildDateParams, formatDate } from "./reportUtils";
+import { useReportSort } from "@/hooks/useReportSort";
+import { buildDateParams, formatDate, DISPOSAL_SORT_KEYS } from "./reportUtils";
 import { exportToCsv, exportToXlsx } from "./reportExport";
 import { useNameFormat } from "@/hooks/useNameFormat";
 
@@ -28,11 +29,12 @@ export function DisposalReportTab(): JSX.Element {
   const [dateTo, setDateTo] = useState("");
   const [activeTab, setActiveTab] = useState<DetailTab>("list");
   const [page, setPage] = useState(1);
+  const listSort = useReportSort(() => setPage(1));
   const [limit, setLimit] = useState(25);
   const [isExporting, setIsExporting] = useState(false);
 
   const dateParams = buildDateParams(mode, dateFrom, dateTo);
-  const listParams = { ...dateParams, page, limit };
+  const listParams = { ...dateParams, ...listSort.params, page, limit };
 
   const { data: summaryData, isLoading: summaryLoading } = useQuery({
     queryKey: ["report-disposals-summary", dateParams],
@@ -142,6 +144,7 @@ export function DisposalReportTab(): JSX.Element {
                 <>
                   <ReportTable
                     rows={listItems}
+                    serverSort={{ sort: listSort.sort, onChange: listSort.onChange, keys: DISPOSAL_SORT_KEYS }}
                     keyExtractor={(r) => r.disposalUuid}
                     emptyLabel={t.reportNoData}
                     columns={[
