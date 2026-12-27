@@ -58,9 +58,9 @@ export default function InventoryPage(): JSX.Element {
     setLocalPositions((prev) => {
       const missing = cabinets.filter((c) => !(c.uuid in prev));
       if (missing.length === 0) return prev;
-      return { ...prev, ...buildDefaultPositions(missing, t.inventoryShelvesLabel, prev) };
+      return { ...prev, ...buildDefaultPositions(missing, t.inventoryItemCount, prev) };
     });
-  }, [cabinets, t.inventoryShelvesLabel]);
+  }, [cabinets, t.inventoryItemCount]);
 
   function markChanged(uuid: string): void {
     setChangedUuids((prev) => new Set(prev).add(uuid));
@@ -83,7 +83,7 @@ export default function InventoryPage(): JSX.Element {
   }
 
   function discardLayout(): void {
-    setLocalPositions(buildDefaultPositions(cabinets, t.inventoryShelvesLabel));
+    setLocalPositions(buildDefaultPositions(cabinets, t.inventoryItemCount));
     setChangedUuids(new Set());
     setEditMode(false);
   }

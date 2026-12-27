@@ -691,6 +691,10 @@ Order, left → right:
 - Edit mode ends with "Batalkan" (discard to the saved state) or "Simpan".
 - In view mode on small screens, scale the canvas to fit the width; edit mode keeps
   real size and scrolls.
+- A card on the canvas shows only what matters at a glance (icon, name, item count +
+  ED badges). Everything else (code, status, counts) goes in a hover card that opens
+  after a short rest of the mouse (not on touch, not while dragging/resizing); a
+  click still opens the full panel.
 ```
 
 ---

@@ -2149,6 +2149,7 @@ export interface Translations {
   inventoryCanvasSaveSuccess: string;
   inventoryRotate: string;
   inventoryShelvesLabel: string;
+  inventoryHoverOpenHint: string;
   inventoryBinsLabel: string;
   inventoryNoShelves: string;
   inventoryNoBins: string;
@@ -4824,6 +4825,7 @@ export const translations: Record<Language, Translations> = {
     inventoryCanvasSaveSuccess: "Cabinet position saved",
     inventoryRotate: "Rotate",
     inventoryShelvesLabel: "shelves",
+    inventoryHoverOpenHint: "Click to see its shelves and bins",
     inventoryBinsLabel: "bins",
     inventoryNoShelves: "No shelves in this cabinet",
     inventoryNoBins: "No bins in this shelf",
@@ -7495,6 +7497,7 @@ export const translations: Record<Language, Translations> = {
     inventoryCanvasSaveSuccess: "Posisi lemari berhasil disimpan",
     inventoryRotate: "Putar",
     inventoryShelvesLabel: "rak",
+    inventoryHoverOpenHint: "Klik untuk melihat isi rak",
     inventoryBinsLabel: "tempat",
     inventoryNoShelves: "Tidak ada rak di lemari ini",
     inventoryNoBins: "Tidak ada tempat penyimpanan di rak ini",

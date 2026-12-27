@@ -4,10 +4,12 @@ import { DndContext } from "@dnd-kit/core";
 import type { DragEndEvent, Modifier } from "@dnd-kit/core";
 import { useDraggable } from "@dnd-kit/core";
 import { GripVertical, RotateCw, Archive, Loader2, AlertTriangle } from "lucide-react";
+import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { cn } from "@/utils/cn";
 import { useLanguage } from "@/hooks/useLanguage";
 import type { InventoryCabinetNode, CanvasPosition, CabinetRotation } from "@/types/inventory";
 import { cabinetStats } from "@/components/inventory/inventoryUtils";
+import type { CabinetStats } from "@/components/inventory/inventoryUtils";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -22,6 +24,11 @@ const PLACEMENT_MARGIN = 4;
 const SNAP_STEP = 20;
 // Conservative canvas width used for the placement scan
 const SCAN_CANVAS_W = 900;
+// How long the pointer rests on a cabinet before its detail card shows (ms)
+const HOVER_CARD_DELAY = 400;
+// Approximate width of one ED badge (icon + count + padding) at 9 px
+const BADGE_W = 26;
+
 // Distance (px) within which a dragged/resized cabinet edge snaps to a nearby cabinet edge
 const EDGE_SNAP_THRESHOLD = 12;
 
@@ -29,32 +36,33 @@ const EDGE_SNAP_THRESHOLD = 12;
 
 export function computeMinDimensions(
   cabinet: InventoryCabinetNode,
-  shelvesLabel: string
+  itemLabel: string
 ): { width: number; height: number } {
-  const shelvesText = `${cabinet.shelves.length} ${shelvesLabel}`;
+  // The card shows the name and one line of "N item" + ED badges; the code and
+  // shelf count live in the hover card.
+  const stats = cabinetStats(cabinet);
+  const itemsText = `${stats.items} ${itemLabel}`;
+  const badgesW = (stats.expired > 0 ? BADGE_W : 0) + (stats.expiring > 0 ? BADGE_W : 0);
 
   let nameW = cabinet.name.length * 6.5;
-  let codeW = cabinet.code.length * 5.5;
-  let shelvesW = shelvesText.length * 5.5;
+  let itemsW = itemsText.length * 5.5;
 
   try {
     const ctx = document.createElement("canvas").getContext("2d");
     if (ctx) {
       ctx.font = "600 11px ui-sans-serif,system-ui,sans-serif";
       nameW = ctx.measureText(cabinet.name).width;
-      ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
-      codeW = ctx.measureText(cabinet.code).width;
-      shelvesW = ctx.measureText(shelvesText).width;
+      ctx.font = "500 9px ui-sans-serif,system-ui,sans-serif";
+      itemsW = ctx.measureText(itemsText).width;
     }
   } catch {
     // keep character-width fallback above
   }
 
   // 32 px horizontal padding + 12 px extra buffer; clamp ≥ 60 for buttons
-  const minW = Math.max(60, Math.ceil(Math.max(nameW, codeW, shelvesW)) + 44);
-  // Fixed height: icon + 3 text lines + status line + top-button zone + bottom-handle zone + gaps.
-  // Kept at 100 so saved layouts never grow into their neighbours.
-  const minH = 100;
+  const minW = Math.max(60, Math.ceil(Math.max(nameW, itemsW + badgesW)) + 44);
+  // Icon + name + items line + gaps. Saved layouts taller than this keep their size.
+  const minH = 56;
 
   return { width: minW, height: minH };
 }
@@ -275,10 +283,29 @@ function DraggableCabinet({
 
   // Compute per-cabinet minimum once; recompute only when text content changes
   const minDims = useMemo(
-    () => computeMinDimensions(cabinet, t.inventoryShelvesLabel),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [cabinet.name, cabinet.code, cabinet.shelves.length, t.inventoryShelvesLabel]
+    () => computeMinDimensions(cabinet, t.inventoryItemCount),
+    [cabinet, t.inventoryItemCount]
   );
+
+  // Detail card on hover (not while moving or resizing).
+  const [hoverOpen, setHoverOpen] = useState(false);
+  const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+  }, []);
+
+  function closeHoverCard(): void {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = null;
+    setHoverOpen(false);
+  }
+
+  function handlePointerEnter(e: React.PointerEvent): void {
+    // Touch has no hover; a tap opens the cabinet panel instead.
+    if (e.pointerType !== "mouse" || resizeStartRef.current) return;
+    closeHoverCard();
+    hoverTimerRef.current = setTimeout(() => setHoverOpen(true), HOVER_CARD_DELAY);
+  }
 
   // Live resize delta — reset on pointer-up
   const [resizeDelta, setResizeDelta] = useState({ dw: 0, dh: 0 });
@@ -326,6 +353,7 @@ function DraggableCabinet({
   function handleResizePointerDown(e: React.PointerEvent): void {
     e.stopPropagation();
     e.preventDefault();
+    closeHoverCard();
     const canvas = canvasRef.current;
     const maxW = canvas ? canvas.clientWidth - position.posX : 99999;
     const maxH = canvas ? canvas.clientHeight - position.posY : 99999;
@@ -365,92 +393,148 @@ function DraggableCabinet({
   }
 
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      role="button"
-      tabIndex={0}
-      aria-pressed={isSelected}
-      onClick={() => onCabinetClick(cabinet)}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onCabinetClick(cabinet); } }}
-      className={cn(
-        "rounded-lg border-2 flex flex-col items-center justify-center gap-0.5 select-none cursor-pointer transition-[border-color,box-shadow,opacity]",
-        "bg-card dark:bg-card/80 outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        isBlocked
-          ? "border-destructive ring-2 ring-destructive/30 shadow-md"
-          : isSelected
-            ? "border-primary ring-2 ring-primary/30 shadow-md"
-            : isMatch
-              ? "border-amber-500 ring-4 ring-amber-400/30 shadow-md"
-              : "border-border hover:border-primary/50 hover:shadow-sm",
-        editMode && "border-dashed",
-        isDragging && "opacity-80 shadow-xl",
-        isMatch === false && !isSelected && "opacity-35",
-        cabinet.status === "INACTIVE" && "opacity-50"
-      )}
-    >
-      {editMode && (
-        <>
-          {/* Rotate — top left */}
-          <button
-            type="button"
-            title={t.inventoryRotate}
-            aria-label={t.inventoryRotate}
-            className="absolute top-1 left-1 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            onClick={handleRotateClick}
-          >
-            <RotateCw size={14} />
-          </button>
+    <Popover open={hoverOpen && !isDragging}>
+      <PopoverAnchor asChild>
+        <div
+          ref={setNodeRef}
+          style={style}
+          onPointerEnter={handlePointerEnter}
+          onPointerLeave={closeHoverCard}
+          onPointerDown={closeHoverCard}
+          role="button"
+          tabIndex={0}
+          aria-pressed={isSelected}
+          onClick={() => onCabinetClick(cabinet)}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onCabinetClick(cabinet); } }}
+          className={cn(
+            "rounded-lg border-2 flex flex-col items-center justify-center gap-0.5 select-none cursor-pointer transition-[border-color,box-shadow,opacity]",
+            "bg-card dark:bg-card/80 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            isBlocked
+              ? "border-destructive ring-2 ring-destructive/30 shadow-md"
+              : isSelected
+                ? "border-primary ring-2 ring-primary/30 shadow-md"
+                : isMatch
+                  ? "border-amber-500 ring-4 ring-amber-400/30 shadow-md"
+                  : "border-border hover:border-primary/50 hover:shadow-sm",
+            editMode && "border-dashed",
+            isDragging && "opacity-80 shadow-xl",
+            isMatch === false && !isSelected && "opacity-35",
+            cabinet.status === "INACTIVE" && "opacity-50"
+          )}
+        >
+          {editMode && (
+            <>
+              {/* Rotate — top left */}
+              <button
+                type="button"
+                title={t.inventoryRotate}
+                aria-label={t.inventoryRotate}
+                className="absolute top-1 left-1 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                onClick={handleRotateClick}
+              >
+                <RotateCw size={14} />
+              </button>
 
-          {/* Drag handle — top right */}
-          <div
-            {...attributes}
-            {...listeners}
-            className="absolute top-1 right-1 cursor-grab rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:cursor-grabbing"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <GripVertical size={14} />
-          </div>
-        </>
-      )}
+              {/* Drag handle — top right */}
+              <div
+                {...attributes}
+                {...listeners}
+                className="absolute top-1 right-1 cursor-grab rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:cursor-grabbing"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <GripVertical size={14} />
+              </div>
+            </>
+          )}
 
-      {/* Content */}
-      <Archive size={16} className={cn(stats.items > 0 ? "text-primary" : "text-muted-foreground")} />
-      <span className="text-[11px] font-semibold text-center px-4 leading-tight mt-0.5 whitespace-nowrap">
-        {cabinet.name}
-      </span>
-      <span className="text-[9px] text-muted-foreground whitespace-nowrap">{cabinet.code}</span>
-      <span className="text-[9px] text-muted-foreground mt-0.5 whitespace-nowrap">
-        {cabinet.shelves.length} {t.inventoryShelvesLabel}
-      </span>
-      <span className="flex items-center gap-1 whitespace-nowrap">
-        <span className={cn("text-[9px]", stats.items > 0 ? "font-medium text-foreground" : "text-muted-foreground")}>
-          {stats.items} {t.inventoryItemCount}
-        </span>
-        {stats.expired > 0 && (
-          <span className="inline-flex items-center gap-0.5 rounded-full bg-red-500/10 px-1.5 text-[9px] font-medium text-red-600 dark:text-red-400">
-            <AlertTriangle size={9} />{stats.expired}
+          {/* Content */}
+          <Archive size={16} className={cn(stats.items > 0 ? "text-primary" : "text-muted-foreground")} />
+          <span className="text-[11px] font-semibold text-center px-4 leading-tight mt-0.5 whitespace-nowrap">
+            {cabinet.name}
           </span>
+          <span className="flex items-center gap-1 whitespace-nowrap">
+            <span className={cn("text-[9px]", stats.items > 0 ? "font-medium text-foreground" : "text-muted-foreground")}>
+              {stats.items} {t.inventoryItemCount}
+            </span>
+            {stats.expired > 0 && (
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-red-500/10 px-1.5 text-[9px] font-medium text-red-600 dark:text-red-400">
+                <AlertTriangle size={9} />{stats.expired}
+              </span>
+            )}
+            {stats.expiring > 0 && (
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/10 px-1.5 text-[9px] font-medium text-amber-600 dark:text-amber-400">
+                <AlertTriangle size={9} />{stats.expiring}
+              </span>
+            )}
+          </span>
+
+          {editMode && (
+            /* Resize handle — bottom right */
+            <div
+              className="absolute bottom-0 right-0 flex h-5 w-5 cursor-se-resize items-end justify-end pb-1 pr-1"
+              onPointerDown={handleResizePointerDown}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <svg width="9" height="9" viewBox="0 0 8 8" className="text-muted-foreground">
+                <path d="M0 8L8 0M4 8L8 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            </div>
+          )}
+        </div>
+      </PopoverAnchor>
+      <PopoverContent
+        side="top"
+        align="center"
+        sideOffset={8}
+        className="pointer-events-none w-56 p-3"
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        onCloseAutoFocus={(e) => e.preventDefault()}
+      >
+        <CabinetHoverDetails cabinet={cabinet} stats={stats} />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+// ── Hover card ────────────────────────────────────────────────────────────────
+
+interface CabinetHoverDetailsProps {
+  cabinet: InventoryCabinetNode;
+  stats: CabinetStats;
+}
+
+function CabinetHoverDetails({ cabinet, stats }: CabinetHoverDetailsProps): JSX.Element {
+  const { t } = useLanguage();
+  const isActive = cabinet.status !== "INACTIVE";
+  return (
+    <div className="flex flex-col gap-2 text-xs">
+      <div className="flex items-start gap-2">
+        <Archive size={16} className={cn("mt-0.5 shrink-0", stats.items > 0 ? "text-primary" : "text-muted-foreground")} />
+        <div className="min-w-0">
+          <p className="break-words font-semibold leading-tight">{cabinet.name}</p>
+          <p className="text-[11px] text-muted-foreground">
+            {cabinet.code} · {isActive ? t.storageStatusActive : t.storageStatusInactive}
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-col gap-1 border-t pt-2">
+        <p>
+          {cabinet.shelves.length} {t.inventoryShelvesLabel} · {stats.items} {t.inventoryItemCount}
+        </p>
+        {stats.expired > 0 && (
+          <p className="flex items-center gap-1 font-medium text-red-600 dark:text-red-400">
+            <AlertTriangle size={12} />
+            {t.inventoryExpiredCount.replace("{n}", String(stats.expired))}
+          </p>
         )}
         {stats.expiring > 0 && (
-          <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/10 px-1.5 text-[9px] font-medium text-amber-600 dark:text-amber-400">
-            <AlertTriangle size={9} />{stats.expiring}
-          </span>
+          <p className="flex items-center gap-1 font-medium text-amber-600 dark:text-amber-400">
+            <AlertTriangle size={12} />
+            {t.inventoryExpiringCount.replace("{n}", String(stats.expiring))}
+          </p>
         )}
-      </span>
-
-      {editMode && (
-        /* Resize handle — bottom right */
-        <div
-          className="absolute bottom-0 right-0 flex h-5 w-5 cursor-se-resize items-end justify-end pb-1 pr-1"
-          onPointerDown={handleResizePointerDown}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <svg width="9" height="9" viewBox="0 0 8 8" className="text-muted-foreground">
-            <path d="M0 8L8 0M4 8L8 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-        </div>
-      )}
+      </div>
+      <p className="border-t pt-2 text-[11px] text-muted-foreground">{t.inventoryHoverOpenHint}</p>
     </div>
   );
 }
@@ -628,7 +712,7 @@ export function InventoryCanvas({
 
 export function buildDefaultPositions(
   cabinets: InventoryCabinetNode[],
-  shelvesLabel: string = "shelves",
+  itemLabel: string = "item",
   existingPositions: Record<string, CanvasPosition> = {}
 ): Record<string, CanvasPosition> {
   const result: Record<string, CanvasPosition> = {};
@@ -642,7 +726,7 @@ export function buildDefaultPositions(
   // First: cabinets with saved positions from the backend
   for (const cab of cabinets) {
     if (cab.posX === null || cab.posY === null) continue;
-    const dims = computeMinDimensions(cab, shelvesLabel);
+    const dims = computeMinDimensions(cab, itemLabel);
     const w = cab.width ?? dims.width;
     const h = cab.height ?? dims.height;
     result[cab.uuid] = {
@@ -656,7 +740,7 @@ export function buildDefaultPositions(
   // Second: cabinets with no saved position — find a free spot
   for (const cab of cabinets) {
     if (cab.posX !== null && cab.posY !== null) continue;
-    const dims = computeMinDimensions(cab, shelvesLabel);
+    const dims = computeMinDimensions(cab, itemLabel);
     const spot = findFreeSpot(dims.width, dims.height, occupied);
     result[cab.uuid] = { ...spot, width: dims.width, height: dims.height, rotation: 0 };
     occupied.push({ ...spot, width: dims.width, height: dims.height });
