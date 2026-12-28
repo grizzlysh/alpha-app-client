@@ -7,7 +7,7 @@ import { TableLoadingSkeleton } from "@/components/shared/TableLoadingSkeleton";
 import { TablePaginationFooter } from "@/components/shared/TablePaginationFooter";
 import type { Shift } from "@/types/shift";
 import { cn } from "@/utils/cn";
-import { differenceTone, formatCurrency, shiftStatusLabel } from "./shiftUtils";
+import { differenceTone, formatCurrency, formatDifference, shiftStatusLabel } from "./shiftUtils";
 
 interface ShiftTableProps {
   t: Translations;
@@ -82,7 +82,7 @@ export function ShiftTable({ t, shifts, isLoading, onOpen, ...pagination }: Shif
                   {s.summary ? formatCurrency(s.summary.expectedCash) : "—"}
                 </td>
                 <td className={cn("px-5 py-3 text-right font-medium tabular-nums", s.difference !== null ? differenceTone(s.difference) : "text-muted-foreground")}>
-                  {s.difference === null ? "—" : `${s.difference > 0 ? "+" : s.difference < 0 ? "−" : ""}${formatCurrency(Math.abs(s.difference))}`}
+                  {s.difference === null ? "—" : formatDifference(s.difference)}
                 </td>
               </tr>
             ))}

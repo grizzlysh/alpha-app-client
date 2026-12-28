@@ -1,9 +1,8 @@
 import type { JSX } from "react";
+import { useState } from "react";
 import type { OnChangeFn, SortingState } from "@tanstack/react-table";
-import { Check, CircleSlash, HandCoins, MoreVertical, ThumbsDown, Undo2 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { Eye, HandCoins, MoreVertical } from "lucide-react";
 
-import { StatusBadge } from "@/components/shared/StatusBadge";
 import { TableEmptyState } from "@/components/shared/TableEmptyState";
 import { TableLoadingSkeleton } from "@/components/shared/TableLoadingSkeleton";
 import { TablePaginationFooter } from "@/components/shared/TablePaginationFooter";
@@ -13,7 +12,9 @@ import { useLanguage } from "@/hooks/useLanguage";
 import type { CashEntryAction } from "@/service/cashService";
 import type { CashEntry } from "@/types/cash";
 import { cn } from "@/utils/cn";
-import { entryDate, entryPlace, entryTitle, formatCurrency, statusLabel, statusTone } from "./cashLabels";
+import { CashEntryDetail, CashEntryStatusBadge } from "./CashEntryDetail";
+import { entryActions } from "./cashEntryActions";
+import { entryDate, entryTitle, formatCurrency } from "./cashLabels";
 
 interface CashEntryTableProps {
   entries: CashEntry[];
@@ -52,6 +53,9 @@ export function CashEntryTable({
   ...pagination
 }: CashEntryTableProps): JSX.Element {
   const { t } = useLanguage();
+  const [openUuid, setOpenUuid] = useState<string | null>(null);
+  // Looked up by id, so the panel follows the entry when it is reviewed.
+  const opened = entries.find((e) => e.uuid === openUuid);
   if (isLoading) return <TableLoadingSkeleton />;
   if (entries.length === 0) {
     return (
@@ -89,21 +93,23 @@ export function CashEntryTable({
           <thead>
             <tr className="border-b border-border">
               <th className={TH}>{sortButton("occurredAt", t.cashDate)}</th>
-              <th className={TH}>{t.cashDescription}</th>
+              <th className={cn(TH, "w-full")}>{t.cashDescription}</th>
               <th className={cn(TH, "hidden md:table-cell")}>{t.cashPlace}</th>
               <th className={cn(TH, "hidden lg:table-cell")}>{t.cashBy}</th>
+              <th className={cn(TH, "hidden sm:table-cell")}>{t.cashStatus}</th>
               <th className={cn(TH, "text-right")}>{sortButton("amount", t.cashAmount)}</th>
               <th className={cn(TH, "w-12")} />
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {entries.map((e) => (
-              <EntryRow key={e.uuid} entry={e} canReview={canReview} plainAmount={plainAmount} onAction={onAction} />
+              <EntryRow key={e.uuid} entry={e} canReview={canReview} plainAmount={plainAmount} onOpen={() => setOpenUuid(e.uuid)} onAction={onAction} />
             ))}
           </tbody>
         </table>
       </div>
       <TablePaginationFooter {...pagination} labels={t} />
+      {opened && <CashEntryDetail entry={opened} canReview={canReview} onAction={onAction} onClose={() => setOpenUuid(null)} />}
     </>
   );
 }
@@ -112,45 +118,28 @@ interface EntryRowProps {
   entry: CashEntry;
   canReview: boolean;
   plainAmount: boolean;
+  onOpen: () => void;
   onAction: (entry: CashEntry, action: CashEntryAction) => void;
 }
 
-function EntryRow({ entry, canReview, plainAmount, onAction }: EntryRowProps): JSX.Element {
+/** One line per entry, so every row is equally tall; the rest is in the detail panel. */
+function EntryRow({ entry, canReview, plainAmount, onOpen, onAction }: EntryRowProps): JSX.Element {
   const { t } = useLanguage();
   const isVoid = entry.status === "VOID";
-  const reason = entry.voidReason ?? entry.reviewNote;
-  const details = [entry.reference, entry.note].filter(Boolean).join(" · ");
-  const actions: { key: CashEntryAction; label: string; icon: LucideIcon; shown: boolean }[] = [
-    { key: "approve", label: t.cashApprove, icon: Check, shown: canReview && entry.status === "PENDING" },
-    { key: "reject", label: t.cashReject, icon: ThumbsDown, shown: canReview && entry.status === "PENDING" },
-    { key: "repaid", label: t.cashRepaid, icon: Undo2, shown: canReview && entry.status === "REJECTED" },
-    { key: "void", label: t.cashVoid, icon: CircleSlash, shown: entry.canVoid },
-  ];
-  const shown = actions.filter((a) => a.shown);
+  const extra = [entry.reference, entry.note].filter(Boolean).join(" · ");
 
   return (
-    <tr className="transition-colors hover:bg-accent/40">
+    <tr className="h-12 cursor-pointer transition-colors hover:bg-accent/40" onClick={onOpen}>
       <td className="whitespace-nowrap px-5 py-3 text-muted-foreground">{entryDate(entry.occurredAt)}</td>
-      <td className="min-w-[180px] px-5 py-3">
-        <p className={cn("font-medium text-foreground", isVoid && "line-through opacity-60")}>{entryTitle(entry, t)}</p>
-        {details && <p className="break-words text-xs text-muted-foreground">{details}</p>}
-        <p className="text-xs text-muted-foreground md:hidden">{entryPlace(entry, t)}</p>
-        <div className="mt-1 flex flex-wrap items-center gap-1.5">
-          {entry.status !== "APPROVED" && <StatusBadge status={statusTone(entry.status)} label={statusLabel(entry.status, t)} />}
-          {!entry.counted && (
-            <span title={t.cashNotCountedHint} className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">
-              {t.cashNotCounted}
-            </span>
-          )}
-        </div>
-        {reason && (
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t.cashReason}: {reason}
-          </p>
-        )}
+      <td className="max-w-0 truncate px-5 py-3 text-muted-foreground">
+        <span className={cn("font-medium text-foreground", isVoid && "line-through opacity-60")}>{entryTitle(entry, t)}</span>
+        {extra && ` · ${extra}`}
       </td>
-      <td className="hidden px-5 py-3 text-foreground md:table-cell">{entryPlace(entry, t)}</td>
-      <td className="hidden px-5 py-3 text-muted-foreground lg:table-cell">{entry.createdBy ?? "—"}</td>
+      <td className="hidden whitespace-nowrap px-5 py-3 text-foreground md:table-cell">{entry.shift ? t.cashTill : entry.account.name}</td>
+      <td className="hidden max-w-40 truncate px-5 py-3 text-muted-foreground lg:table-cell">{entry.createdBy ?? "—"}</td>
+      <td className="hidden whitespace-nowrap px-5 py-3 sm:table-cell">
+        <CashEntryStatusBadge entry={entry} />
+      </td>
       <td
         className={cn(
           "whitespace-nowrap px-5 py-3 text-right font-medium tabular-nums",
@@ -160,28 +149,30 @@ function EntryRow({ entry, canReview, plainAmount, onAction }: EntryRowProps): J
         {!plainAmount && (entry.type === "IN" ? "+" : "−")}
         {formatCurrency(entry.amount)}
       </td>
-      <td className="px-3 py-3 text-right">
-        {shown.length > 0 && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                aria-label={t.toolbarMoreActions}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-              >
-                <MoreVertical className="h-4 w-4" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44 rounded-xl">
-              {shown.map((a) => (
-                <DropdownMenuItem key={a.key} onSelect={() => onAction(entry, a.key)} className="gap-2.5 rounded-lg">
-                  <a.icon className="h-4 w-4 text-muted-foreground" />
-                  {a.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
+      <td className="px-3 py-1.5 text-right" onClick={(e) => e.stopPropagation()}>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label={t.toolbarMoreActions}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+            >
+              <MoreVertical className="h-4 w-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-44 rounded-xl">
+            <DropdownMenuItem onSelect={onOpen} className="gap-2.5 rounded-lg">
+              <Eye className="h-4 w-4 text-muted-foreground" />
+              {t.cashDetail}
+            </DropdownMenuItem>
+            {entryActions(entry, canReview, t).map((a) => (
+              <DropdownMenuItem key={a.key} onSelect={() => onAction(entry, a.key)} className="gap-2.5 rounded-lg">
+                <a.icon className="h-4 w-4 text-muted-foreground" />
+                {a.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </td>
     </tr>
   );

@@ -2588,9 +2588,6 @@ export interface Translations {
   shiftCountedCashHint: string;
   shiftExpectedCash: string;
   shiftDifference: string;
-  shiftDifferenceOver: string;
-  shiftDifferenceShort: string;
-  shiftDifferenceNone: string;
   shiftDifferenceNoteNeeded: string;
   shiftBlindCloseNote: string;
   shiftSaleCount: string;
@@ -2707,6 +2704,12 @@ export interface Translations {
   cashBy: string;
   cashNotCounted: string;
   cashNotCountedHint: string;
+  shiftClosingNote: string;
+  cashDetail: string;
+  cashDetailTitle: string;
+  cashReference: string;
+  cashReviewedBy: string;
+  cashRecordedAt: string;
   cashNone: string;
   cashNoneDesc: string;
   expensesNone: string;
@@ -5412,9 +5415,6 @@ export const translations: Record<Language, Translations> = {
     shiftCountedCashHint: "Count every note and coin in the drawer.",
     shiftExpectedCash: "Expected cash",
     shiftDifference: "Difference",
-    shiftDifferenceOver: "Over",
-    shiftDifferenceShort: "Short",
-    shiftDifferenceNone: "Balanced",
     shiftDifferenceNoteNeeded: "The difference is over the tolerance: explain it in the note.",
     shiftBlindCloseNote: "Blind close: the expected cash is shown after the shift is closed.",
     shiftSaleCount: "Transactions",
@@ -5531,6 +5531,12 @@ export const translations: Record<Language, Translations> = {
     cashBy: "By",
     cashNotCounted: "Before the opening balance",
     cashNotCountedHint: "Dated before the opening balance, so it does not change the balance.",
+    shiftClosingNote: "Cashier's note",
+    cashDetail: "Detail",
+    cashDetailTitle: "Entry detail",
+    cashReference: "Number",
+    cashReviewedBy: "Reviewed by",
+    cashRecordedAt: "Recorded at",
     cashNone: "No entries yet",
     cashNoneDesc: "Sales, invoice payments and expenses will show up here.",
     expensesNone: "No expenses yet",
@@ -8232,9 +8238,6 @@ export const translations: Record<Language, Translations> = {
     shiftCountedCashHint: "Hitung semua uang kertas dan koin di laci.",
     shiftExpectedCash: "Kas seharusnya",
     shiftDifference: "Selisih",
-    shiftDifferenceOver: "Lebih",
-    shiftDifferenceShort: "Kurang",
-    shiftDifferenceNone: "Pas",
     shiftDifferenceNoteNeeded: "Selisih melebihi batas toleransi: jelaskan di catatan.",
     shiftBlindCloseNote: "Tutup buta: kas seharusnya baru ditampilkan setelah shift ditutup.",
     shiftSaleCount: "Transaksi",
@@ -8351,6 +8354,12 @@ export const translations: Record<Language, Translations> = {
     cashBy: "Oleh",
     cashNotCounted: "Sebelum saldo awal",
     cashNotCountedHint: "Tanggalnya sebelum saldo awal, jadi tidak mengubah saldo.",
+    shiftClosingNote: "Catatan kasir",
+    cashDetail: "Detail",
+    cashDetailTitle: "Detail catatan",
+    cashReference: "Nomor",
+    cashReviewedBy: "Ditinjau oleh",
+    cashRecordedAt: "Dicatat pada",
     cashNone: "Belum ada catatan",
     cashNoneDesc: "Penjualan, pembayaran faktur, dan pengeluaran akan muncul di sini.",
     expensesNone: "Belum ada pengeluaran",

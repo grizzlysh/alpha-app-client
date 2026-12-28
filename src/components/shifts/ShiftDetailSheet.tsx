@@ -12,7 +12,7 @@ import type { ShiftExpense } from "@/types/shift";
 import { cn } from "@/utils/cn";
 import { CloseShiftModal } from "./CloseShiftModal";
 import { ShiftSummaryGrid } from "./ShiftSummaryGrid";
-import { differenceLabel, differenceTone, formatCurrency, shiftStatusLabel } from "./shiftUtils";
+import { differenceTone, formatCurrency, formatDifference, shiftStatusLabel } from "./shiftUtils";
 
 interface ShiftDetailSheetProps {
   shiftUuid: string;
@@ -76,10 +76,15 @@ export function ShiftDetailSheet({ shiftUuid, canClose, tolerance, onClose }: Sh
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">{t.shiftDifference}</span>
                     <span className={cn("font-semibold tabular-nums", differenceTone(shift.difference))}>
-                      {differenceLabel(shift.difference, t)} {Math.abs(shift.difference) >= 0.005 && formatCurrency(Math.abs(shift.difference))}
+                      {formatDifference(shift.difference)}
                     </span>
                   </div>
-                  {shift.closingNote && <p className="pt-1 text-muted-foreground">“{shift.closingNote}”</p>}
+                  {shift.closingNote && (
+                    <div className="flex justify-between gap-4">
+                      <span className="flex-shrink-0 text-muted-foreground">{t.shiftClosingNote}</span>
+                      <span className="break-words text-right text-foreground">{shift.closingNote}</span>
+                    </div>
+                  )}
                 </div>
               )}
 

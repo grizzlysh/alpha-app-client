@@ -689,6 +689,9 @@ Order, left → right:
 - Cashiers never choose an account: their expense comes from their own till (shifts
   on) or the cash account, and waits for review. Managers choose the place.
 - Entries are cancelled with a reason and stay visible; never edited or deleted.
+- Cash tables: one line per row (long text is cut off), status in its own column;
+  notes, reasons and reviewer are in the detail panel (click the row).
+- A cash difference is shown by its sign (−Rp 5.000 / +Rp 5.000), never with words.
 - Stock is shown at purchase price and counted in totals only when the user ticks it.
 - The till reads its settings (PPN, discount limit) from /business-parameters/pos,
   because cashiers may not read the full parameter list.

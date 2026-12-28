@@ -20,7 +20,7 @@ import { cn } from "@/utils/cn";
 import type { Shift, ShiftDetail } from "@/types/shift";
 import { AmountInput } from "./AmountInput";
 import { ShiftSummaryGrid } from "./ShiftSummaryGrid";
-import { differenceLabel, differenceTone, formatCurrency } from "./shiftUtils";
+import { differenceTone, formatDifference } from "./shiftUtils";
 
 const schema = z.object({ countedCash: z.number().min(0), note: z.string().trim().max(500) });
 type FormValues = z.infer<typeof schema>;
@@ -107,7 +107,7 @@ export function CloseShiftModal({ shift, tolerance, onClose, onClosed }: CloseSh
               <div className="flex items-center justify-between rounded-xl border border-border px-4 py-2.5 text-sm">
                 <span className="text-muted-foreground">{t.shiftDifference}</span>
                 <span className={cn("font-semibold tabular-nums", differenceTone(difference))}>
-                  {differenceLabel(difference, t)} {Math.abs(difference) >= 0.005 && formatCurrency(Math.abs(difference))}
+                  {formatDifference(difference)}
                 </span>
               </div>
             )}
