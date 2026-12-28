@@ -702,6 +702,12 @@ export interface Translations {
   paramPlural: string;
   paramUpdateSuccess: string;
   paramValuePlaceholder: string;
+  paramValueOn: string;
+  paramValueOff: string;
+  paramTimezoneWib: string;
+  paramTimezoneWita: string;
+  paramTimezoneWit: string;
+  paramCurrencyIdr: string;
   paramDescriptionPlaceholder: string;
   paramEmptyTitle: string;
   paramEmptyDesc: string;
@@ -3582,6 +3588,12 @@ export const translations: Record<Language, Translations> = {
     paramPlural: "parameters",
     paramUpdateSuccess: "Parameter updated successfully",
     paramValuePlaceholder: "Enter value",
+    paramValueOn: "On",
+    paramValueOff: "Off",
+    paramTimezoneWib: "WIB (Asia/Jakarta)",
+    paramTimezoneWita: "WITA (Asia/Makassar)",
+    paramTimezoneWit: "WIT (Asia/Jayapura)",
+    paramCurrencyIdr: "Rupiah (IDR)",
     paramDescriptionPlaceholder: "Enter description (optional)",
     paramEmptyTitle: "No parameters found",
     paramEmptyDesc: "Parameters are configured by the system",
@@ -6254,6 +6266,12 @@ export const translations: Record<Language, Translations> = {
     paramPlural: "parameter",
     paramUpdateSuccess: "Parameter berhasil diperbarui",
     paramValuePlaceholder: "Masukkan nilai",
+    paramValueOn: "Aktif",
+    paramValueOff: "Nonaktif",
+    paramTimezoneWib: "WIB (Asia/Jakarta)",
+    paramTimezoneWita: "WITA (Asia/Makassar)",
+    paramTimezoneWit: "WIT (Asia/Jayapura)",
+    paramCurrencyIdr: "Rupiah (IDR)",
     paramDescriptionPlaceholder: "Masukkan deskripsi (opsional)",
     paramEmptyTitle: "Tidak ada parameter",
     paramEmptyDesc: "Parameter dikonfigurasi oleh sistem",

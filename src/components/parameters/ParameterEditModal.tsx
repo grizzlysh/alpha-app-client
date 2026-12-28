@@ -11,6 +11,7 @@ import { cn } from "@/utils/cn";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -28,7 +29,7 @@ import { useNameFormat } from "@/hooks/useNameFormat";
 import { NAME_CASES, formatName, isNameCase } from "@/utils/nameFormat";
 import { MEDICINE_NAME_FORMATS, buildMedicineName, isMedicineNameFormat } from "@/utils/medicineName";
 import { isPatientCareMode, PATIENT_CARE_MODE_KEY } from "@/utils/patientCare";
-import { medicineNameFormatLabel, nameCaseLabel } from "./parameterUtils";
+import { medicineNameFormatLabel, nameCaseLabel, paramChoices } from "./parameterUtils";
 import { PatientCareModeCards } from "./PatientCareModeCards";
 
 // ── Schema ────────────────────────────────────────────────────────────────────
@@ -72,6 +73,12 @@ export function ParameterEditModal({
   const isNameFormatParam = parameter.key === "MEDICINE_NAME_FORMAT";
   const isPatientCareParam = parameter.key === PATIENT_CARE_MODE_KEY;
   const fmt = useNameFormat();
+  // A stored value outside the list stays selectable, so the field is never blank.
+  const choices = useMemo(() => {
+    const list = paramChoices(parameter, t);
+    if (!list || list.some((c) => c.value === parameter.value)) return list;
+    return [...list, { value: parameter.value, label: parameter.value }];
+  }, [parameter, t]);
 
   const onSuccessRef = useRef(onSuccess);
   onSuccessRef.current = onSuccess;
@@ -204,6 +211,19 @@ export function ParameterEditModal({
                     ))}
                     {field.value === "AS_TYPED" && <p className="text-xs text-muted-foreground">{t.nameCaseAsTypedNote}</p>}
                   </div>
+                ) : choices ? (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger id="param-value">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {choices.map((choice) => (
+                        <SelectItem key={choice.value} value={choice.value}>
+                          {choice.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 ) : (
                   <Input
                     id="param-value"

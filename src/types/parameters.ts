@@ -1,7 +1,10 @@
+export type ParameterDataType = "STRING" | "NUMBER" | "BOOLEAN" | "PERCENTAGE";
+
 export interface Parameter {
   uuid: string;
   key: string;
   value: string;
+  dataType: ParameterDataType;
   description: string | null;
   createdAt: string;
   updatedAt: string;

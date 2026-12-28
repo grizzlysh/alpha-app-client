@@ -35,7 +35,7 @@ export function ParameterRow({
 
       {/* Value — always */}
       <td className="min-w-[180px] px-5 py-4">
-        <p className="truncate text-sm text-foreground">{displayParamValue(parameter.key, parameter.value, t)}</p>
+        <p className="truncate text-sm text-foreground">{displayParamValue(parameter, t)}</p>
       </td>
 
       {/* Description — sm+ */}

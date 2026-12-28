@@ -5,7 +5,7 @@ import { Pencil } from "lucide-react";
 import type { Translations } from "@/configs/i18n";
 import type { Parameter } from "@/types/parameters";
 import { DetailModal, InfoPair, DetailDatesCard } from "@/components/shared/DetailModal";
-import { formatDate } from "./parameterUtils";
+import { displayParamValue, formatDate } from "./parameterUtils";
 
 // ── ParameterDetailPanel ──────────────────────────────────────────────────────
 
@@ -50,7 +50,7 @@ export function ParameterDetailPanel({
       {/* Info pairs */}
       <div className="divide-y divide-border px-5">
         <InfoPair label={t.paramKey} value={parameter.key} />
-        <InfoPair label={t.paramValue} value={parameter.value} />
+        <InfoPair label={t.paramValue} value={displayParamValue(parameter, t)} />
         <InfoPair label={t.paramDescription} value={parameter.description} />
       </div>
 
