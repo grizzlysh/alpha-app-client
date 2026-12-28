@@ -146,6 +146,11 @@ export interface CreateSalePaymentPayload {
   description?: string;
 }
 
+export interface DownPayment {
+  amount: number;
+  paymentMethod: "CASH" | "TRANSFER";
+}
+
 export interface CreateSalePayload {
   customerUuid?: string;
   saleType?: SaleType;
@@ -162,6 +167,8 @@ export interface CreateSalePayload {
   isPrescription?: boolean;
   details: CreateSaleDetailPayload[];
   payment?: CreateSalePaymentPayload;
+  /** Credit sales: what the customer pays right away. */
+  downPayment?: DownPayment;
   prescriptionUuid?: string;
   prescription?: InlinePrescriptionPayload;
 }

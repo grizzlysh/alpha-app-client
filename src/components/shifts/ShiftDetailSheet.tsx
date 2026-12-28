@@ -3,10 +3,12 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { EyeOff, Loader2, LockKeyhole } from "lucide-react";
 
+import { statusLabel } from "@/components/cash/cashLabels";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useLanguage } from "@/hooks/useLanguage";
 import { getShift } from "@/service/shiftService";
+import type { ShiftExpense } from "@/types/shift";
 import { cn } from "@/utils/cn";
 import { CloseShiftModal } from "./CloseShiftModal";
 import { ShiftSummaryGrid } from "./ShiftSummaryGrid";
@@ -81,11 +83,12 @@ export function ShiftDetailSheet({ shiftUuid, canClose, tolerance, onClose }: Sh
                 </div>
               )}
 
-              <section>
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.shiftMovements}</h3>
-                {shift.cashMovements.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">—</p>
-                ) : (
+              <ExpenseList title={t.shiftTillExpenses} expenses={shift.expenses} />
+              {shift.otherExpenses.length > 0 && <ExpenseList title={t.shiftOtherExpenses} expenses={shift.otherExpenses} showAccount />}
+
+              {shift.cashMovements.length > 0 && (
+                <section>
+                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.shiftMovements}</h3>
                   <ul className="divide-y divide-border rounded-xl border border-border text-sm">
                     {shift.cashMovements.map((m) => (
                       <li key={m.uuid} className="flex items-start justify-between gap-3 px-4 py-2">
@@ -99,8 +102,8 @@ export function ShiftDetailSheet({ shiftUuid, canClose, tolerance, onClose }: Sh
                       </li>
                     ))}
                   </ul>
-                )}
-              </section>
+                </section>
+              )}
 
               <section>
                 <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -139,6 +142,41 @@ export function ShiftDetailSheet({ shiftUuid, canClose, tolerance, onClose }: Sh
         {closing && shift && <CloseShiftModal shift={shift} tolerance={tolerance} onClose={() => setClosing(false)} />}
       </SheetContent>
     </Sheet>
+  );
+}
+
+interface ExpenseListProps {
+  title: string;
+  expenses: ShiftExpense[];
+  showAccount?: boolean;
+}
+
+function ExpenseList({ title, expenses, showAccount = false }: ExpenseListProps): JSX.Element {
+  const { t } = useLanguage();
+  return (
+    <section>
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
+      {expenses.length === 0 ? (
+        <p className="text-sm text-muted-foreground">—</p>
+      ) : (
+        <ul className="divide-y divide-border rounded-xl border border-border text-sm">
+          {expenses.map((e) => (
+            <li key={e.uuid} className="flex items-start justify-between gap-3 px-4 py-2">
+              <div className="min-w-0">
+                <p className="text-foreground">{[e.category, e.note].filter(Boolean).join(" · ")}</p>
+                <p className="text-xs text-muted-foreground">
+                  {[time(e.createdAt), showAccount && e.account, e.status !== "APPROVED" && statusLabel(e.status, t)].filter(Boolean).join(" · ")}
+                </p>
+              </div>
+              <span className={cn("whitespace-nowrap tabular-nums", showAccount ? "text-muted-foreground" : "text-destructive")}>
+                {showAccount ? "" : "−"}
+                {formatCurrency(e.amount)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

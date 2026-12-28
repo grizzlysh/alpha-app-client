@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertTriangle, EyeOff, Loader2, LockKeyhole } from "lucide-react";
+import { AlertTriangle, EyeOff, HandCoins, Loader2, LockKeyhole } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LiveToastMessage } from "@/components/shared/LiveToastMessage";
 import { useLanguage } from "@/hooks/useLanguage";
+import { CASH_KEY } from "@/hooks/useCashMutation";
 import { CURRENT_SHIFT_KEY } from "@/hooks/useCurrentShift";
 import { closeShift } from "@/service/shiftService";
 import { getApiErrorMessage } from "@/utils/apiError";
@@ -55,6 +56,7 @@ export function CloseShiftModal({ shift, tolerance, onClose, onClosed }: CloseSh
       }
       queryClient.invalidateQueries({ queryKey: [CURRENT_SHIFT_KEY] });
       queryClient.invalidateQueries({ queryKey: ["shifts"] });
+      queryClient.invalidateQueries({ queryKey: [CASH_KEY] });
       queryClient.invalidateQueries({ queryKey: ["shift", shift.uuid] });
       toast.success(<LiveToastMessage getMessage={(tr) => tr.shiftCloseSuccess} />);
       onClosed?.(res.data);
@@ -86,6 +88,10 @@ export function CloseShiftModal({ shift, tolerance, onClose, onClosed }: CloseSh
                 {t.shiftBlindCloseNote}
               </p>
             )}
+            <p className="flex items-start gap-2 rounded-xl bg-muted px-3 py-2.5 text-sm text-muted-foreground">
+              <HandCoins className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden />
+              {t.shiftUnrecordedExpense}
+            </p>
             <div className="space-y-1.5">
               <Label htmlFor="shift-counted-cash">{t.shiftCountedCash}</Label>
               <Controller

@@ -1,28 +1,30 @@
 import type { JSX } from "react";
 import { useState } from "react";
-import { ArrowLeftRight, LockKeyhole, Wallet } from "lucide-react";
+import { HandCoins, LockKeyhole, Wallet } from "lucide-react";
 
+import { CashEntryFormModal } from "@/components/cash/CashEntryFormModal";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useCurrentShift } from "@/hooks/useCurrentShift";
-import { CashMovementModal } from "./CashMovementModal";
+import { useCan } from "@/hooks/usePermission";
 import { CloseShiftModal } from "./CloseShiftModal";
 import { OpenShiftModal } from "./OpenShiftModal";
 import { formatCurrency } from "./shiftUtils";
 
-type ModalState = "open" | "movement" | "close" | null;
+type ModalState = "open" | "expense" | "close" | null;
 
 const timeOf = (iso: string): string =>
   new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
 
 /**
  * The cashier's shift at the till: a prompt to open one when shifts are on,
- * otherwise the open shift with cash in/out and close. Renders nothing when
+ * otherwise the open shift with a shortcut to record an expense, and close. Renders nothing when
  * shifts are turned off.
  */
 export function PosShiftBar(): JSX.Element | null {
   const { t } = useLanguage();
   const { data } = useCurrentShift();
+  const can = useCan();
   const [modal, setModal] = useState<ModalState>(null);
 
   if (!data?.settings.enabled) return null;
@@ -45,10 +47,12 @@ export function PosShiftBar(): JSX.Element | null {
             )}
           </div>
           <div className="flex gap-2">
-            <Button type="button" size="sm" variant="outline" className="rounded-lg" onClick={() => setModal("movement")}>
-              <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden />
-              {t.shiftCashMovement}
-            </Button>
+            {can(["expenses.create", "cash.manage"]) && (
+              <Button type="button" size="sm" variant="outline" className="rounded-lg" onClick={() => setModal("expense")}>
+                <HandCoins className="h-3.5 w-3.5" aria-hidden />
+                {t.cashAddExpense}
+              </Button>
+            )}
             <Button type="button" size="sm" variant="outline" className="rounded-lg" onClick={() => setModal("close")}>
               <LockKeyhole className="h-3.5 w-3.5" aria-hidden />
               {t.shiftClose}
@@ -69,7 +73,7 @@ export function PosShiftBar(): JSX.Element | null {
       )}
 
       {modal === "open" && <OpenShiftModal suggestedCash={settings.openingCash} onClose={() => setModal(null)} />}
-      {modal === "movement" && shift && <CashMovementModal shiftUuid={shift.uuid} onClose={() => setModal(null)} />}
+      {modal === "expense" && <CashEntryFormModal type="OUT" tillShiftUuid={shift?.uuid} onClose={() => setModal(null)} />}
       {modal === "close" && shift && (
         <CloseShiftModal shift={shift} tolerance={settings.differenceTolerance} onClose={() => setModal(null)} />
       )}

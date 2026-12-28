@@ -38,6 +38,8 @@ const StockMovementsPage = lazy(() => import("@/pages/StockMovementsPage"));
 const PosPage = lazy(() => import("@/pages/PosPage"));
 const SalesPage = lazy(() => import("@/pages/SalesPage"));
 const ShiftsPage = lazy(() => import("@/pages/ShiftsPage"));
+const CashPage = lazy(() => import("@/pages/CashPage"));
+const ExpensesPage = lazy(() => import("@/pages/ExpensesPage"));
 const AuditLogsPage = lazy(() => import("@/pages/AuditLogsPage"));
 const ProfileSettingsPage = lazy(() => import("@/pages/ProfileSettingsPage"));
 const ReportsPage = lazy(() => import("@/pages/ReportsPage"));
@@ -109,6 +111,8 @@ function AppRoutes(): JSX.Element {
             <Route path="/pos" element={<PosPage />} />
             <Route path="/sales" element={<SalesPage />} />
             <Route path="/shifts" element={<ShiftsPage />} />
+            <Route path="/cash" element={<CashPage />} />
+            <Route path="/expenses" element={<ExpensesPage />} />
             <Route path="/audit-logs" element={<AuditLogsPage />} />
             <Route path="/stock" element={<StockPage />} />
             {/* Labels are printed from the stock page now. */}

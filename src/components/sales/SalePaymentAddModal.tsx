@@ -23,9 +23,17 @@ import {
 import { useLanguage } from "@/hooks/useLanguage";
 import { getApiErrorMessage } from "@/utils/apiError";
 import type { Translations } from "@/configs/i18n";
-import type { Sale, PaymentMethod } from "@/types/sale";
+import { toDateInputValue } from "@/utils/dateHelpers";
+import { CASH_KEY } from "@/hooks/useCashMutation";
+import type { Sale } from "@/types/sale";
 import { addSalePayment } from "@/service/saleService";
 import { formatCurrency } from "./salesUtils";
+
+// ── Methods ───────────────────────────────────────────
+
+// How the money changes hands; "credit" is the debt itself, not a way to pay it.
+const PAYMENT_METHODS = ["CASH", "TRANSFER"] as const;
+type MoneyMethod = (typeof PAYMENT_METHODS)[number];
 
 // ── Schema ────────────────────────────────────────────
 
@@ -35,7 +43,7 @@ function makeSchema(t: Translations, maxAmount: number) {
       .number({ invalid_type_error: t.salePaymentAmountRequired })
       .positive(t.salePaymentAmountRequired)
       .max(maxAmount, `Max ${maxAmount.toLocaleString("id-ID")}`),
-    paymentMethod: z.enum(["CASH", "TRANSFER", "CREDIT"] as const, {
+    paymentMethod: z.enum(["CASH", "TRANSFER"] as const, {
       required_error: t.salePaymentMethodLabel,
     }),
     paymentDate: z.string().min(1, t.salePaymentDateRequired),
@@ -45,7 +53,7 @@ function makeSchema(t: Translations, maxAmount: number) {
 
 type FormValues = {
   amount: number;
-  paymentMethod: PaymentMethod;
+  paymentMethod: MoneyMethod;
   paymentDate: string;
   description?: string;
 };
@@ -53,7 +61,7 @@ type FormValues = {
 // ── Payment method option ─────────────────────────────
 
 interface MethodButtonProps {
-  value: PaymentMethod;
+  value: MoneyMethod;
   label: string;
   selected: boolean;
   onClick: () => void;
@@ -94,7 +102,7 @@ export function SalePaymentAddModal({
   const onSuccessRef = useRef(onSuccess);
   onSuccessRef.current = onSuccess;
 
-  const remaining = sale.totalAmount - sale.paidAmount;
+  const remaining = sale.grandTotal - sale.paidAmount;
 
   const schema = makeSchema(t, remaining);
 
@@ -110,7 +118,7 @@ export function SalePaymentAddModal({
     defaultValues: {
       amount: remaining > 0 ? remaining : undefined,
       paymentMethod: "CASH",
-      paymentDate: new Date().toISOString().slice(0, 10),
+      paymentDate: toDateInputValue(new Date()),
       description: "",
     },
   });
@@ -132,6 +140,7 @@ export function SalePaymentAddModal({
     onSuccess: (res) => {
       if (res.success) {
         queryClient.invalidateQueries({ queryKey: ["sales"] });
+        queryClient.invalidateQueries({ queryKey: [CASH_KEY] });
         queryClient.invalidateQueries({ queryKey: ["sale", sale.uuid] });
         toast.success(<LiveToastMessage getMessage={(t) => t.salePaymentAddSuccess} />);
         onSuccessRef.current();
@@ -178,17 +187,13 @@ export function SalePaymentAddModal({
             <div className="space-y-1.5">
               <Label>{t.salePaymentMethodLabel}</Label>
               <div className="flex gap-2">
-                {(["CASH", "TRANSFER", "CREDIT"] as PaymentMethod[]).map((m) => (
+                {PAYMENT_METHODS.map((m) => (
                   <MethodButton
                     key={m}
                     value={m}
                     selected={selectedMethod === m}
                     label={
-                      m === "CASH"
-                        ? t.salePaymentMethodCash
-                        : m === "TRANSFER"
-                        ? t.salePaymentMethodTransfer
-                        : t.salePaymentMethodCredit
+                      m === "CASH" ? t.salePaymentMethodCash : t.salePaymentMethodTransfer
                     }
                     onClick={() => setValue("paymentMethod", m)}
                   />

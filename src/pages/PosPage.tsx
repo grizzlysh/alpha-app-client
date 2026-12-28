@@ -18,10 +18,10 @@ import { computeTotals } from "@/utils/saleMath";
 import type { StockDetailSearchResult } from "@/types/stock";
 import { getCustomersDropdown } from "@/service/customerService";
 import { getStockDetails } from "@/service/stockService";
-import type { Sale, SaleType, CreateSalePayload, UpdateSalePayload, PaymentMethod } from "@/types/sale";
+import type { DownPayment, Sale, SaleType, CreateSalePayload, UpdateSalePayload, PaymentMethod } from "@/types/sale";
 import { createSale, updateSale, completeSale, cancelSale } from "@/service/saleService";
 import { getPrescriptionsQueue } from "@/service/prescriptionService";
-import { getBusinessParameters } from "@/service/businessParameterService";
+import { getPosParameters } from "@/service/businessParameterService";
 import { RESTRICTED_SALE_KINDS, RESTRICTED_SALE_LIMIT_KEY, overRestrictedLimit } from "@/utils/orderLetter";
 import { BarcodeScannerModal } from "@/components/sales/BarcodeScannerModal";
 import { PosProductGrid } from "@/components/sales/PosProductGrid";
@@ -137,8 +137,8 @@ export default function PosPage(): JSX.Element {
   });
 
   const { data: parametersData } = useQuery({
-    queryKey: ["business-parameters", "pos", pharmacyUuid],
-    queryFn: () => getBusinessParameters({ pharmacyUuid, limit: 100 }),
+    queryKey: ["business-parameters", "till", pharmacyUuid],
+    queryFn: getPosParameters,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -370,7 +370,7 @@ export default function PosPage(): JSX.Element {
 
   function buildPayload(
     isPending: boolean,
-    options?: { saleType?: SaleType; description?: string; paymentMethod?: PaymentMethod; discountAmount?: number }
+    options?: { saleType?: SaleType; description?: string; paymentMethod?: PaymentMethod; downPayment?: DownPayment; discountAmount?: number }
   ): CreateSalePayload {
     return {
       ...(customerUuid ? { customerUuid } : {}),
@@ -384,6 +384,7 @@ export default function PosPage(): JSX.Element {
             },
           }
         : {}),
+      ...(options?.downPayment ? { downPayment: options.downPayment } : {}),
       ...(prescriptionUuid ? { prescriptionUuid } : {}),
       isPrescription: cart.some((item) => item.requiresPrescription) || !!prescriptionUuid,
       discountAmount: options?.discountAmount ?? 0,
@@ -407,6 +408,7 @@ export default function PosPage(): JSX.Element {
         saleType: input.saleType,
         description: input.description,
         paymentMethod: input.paymentMethod ?? undefined,
+        downPayment: input.downPayment,
         discountAmount: input.discount,
       });
       const options = { idempotencyKey: idempotencyKeyRef.current };
@@ -507,6 +509,11 @@ export default function PosPage(): JSX.Element {
 
   function openPaymentModal(): void {
     if (cart.length === 0) return;
+    // Without them the total on screen would miss PPN and differ from what is charged.
+    if (!parametersData?.data) {
+      toast.error(<LiveToastMessage getMessage={(t) => t.posSettingsNotLoaded} />);
+      return;
+    }
     if (shiftRequired) {
       toast.error(<LiveToastMessage getMessage={(t) => t.shiftNotOpenTitle} />, {
         description: <LiveToastMessage getMessage={(t) => t.shiftNotOpenDesc} />,

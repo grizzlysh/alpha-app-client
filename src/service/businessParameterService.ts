@@ -12,6 +12,12 @@ export async function getBusinessParameters(
   return response.data;
 }
 
+/** The few settings the till works with; also open to cashiers. */
+export async function getPosParameters(): Promise<ApiResponse<Parameter[]>> {
+  const response = await axiosInstance.get<ApiResponse<Parameter[]>>("/business-parameters/pos");
+  return response.data;
+}
+
 export async function getBusinessParameter(
   uuid: string
 ): Promise<ApiResponse<Parameter>> {

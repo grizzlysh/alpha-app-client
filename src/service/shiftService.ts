@@ -5,7 +5,6 @@ import type {
   CurrentShift,
   OpenShiftPayload,
   Shift,
-  ShiftCashMovementPayload,
   ShiftDetail,
   ShiftListParams,
 } from "@/types/shift";
@@ -27,11 +26,6 @@ export async function getShift(uuid: string): Promise<ApiResponse<ShiftDetail>> 
 
 export async function openShift(payload: OpenShiftPayload): Promise<ApiResponse<Shift>> {
   const response = await axiosInstance.post<ApiResponse<Shift>>("/shifts", payload);
-  return response.data;
-}
-
-export async function addShiftCashMovement(uuid: string, payload: ShiftCashMovementPayload): Promise<ApiResponse<ShiftDetail>> {
-  const response = await axiosInstance.post<ApiResponse<ShiftDetail>>(`/shifts/${uuid}/cash-movements`, payload);
   return response.data;
 }
 

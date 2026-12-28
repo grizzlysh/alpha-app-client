@@ -26,6 +26,8 @@ import {
   Timer,
   Wallet,
   ScrollText,
+  Landmark,
+  HandCoins,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useSelector } from "react-redux";
@@ -137,6 +139,13 @@ export const PHARMACY_NAV_GROUPS: NavGroup[] = [
       { key: "purchase-orders", labelKey: "navPurchaseOrders", icon: ClipboardList, path: "/purchase-orders", permission: "purchase_orders.read" },
       { key: "distributors", labelKey: "navDistributors", icon: Truck, path: "/distributors", permission: "distributors.read" },
       { key: "invoices", labelKey: "navInvoices", icon: Receipt, path: "/invoices", permission: "invoices.read" },
+    ],
+  },
+  {
+    label: "navGroupFinance",
+    items: [
+      { key: "cash", labelKey: "navCash", icon: Landmark, path: "/cash", permission: ["cash.read", "cash.manage"] },
+      { key: "expenses", labelKey: "navExpenses", icon: HandCoins, path: "/expenses", permission: ["expenses.create", "cash.read", "cash.manage"] },
     ],
   },
   {

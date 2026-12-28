@@ -5,16 +5,19 @@ export const NOTIFICATION_TYPES = {
   OVERDUE_PAYABLES: "OVERDUE_PAYABLES",
   OVERDUE_RECEIVABLES: "OVERDUE_RECEIVABLES",
   LICENSE_EXPIRING: "LICENSE_EXPIRING",
+  CASH_EXPENSE_DUE: "CASH_EXPENSE_DUE",
+  CASH_REVIEW_PENDING: "CASH_REVIEW_PENDING",
 } as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[keyof typeof NOTIFICATION_TYPES];
 
 export type NotificationSeverity = "INFO" | "WARNING" | "CRITICAL";
 
-/** Extra figures some notification types carry (days window, money amount). */
+/** Extra figures some notification types carry (days window, money amount, names). */
 export interface NotificationData {
   days?: number;
   amount?: number;
+  names?: string;
 }
 
 export interface AppNotification {

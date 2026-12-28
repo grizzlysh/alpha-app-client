@@ -52,7 +52,7 @@ export function SaleReceiptDoc({
   amountReceived,
 }: SaleReceiptDocProps): JSX.Element {
   const change = amountReceived - sale.grandTotal;
-  const lastPaymentMethod = sale.payment?.history[sale.payment.history.length - 1]?.paymentMethod ?? "CASH";
+  const lastPaymentMethod = sale.payment?.history[sale.payment.history.length - 1]?.paymentMethod ?? (sale.saleType === "CREDIT" ? "CREDIT" : "CASH");
   const paymentMethodLabel = idPaymentMethod(lastPaymentMethod);
 
   const row: React.CSSProperties = {
@@ -154,6 +154,12 @@ export function SaleReceiptDoc({
           <span>{sl(ID.saleDocPayment, EN.saleDocPayment)} ({paymentMethodLabel})</span>
           <span>{formatCurrency(amountReceived)}</span>
         </div>
+        {sale.saleType === "CREDIT" && (
+          <div style={{ ...row, fontWeight: 700 }}>
+            <span>{sl(ID.posRemainingLabel, EN.posRemainingLabel)}</span>
+            <span style={{ whiteSpace: "nowrap" }}>{formatCurrency(Math.max(0, sale.grandTotal - sale.paidAmount))}</span>
+          </div>
+        )}
         {change > 0 && (
           <div style={{ ...row, color: "#555" }}>
             <span>{sl(ID.posChangeLabel, EN.posChangeLabel)}</span>

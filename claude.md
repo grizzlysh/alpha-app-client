@@ -681,6 +681,22 @@ Order, left → right:
   "Layanan tidak aktif"), a page or form hides the parts above the pharmacy's level.
 - Choose the mode with <PatientCareModeCards> (big radio cards).
 
+# Money (Kas, Pengeluaran)
+- Money is Tunai or Nontunai. "Kredit" is a debt, never a way to pay: forms that
+  record a payment offer only Tunai / Nontunai (Transfer).
+- Every payment, refund and expense lands in the cash book on the server; a screen
+  that changes money invalidates [CASH_KEY].
+- Cashiers never choose an account: their expense comes from their own till (shifts
+  on) or the cash account, and waits for review. Managers choose the place.
+- Entries are cancelled with a reason and stay visible; never edited or deleted.
+- Stock is shown at purchase price and counted in totals only when the user ticks it.
+- The till reads its settings (PPN, discount limit) from /business-parameters/pos,
+  because cashiers may not read the full parameter list.
+
+# Parameters with known values
+- Never free text: a drop-down (see paramChoices in parameterUtils.ts), or radio
+  cards when each choice needs explaining. The server rejects anything else.
+
 # Choice between a few modes
 - Big radio cards (icon + title + hint), as in the print-label modal — not a select.
 

@@ -1,3 +1,5 @@
+import type { CashEntryStatus } from "@/types/cash";
+
 export type ShiftStatus = "OPEN" | "CLOSED";
 export type ShiftCashMovementType = "IN" | "OUT";
 
@@ -59,8 +61,25 @@ export interface ShiftSale {
   refundedHere: boolean;
 }
 
+/** An expense recorded in the cash book while the shift was open. */
+export interface ShiftExpense {
+  uuid: string;
+  amount: number;
+  note: string | null;
+  status: CashEntryStatus;
+  category: string | null;
+  account: string;
+  createdAt: string;
+  createdBy: string | null;
+}
+
 export interface ShiftDetail extends Shift {
+  /** Cash in and out recorded by older versions. */
   cashMovements: ShiftCashMovement[];
+  /** Paid from this till. */
+  expenses: ShiftExpense[];
+  /** Paid from elsewhere meanwhile; managers only, for information. */
+  otherExpenses: ShiftExpense[];
   sales: ShiftSale[];
 }
 
@@ -86,12 +105,6 @@ export interface OpenShiftPayload {
 export interface CloseShiftPayload {
   countedCash: number;
   note?: string;
-}
-
-export interface ShiftCashMovementPayload {
-  type: ShiftCashMovementType;
-  amount: number;
-  note: string;
 }
 
 /** Business parameters behind the shift settings. */

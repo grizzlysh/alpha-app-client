@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -19,11 +19,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Combobox } from "@/components/ui/combobox";
+import { useCashSources } from "@/hooks/useCashQueries";
 import { useLanguage } from "@/hooks/useLanguage";
 import { getApiErrorMessage } from "@/utils/apiError";
 import type { Translations } from "@/configs/i18n";
-import type { Invoice, PaymentMethod } from "@/types/invoice";
+import { toDateInputValue } from "@/utils/dateHelpers";
+import { CASH_KEY } from "@/hooks/useCashMutation";
+import type { Invoice } from "@/types/invoice";
 import { addInvoicePayment } from "@/service/invoicePaymentService";
+
+// ── Methods ───────────────────────────────────────────
+
+// How the money changes hands; "credit" is the debt itself, not a way to pay it.
+const PAYMENT_METHODS = ["CASH", "TRANSFER"] as const;
+type MoneyMethod = (typeof PAYMENT_METHODS)[number];
 
 // ── Schema ────────────────────────────────────────────
 
@@ -33,7 +43,7 @@ function makeSchema(t: Translations, maxAmount: number) {
       .number({ invalid_type_error: t.invoicePaymentAmountRequired })
       .positive(t.invoicePaymentAmountRequired)
       .max(maxAmount, `Max ${maxAmount.toLocaleString("id-ID")}`),
-    paymentMethod: z.enum(["CASH", "TRANSFER", "CREDIT"] as const, {
+    paymentMethod: z.enum(["CASH", "TRANSFER"] as const, {
       required_error: t.invoicePaymentMethodLabel,
     }),
     paymentDate: z.string().min(1, t.invoicePaymentDateRequired),
@@ -43,7 +53,7 @@ function makeSchema(t: Translations, maxAmount: number) {
 
 type FormValues = {
   amount: number;
-  paymentMethod: PaymentMethod;
+  paymentMethod: MoneyMethod;
   paymentDate: string;
   description?: string;
 };
@@ -51,7 +61,7 @@ type FormValues = {
 // ── Payment method option ─────────────────────────────
 
 interface MethodButtonProps {
-  value: PaymentMethod;
+  value: MoneyMethod;
   label: string;
   selected: boolean;
   onClick: () => void;
@@ -108,12 +118,17 @@ export function InvoicePaymentAddModal({
     defaultValues: {
       amount: remaining > 0 ? remaining : undefined,
       paymentMethod: "CASH",
-      paymentDate: new Date().toISOString().slice(0, 10),
+      paymentDate: toDateInputValue(new Date()),
       description: "",
     },
   });
 
   const selectedMethod = watch("paymentMethod");
+  // Several places of the chosen kind (e.g. two banks): ask which one pays.
+  const { data: sources } = useCashSources();
+  const places = (sources?.accounts ?? []).filter((a) => a.kind === (selectedMethod === "CASH" ? "CASH" : "NON_CASH"));
+  const [chosenPlace, setChosenPlace] = useState("");
+  const place = places.find((a) => a.uuid === chosenPlace) ?? places.find((a) => a.isDefault);
   const watchedAmount = watch("amount");
   const typedAmount = isNaN(watchedAmount) ? 0 : watchedAmount;
   const afterAmount = remaining - typedAmount;
@@ -126,10 +141,12 @@ export function InvoicePaymentAddModal({
         paymentMethod: values.paymentMethod,
         paymentDate: values.paymentDate,
         description: values.description || undefined,
+        accountUuid: place?.uuid,
       }),
     onSuccess: (res) => {
       if (res.success) {
         queryClient.invalidateQueries({ queryKey: ["invoices"] });
+        queryClient.invalidateQueries({ queryKey: [CASH_KEY] });
         queryClient.invalidateQueries({ queryKey: ["invoice", invoice.uuid] });
         queryClient.invalidateQueries({
           queryKey: ["invoice-payment", invoice.uuid],
@@ -179,23 +196,31 @@ export function InvoicePaymentAddModal({
             <div className="space-y-1.5">
               <Label>{t.invoicePaymentMethodLabel}</Label>
               <div className="flex gap-2">
-                {(["CASH", "TRANSFER", "CREDIT"] as PaymentMethod[]).map((m) => (
+                {PAYMENT_METHODS.map((m) => (
                   <MethodButton
                     key={m}
                     value={m}
                     selected={selectedMethod === m}
                     label={
-                      m === "CASH"
-                        ? t.invoicePaymentMethodCash
-                        : m === "TRANSFER"
-                        ? t.invoicePaymentMethodTransfer
-                        : t.invoicePaymentMethodCredit
+                      m === "CASH" ? t.invoicePaymentMethodCash : t.invoicePaymentMethodTransfer
                     }
                     onClick={() => setValue("paymentMethod", m)}
                   />
                 ))}
               </div>
             </div>
+
+            {places.length > 1 && (
+              <div className="space-y-1.5">
+                <Label>{t.cashPaidFrom}</Label>
+                <Combobox
+                  value={place?.uuid ?? ""}
+                  onValueChange={setChosenPlace}
+                  options={places.map((a) => ({ value: a.uuid, label: a.name }))}
+                  className="rounded-xl"
+                />
+              </div>
+            )}
 
             {/* Amount */}
             <div className="space-y-1.5">
