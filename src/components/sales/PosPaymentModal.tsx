@@ -9,7 +9,8 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import type { Translations } from "@/configs/i18n";
 import type { DownPayment, PaymentMethod, SaleType } from "@/types/sale";
 import type { CartItem } from "./PosCartPanel";
-import { formatCurrency } from "./salesUtils";
+import { MoneyInput } from "@/components/ui/money-input";
+import { formatAmount, formatCurrency, shownAmount } from "@/utils/money";
 import { computeTotals } from "@/utils/saleMath";
 
 type PaymentOption = "CASH" | "CARD" | "CREDIT";
@@ -38,10 +39,6 @@ export interface PosPaymentModalProps {
   onConfirm: (result: PaymentConfirmation) => void;
 }
 
-function parseAmount(raw: string): number {
-  return parseInt(raw.replace(/[^0-9]/g, ""), 10) || 0;
-}
-
 export function PosPaymentModal({
   t,
   items,
@@ -55,11 +52,11 @@ export function PosPaymentModal({
   onConfirm,
 }: PosPaymentModalProps): JSX.Element {
   const [option, setOption] = useState<PaymentOption>("CASH");
-  const [discountInput, setDiscountInput] = useState("");
-  const [downPaymentInput, setDownPaymentInput] = useState("");
+  const [discountInput, setDiscountInput] = useState<number | null>(null);
+  const [downPaymentInput, setDownPaymentInput] = useState<number | null>(null);
   const [downPaymentMethod, setDownPaymentMethod] = useState<DownPayment["paymentMethod"]>("CASH");
   const [description, setDescription] = useState("");
-  const [receivedInput, setReceivedInput] = useState("");
+  const [receivedInput, setReceivedInput] = useState<number | null>(null);
 
   const isCreditDisabled = !customerUuid;
 
@@ -68,28 +65,30 @@ export function PosPaymentModal({
   const maxDiscountAmount = canOverrideDiscount
     ? base.subtotal
     : Math.floor((base.subtotal * maxDiscountPercentage) / 100);
-  const discount = Math.min(parseAmount(discountInput), maxDiscountAmount);
+  const discount = Math.min(discountInput ?? 0, maxDiscountAmount);
   const totals = computeTotals(items, discount, ppnPercentage);
   const subtotal = totals.subtotal;
   const ppnAmount = totals.ppnAmount;
   const discountPercent = subtotal > 0 ? Math.round((discount / subtotal) * 100 * 10) / 10 : 0;
   const amountDue = totals.grandTotal;
-  const downPayment = option === "CREDIT" ? parseAmount(downPaymentInput) : 0;
+  const downPayment = option === "CREDIT" ? (downPaymentInput ?? 0) : 0;
   const remaining = amountDue - downPayment;
   const isDownPaymentTooLarge = downPayment > 0 && downPayment >= amountDue;
 
   // Cash: what the customer hands over (defaults to the exact amount) and the change.
-  const received = receivedInput === "" ? amountDue : parseAmount(receivedInput);
-  const change = Math.max(0, received - amountDue);
-  const isCashShort = option === "CASH" && received < amountDue;
-  const quickAmounts = [...new Set([50000, 100000, 200000].map((n) => Math.max(n, Math.ceil(amountDue / n) * n)))]
-    .filter((n) => n > amountDue)
+  // Compared with the total as shown, so a hidden decimal never makes the exact amount "short".
+  const cashDue = shownAmount(amountDue);
+  const received = receivedInput ?? cashDue;
+  const change = Math.max(0, received - cashDue);
+  const isCashShort = option === "CASH" && received < cashDue;
+  const quickAmounts = [...new Set([50000, 100000, 200000].map((n) => Math.max(n, Math.ceil(cashDue / n) * n)))]
+    .filter((n) => n > cashDue)
     .slice(0, 3);
 
   function handleOptionChange(next: PaymentOption): void {
     if (next === "CREDIT" && isCreditDisabled) return;
     setOption(next);
-    setDownPaymentInput("");
+    setDownPaymentInput(null);
   }
 
   function handleConfirm(): void {
@@ -209,19 +208,11 @@ export function PosPaymentModal({
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {t.posDiscountLabel}
               </p>
-              <input
-                type="text"
-                inputMode="numeric"
+              <MoneyInput
                 value={discountInput}
-                onChange={(e) => {
-                  const digits = e.target.value.replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
-                  const parsed = parseInt(digits, 10) || 0;
-                  const clamped = Math.min(parsed, maxDiscountAmount);
-                  setDiscountInput(clamped === 0 ? "" : String(clamped));
-                }}
+                onChange={(v) => setDiscountInput(v ? Math.min(v, maxDiscountAmount) : null)}
                 readOnly={isSubmitting}
-                placeholder="0"
-                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-base font-medium text-foreground outline-none focus:border-primary"
+                ariaLabel={t.posDiscountLabel}
               />
               <p className="text-xs text-muted-foreground">
                 {discountPercent}% {t.posDiscountLabel.toLowerCase()} · {t.saleTotalAmount}{" "}
@@ -238,27 +229,22 @@ export function PosPaymentModal({
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {t.posAmountReceived}
                 </p>
-                <input
-                  type="text"
-                  inputMode="numeric"
+                <MoneyInput
                   value={receivedInput}
-                  onChange={(e) => setReceivedInput(e.target.value.replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, ""))}
+                  onChange={setReceivedInput}
                   readOnly={isSubmitting}
-                  placeholder={String(amountDue)}
-                  aria-label={t.posAmountReceived}
+                  placeholder={formatAmount(amountDue)}
+                  ariaLabel={t.posAmountReceived}
                   autoFocus
-                  className={cn(
-                    "w-full rounded-xl border bg-background px-4 py-2.5 text-base font-medium text-foreground outline-none focus:border-primary",
-                    isCashShort ? "border-destructive" : "border-border"
-                  )}
+                  invalid={isCashShort}
                 />
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => setReceivedInput("")}
+                    onClick={() => setReceivedInput(null)}
                     className={cn(
                       "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
-                      receivedInput === "" ? "border-success bg-success/10 text-foreground" : "border-border text-muted-foreground hover:border-primary/40"
+                      receivedInput === null ? "border-success bg-success/10 text-foreground" : "border-border text-muted-foreground hover:border-primary/40"
                     )}
                   >
                     {t.posExactAmount}
@@ -267,10 +253,10 @@ export function PosPaymentModal({
                     <button
                       key={n}
                       type="button"
-                      onClick={() => setReceivedInput(String(n))}
+                      onClick={() => setReceivedInput(n)}
                       className={cn(
                         "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
-                        receivedInput === String(n) ? "border-success bg-success/10 text-foreground" : "border-border text-muted-foreground hover:border-primary/40"
+                        receivedInput === n ? "border-success bg-success/10 text-foreground" : "border-border text-muted-foreground hover:border-primary/40"
                       )}
                     >
                       {formatCurrency(n)}
@@ -289,16 +275,11 @@ export function PosPaymentModal({
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {t.posDownPaymentLabel}
                 </p>
-                <input
-                  type="text"
-                  inputMode="numeric"
+                <MoneyInput
                   value={downPaymentInput}
-                  onChange={(e) =>
-                    setDownPaymentInput(e.target.value.replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, ""))
-                  }
+                  onChange={setDownPaymentInput}
                   readOnly={isSubmitting}
-                  placeholder="0"
-                  className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-base font-medium text-foreground outline-none focus:border-primary"
+                  ariaLabel={t.posDownPaymentLabel}
                 />
                 {isDownPaymentTooLarge && <p className="text-xs text-destructive">{t.posDownPaymentTooLarge}</p>}
                 {downPayment > 0 && (

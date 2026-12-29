@@ -1,10 +1,6 @@
 import type { ReportDateRangeParams, ReportFilterMode } from "@/types/report";
 
-export function formatCurrency(value: number): string {
-  return `Rp ${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(
-    Math.round(value)
-  )}`;
-}
+export { formatCurrency } from "@/utils/money";
 
 export function formatDate(value: string | null | undefined): string {
   if (!value) return "—";

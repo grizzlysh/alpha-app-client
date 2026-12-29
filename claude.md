@@ -692,14 +692,35 @@ Order, left → right:
   is a Combobox in that toolbar, next to the search.
 - The marker slides to the chosen tab by itself; don't add other tab animations.
 
+# Amounts (src/utils/money.ts)
+- Every amount is shown with formatCurrency (quantities: formatNumber) and typed in
+  <MoneyInput>; never toLocaleString, Intl.NumberFormat or <input type="number">.
+  They follow CURRENCY_THOUSAND_SEPARATOR / _DECIMAL_SEPARATOR / _DECIMAL_DIGITS.
+- The settings change the display only. Hidden decimals stay in the value, so compare
+  what the user typed with shownAmount(x), not with x.
+- A payment on something owed uses <DebtPaymentModal>. A different amount can settle the
+  bill as rounding or a discount: `adjustment` holds the difference, `paidAmount` and the
+  cash book the real money. Still owed = total − paid − adjustment.
+- Paying too much, and a cashier leaving part of a patient's debt, stop at
+  PAYMENT_ROUNDING_LIMIT (the server decides). Only a debt outside the distributors may be
+  overpaid by any amount (late fees): `overNote`, the note then has to say why.
+- Sales are charged in whole rupiah: utils/saleMath.ts and the server's computeSaleTotals
+  round PPN, then the grand total, and must stay the same.
+
 # Money (Kas)
 - Money is Tunai or Nontunai. "Kredit" is a debt, never a way to pay: forms that
   record a payment offer only Tunai / Nontunai (Transfer).
 - Every payment, refund and expense lands in the cash book on the server; a screen
   that changes money invalidates [CASH_KEY].
 - One menu, Kas, for everyone; the tabs follow the permission: managers get Semua,
-  Pemasukan, Pengeluaran, Posisi Keuangan, Pengaturan; staff only their own Pemasukan
-  and Pengeluaran, without balances. Each add button lives in one tab only.
+  Pemasukan, Pengeluaran, Hutang Piutang, Posisi Keuangan, Pengaturan; staff only their own
+  Pemasukan and Pengeluaran, plus Piutang, without balances. Each add button lives in one tab only.
+- Hutang Piutang has two line tabs: Piutang (credit sales + debts from before the app) and
+  Hutang (supplier invoices + other debts). Same data, second view: a sale or invoice in the
+  list opens, and is paid, as that sale or invoice. Both use <DebtTable>, with an origin
+  filter that the total follows.
+- Only managers enter these debts; Hutang is hidden from staff. Borrowed money enters the
+  cash book as a loan, never as income.
 - Cashiers never choose an account: their income and expenses go through their own till
   (shifts on) or the cash account, and wait for review. Managers choose the place.
 - Income is approved or cancelled; only an expense can be rejected and paid back.

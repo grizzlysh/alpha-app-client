@@ -170,7 +170,7 @@ function ExpenseList({ title, expenses, sign = "−" }: ExpenseListProps): JSX.E
           {expenses.map((e) => (
             <li key={e.uuid} className="flex items-start justify-between gap-3 px-4 py-2">
               <div className="min-w-0">
-                <p className="text-foreground">{[e.category, e.note].filter(Boolean).join(" · ")}</p>
+                <p className="text-foreground">{[e.category ?? (e.debtor && t.cashSourceDebtPayment), e.debtor, e.note].filter(Boolean).join(" · ")}</p>
                 <p className="text-xs text-muted-foreground">
                   {[time(e.createdAt), !sign && e.account, e.status !== "APPROVED" && statusLabel(e.status, t)].filter(Boolean).join(" · ")}
                 </p>

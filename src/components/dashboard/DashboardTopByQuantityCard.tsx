@@ -7,6 +7,7 @@ import type { Translations } from "@/configs/i18n";
 import type { TopProductItem } from "@/types/dashboard";
 import { CHART_TOOLTIP_STYLE } from "./dashboardUtils";
 import { useNameFormat } from "@/hooks/useNameFormat";
+import { formatNumber } from "@/utils/money";
 
 export interface DashboardTopByQuantityCardProps {
   t: Translations;
@@ -57,7 +58,7 @@ export function DashboardTopByQuantityCard({
                 <LabelList
                   dataKey="totalQty"
                   position="right"
-                  formatter={(v) => `${(v as number).toLocaleString("id-ID")} ${t.dashboardUnitsSoldSuffix}`}
+                  formatter={(v) => `${formatNumber(v as number)} ${t.dashboardUnitsSoldSuffix}`}
                   style={{ fontSize: 10, fill: "currentColor" }}
                   className="text-muted-foreground"
                 />

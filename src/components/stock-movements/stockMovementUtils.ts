@@ -1,6 +1,7 @@
 import type { Translations } from "@/configs/i18n";
 import type { StockMovementType, StockMovementReason } from "@/types/stockMovement";
 import { AVATAR_COLORS_RICH } from "@/utils/avatarHelpers";
+import { formatNumber } from "@/utils/money";
 
 export { formatDate } from "@/utils/dateHelpers";
 
@@ -53,5 +54,5 @@ export function formatQuantityChange(
   quantity: number,
   unit: string
 ): string {
-  return `${type === "IN" ? "+" : "-"}${quantity.toLocaleString("en-US")} ${unit}`;
+  return `${type === "IN" ? "+" : "-"}${formatNumber(quantity)} ${unit}`;
 }

@@ -17,6 +17,7 @@ import { useReportSort } from "@/hooks/useReportSort";
 import { buildDateParams, formatDate, DISPOSAL_SORT_KEYS } from "./reportUtils";
 import { exportToCsv, exportToXlsx } from "./reportExport";
 import { useNameFormat } from "@/hooks/useNameFormat";
+import { formatNumber } from "@/utils/money";
 
 type DetailTab = "list" | "by-reason";
 
@@ -124,7 +125,7 @@ export function DisposalReportTab(): JSX.Element {
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               <StatCard label={t.reportDisposalTotalDisposals} value={String(summary.summary.totalDisposals)} />
               <StatCard label={t.reportDisposalTotalItems} value={String(summary.summary.totalItems)} />
-              <StatCard label={t.reportDisposalTotalQty} value={summary.summary.totalQuantityPieces.toLocaleString("id-ID")} />
+              <StatCard label={t.reportDisposalTotalQty} value={formatNumber(summary.summary.totalQuantityPieces)} />
             </div>
           </ReportSection>
 
@@ -152,7 +153,7 @@ export function DisposalReportTab(): JSX.Element {
                       { key: "date", header: t.reportDisposalDate, sortValue: (r) => r.disposedAt ?? "", render: (r) => formatDate(r.disposedAt) },
                       { key: "medicine", header: t.reportDisposalMedicine, sortValue: (r) => r.medicineName, render: (r) => <span className="name-case">{r.medicineName}</span> },
                       { key: "batch", header: t.reportDisposalBatch, sortValue: (r) => r.batchNumber, render: (r) => <span className="uppercase">{r.batchNumber}</span> },
-                      { key: "qty", header: t.reportDisposalQty, sortValue: (r) => r.quantityPieces, render: (r) => r.quantityPieces.toLocaleString("id-ID") },
+                      { key: "qty", header: t.reportDisposalQty, sortValue: (r) => r.quantityPieces, render: (r) => formatNumber(r.quantityPieces) },
                       { key: "reason", header: t.reportDisposalReason, sortValue: (r) => r.reason, render: (r) => r.reason },
                       { key: "status", header: t.reportDisposalStatus, sortValue: (r) => r.status, render: (r) => r.status },
                     ]}
@@ -180,7 +181,7 @@ export function DisposalReportTab(): JSX.Element {
                 columns={[
                   { key: "reason", header: t.reportDisposalReason, sortValue: (r) => r.reason, render: (r) => r.reason },
                   { key: "count", header: t.reportDisposalCount, sortValue: (r) => r.count, render: (r) => r.count },
-                  { key: "qty", header: t.reportDisposalTotalQty, sortValue: (r) => r.totalQuantityPieces, render: (r) => r.totalQuantityPieces.toLocaleString("id-ID") },
+                  { key: "qty", header: t.reportDisposalTotalQty, sortValue: (r) => r.totalQuantityPieces, render: (r) => formatNumber(r.totalQuantityPieces) },
                 ]}
               />
             </TabsContent>

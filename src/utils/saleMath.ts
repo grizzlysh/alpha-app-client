@@ -3,8 +3,8 @@
 // sees is the total that gets saved:
 //   line total = price × qty − round(price × qty × line discount %)
 //   DPP        = Σ line totals − header discount
-//   PPN        = round(DPP × PPN %)
-//   grand      = DPP + PPN
+//   PPN        = DPP × PPN %, rounded to whole rupiah
+//   grand      = DPP + PPN, rounded to whole rupiah
 // All math is done in integer cents to avoid floating-point drift.
 
 const toCents = (n: number): number => Math.round(n * 100);
@@ -34,13 +34,13 @@ export function computeTotals(lines: SaleLine[], headerDiscount: number, ppnPerc
   const subtotalC = lines.reduce((sum, l) => sum + toCents(lineTotal(l)), 0);
   const discountC = Math.min(Math.max(toCents(headerDiscount), 0), subtotalC);
   const dppC = subtotalC - discountC;
-  const ppnC = Math.round((dppC * ppnPercentage) / 100);
+  const ppn = Math.round((dppC * ppnPercentage) / 10000);
   return {
     subtotal: fromCents(subtotalC),
     discount: fromCents(discountC),
     dpp: fromCents(dppC),
-    ppnAmount: fromCents(ppnC),
-    grandTotal: fromCents(dppC + ppnC),
+    ppnAmount: ppn,
+    grandTotal: Math.round(fromCents(dppC)) + ppn,
   };
 }
 

@@ -187,6 +187,7 @@ export interface Translations {
   notificationLowStock: string;
   notificationOverduePayables: string;
   notificationOverdueReceivables: string;
+  notificationOverdueDebts: string;
   notificationLicenseExpiring: string;
   sidebarCollapse: string;
   sidebarExpand: string;
@@ -1526,16 +1527,9 @@ export interface Translations {
   salePaymentAddSuccess: string;
   salePaymentMethodLabel: string;
   salePaymentAmountLabel: string;
-  salePaymentAmountPlaceholder: string;
-  salePaymentAmountRequired: string;
-  salePaymentPayFull: string;
   salePaymentAfterLabel: string;
   salePaymentDateLabel: string;
   salePaymentDateRequired: string;
-  salePaymentDescriptionLabel: string;
-  salePaymentDescriptionPlaceholder: string;
-  salePaymentSave: string;
-  salePaymentSaving: string;
   saleComplete: string;
   saleCompleting: string;
   saleCompleteConfirmTitle: string;
@@ -2018,7 +2012,6 @@ export interface Translations {
   invoiceItemNoLocation: string;
   // ── Invoice Payment ──────────────────────────────────
   invoicePaymentSectionTitle: string;
-  invoicePaymentAdd: string;
   invoicePaymentAddBtn: string;
   invoicePaymentNoHistory: string;
   invoicePaymentMethodLabel: string;
@@ -2026,17 +2019,9 @@ export interface Translations {
   invoicePaymentMethodTransfer: string;
   invoicePaymentMethodCredit: string;
   invoicePaymentAmountLabel: string;
-  invoicePaymentAmountPlaceholder: string;
-  invoicePaymentAmountRequired: string;
   invoicePaymentDateLabel: string;
-  invoicePaymentDateRequired: string;
   invoicePaymentDescriptionLabel: string;
-  invoicePaymentDescriptionPlaceholder: string;
-  invoicePaymentAfterLabel: string;
   invoicePaymentPayFull: string;
-  invoicePaymentSave: string;
-  invoicePaymentSaving: string;
-  invoicePaymentAddSuccess: string;
   invoicePaymentDeleteTitle: string;
   invoicePaymentDeleteDesc: string;
   invoicePaymentDeleteSuccess: string;
@@ -2632,6 +2617,101 @@ export interface Translations {
   cashSubtitleOwn: string;
   cashTabBook: string;
   cashTabPosition: string;
+  cashTabReceivables: string;
+  cashTabDebts: string;
+  cashTabPayables: string;
+  debtOriginAll: string;
+  receivableOnlySales: string;
+  receivableExceptSales: string;
+  payableOnlyInvoices: string;
+  payableExceptInvoices: string;
+  payableInvoice: string;
+  payableOther: string;
+  payableName: string;
+  payableNameRequired: string;
+  payableNamePlaceholder: string;
+  payableSearch: string;
+  payableNone: string;
+  payableNoneDesc: string;
+  payableAddTitle: string;
+  payableAddDesc: string;
+  payableAmount: string;
+  payableReceived: string;
+  payableReceivedHint: string;
+  payableReceivedTooMuch: string;
+  payableReceivedLabel: string;
+  payableNotePlaceholder: string;
+  payableEdit: string;
+  payableDelete: string;
+  payableDeleteDesc: string;
+  payableDeleted: string;
+  payableDetailTitle: string;
+  payablePaymentDeleteDesc: string;
+  receivableStatusOpen: string;
+  receivableStatusOverdue: string;
+  receivableSearch: string;
+  receivableTotal: string;
+  receivableNone: string;
+  receivableNoneDesc: string;
+  receivableCustomer: string;
+  receivableCustomerRequired: string;
+  receivableCustomerHint: string;
+  receivableDue: string;
+  receivableDueOptional: string;
+  receivableDueTooEarly: string;
+  receivableDate: string;
+  receivableDateRequired: string;
+  receivableAmount: string;
+  receivableAmountLabel: string;
+  receivableAmountLocked: string;
+  receivableLeft: string;
+  receivableOld: string;
+  receivablePhone: string;
+  receivableAddTitle: string;
+  receivableAddDesc: string;
+  receivableNotePlaceholder: string;
+  receivableEdit: string;
+  receivableDelete: string;
+  receivableDeleteDesc: string;
+  receivableDeleted: string;
+  receivableDetailTitle: string;
+  receivablePaymentDeleteDesc: string;
+  paymentSettle: string;
+  paymentSettleHint: string;
+  paymentShortLimit: string;
+  paymentAcceptOver: string;
+  paymentAcceptOverHint: string;
+  paymentOverLimit: string;
+  paymentReason: string;
+  paymentRounding: string;
+  paymentDiscount: string;
+  paymentOver: string;
+  paymentSettled: string;
+  paymentOverDebt: string;
+  paymentOverDebtHint: string;
+  paymentOverTotal: string;
+  paymentNoteRequired: string;
+  paymentNoteOver: string;
+  paymentNoteOverPlaceholder: string;
+  paymentDifference: string;
+  paramSeparatorDot: string;
+  paramSeparatorComma: string;
+  paramSeparatorNote: string;
+  paramDecimalsNone: string;
+  paramDecimals: string;
+  paramDecimalsNote: string;
+  auditModule_payments: string;
+  auditModule_receivables: string;
+  auditModule_payables: string;
+  audit_payments_adjust: string;
+  audit_receivables_create: string;
+  audit_receivables_update: string;
+  audit_receivables_delete: string;
+  audit_receivables_payment_delete: string;
+  audit_payables_create: string;
+  audit_payables_update: string;
+  audit_payables_delete: string;
+  audit_payables_payment_delete: string;
   cashTabAccounts: string;
   cashTabSettings: string;
   cashCategoriesIncome: string;
@@ -2650,6 +2730,8 @@ export interface Translations {
   cashSourceTransfer: string;
   cashSourceShiftDifference: string;
   cashSourceRepayment: string;
+  cashSourceLoan: string;
+  cashSourceLoanPayment: string;
   cashStatusPending: string;
   cashStatusApproved: string;
   cashStatusRejected: string;
@@ -2764,6 +2846,7 @@ export interface Translations {
   cashPositionReceivables: string;
   cashPositionTotalAssets: string;
   cashPositionPayables: string;
+  cashPositionDebts: string;
   cashPositionNet: string;
   cashPositionExpired: string;
   cashPositionExpiredHint: string;
@@ -3064,6 +3147,7 @@ export const translations: Record<Language, Translations> = {
     notificationLowStock: "{n} medicine(s) at or below reorder level",
     notificationOverduePayables: "{n} supplier invoice(s) overdue · {amount}",
     notificationOverdueReceivables: "{n} customer credit sale(s) overdue · {amount}",
+    notificationOverdueDebts: "{n} other debt(s) overdue · {amount}",
     notificationLicenseExpiring: "{n} license(s) expire within {days} days or have expired",
     sidebarCollapse: "Collapse sidebar",
     sidebarExpand: "Expand sidebar",
@@ -4193,7 +4277,6 @@ export const translations: Record<Language, Translations> = {
     invoiceItemLocationOptional: "Storage location — optional, can be set later on the Inventory map",
     invoiceItemNoLocation: "No location yet",
     invoicePaymentSectionTitle: "Payment History",
-    invoicePaymentAdd: "Add Payment",
     invoicePaymentAddBtn: "Add",
     invoicePaymentNoHistory: "No payments recorded yet",
     invoicePaymentMethodLabel: "Payment Method",
@@ -4201,17 +4284,9 @@ export const translations: Record<Language, Translations> = {
     invoicePaymentMethodTransfer: "Bank Transfer",
     invoicePaymentMethodCredit: "Credit",
     invoicePaymentAmountLabel: "Amount",
-    invoicePaymentAmountPlaceholder: "0",
-    invoicePaymentAmountRequired: "Amount is required",
     invoicePaymentDateLabel: "Payment Date",
-    invoicePaymentDateRequired: "Payment date is required",
     invoicePaymentDescriptionLabel: "Note",
-    invoicePaymentDescriptionPlaceholder: "Optional note",
-    invoicePaymentAfterLabel: "After this payment",
     invoicePaymentPayFull: "Pay in full",
-    invoicePaymentSave: "Save Payment",
-    invoicePaymentSaving: "Saving...",
-    invoicePaymentAddSuccess: "Payment recorded successfully",
     invoicePaymentDeleteTitle: "Delete Payment",
     invoicePaymentDeleteDesc: "This payment entry will be permanently removed and the paid amount will be reversed.",
     invoicePaymentDeleteSuccess: "Payment deleted successfully",
@@ -4486,16 +4561,9 @@ export const translations: Record<Language, Translations> = {
     salePaymentAddSuccess: "Payment added successfully",
     salePaymentMethodLabel: "Payment Method",
     salePaymentAmountLabel: "Amount",
-    salePaymentAmountPlaceholder: "Enter payment amount",
-    salePaymentAmountRequired: "Payment amount is required",
-    salePaymentPayFull: "Pay full remaining amount",
     salePaymentAfterLabel: "Remaining after this payment",
     salePaymentDateLabel: "Payment Date",
     salePaymentDateRequired: "Payment date is required",
-    salePaymentDescriptionLabel: "Description",
-    salePaymentDescriptionPlaceholder: "Enter a note for this payment (optional)",
-    salePaymentSave: "Save",
-    salePaymentSaving: "Saving...",
     saleComplete: "Complete",
     saleCompleting: "Completing...",
     saleCompleteConfirmTitle: "Complete Sale",
@@ -5469,6 +5537,101 @@ export const translations: Record<Language, Translations> = {
     cashSubtitleOwn: "Income and expenses you recorded. A manager reviews them.",
     cashTabBook: "All",
     cashTabPosition: "Assets",
+    cashTabReceivables: "Receivables",
+    cashTabDebts: "Debts",
+    cashTabPayables: "We owe",
+    debtOriginAll: "All origins",
+    receivableOnlySales: "Sales only",
+    receivableExceptSales: "All except sales",
+    payableOnlyInvoices: "Invoices only",
+    payableExceptInvoices: "All except invoices",
+    payableInvoice: "Invoice",
+    payableOther: "Other debt",
+    payableName: "Owed to",
+    payableNameRequired: "Fill in who is owed",
+    payableNamePlaceholder: "E.g. the owner's brother, Bank ABC",
+    payableSearch: "Search name, invoice number or note...",
+    payableNone: "No debts",
+    payableNoneDesc: "Unpaid supplier invoices show up here by themselves. Add other debts with the Add button.",
+    payableAddTitle: "Add Debt",
+    payableAddDesc: "For loans and other debts. Supplier invoices are already in the list by themselves.",
+    payableAmount: "Amount owed",
+    payableReceived: "Money received (optional)",
+    payableReceivedHint: "Goes into Cash as a loan, not as income. Leave empty if no money came in.",
+    payableReceivedTooMuch: "Cannot be more than the amount owed",
+    payableReceivedLabel: "Money received",
+    payableNotePlaceholder: "E.g. for the shop renovation",
+    payableEdit: "Edit Debt",
+    payableDelete: "Delete Debt",
+    payableDeleteDesc: "Only for debts entered by mistake. Money received with it is taken out of Cash again. A debt that has payments cannot be deleted.",
+    payableDeleted: "Debt deleted",
+    payableDetailTitle: "Debt Details",
+    payablePaymentDeleteDesc: "The money goes back into Cash and the debt goes back up.",
+    receivableStatusOpen: "Not paid off",
+    receivableStatusOverdue: "Past the due date",
+    receivableSearch: "Search customer, sale number or note...",
+    receivableTotal: "Total still owed",
+    receivableNone: "No receivables",
+    receivableNoneDesc: "Credit sales show up here by themselves. Add debts from before you used the app with the Add button.",
+    receivableCustomer: "Customer",
+    receivableCustomerRequired: "Choose a customer",
+    receivableCustomerHint: "Not in the list? Add them in the Customers menu first.",
+    receivableDue: "Due date",
+    receivableDueOptional: "Due date (optional)",
+    receivableDueTooEarly: "Cannot be before the date of the debt",
+    receivableDate: "Date of the debt",
+    receivableDateRequired: "Fill in the date",
+    receivableAmount: "Total",
+    receivableAmountLabel: "Amount still owed",
+    receivableAmountLocked: "Cannot be changed because it already has payments",
+    receivableLeft: "Left",
+    receivableOld: "Old debt",
+    receivablePhone: "Phone",
+    receivableAddTitle: "Add Old Debt",
+    receivableAddDesc: "For debts from before you used the app; credit sales are already in the list. Stock and sales are not changed.",
+    receivableNotePlaceholder: "E.g. from the old notebook, page 12",
+    receivableEdit: "Edit Debt",
+    receivableDelete: "Delete Debt",
+    receivableDeleteDesc: "Only for debts entered by mistake. A debt that has payments cannot be deleted.",
+    receivableDeleted: "Debt deleted",
+    receivableDetailTitle: "Debt Details",
+    receivablePaymentDeleteDesc: "The money is taken out of the cash book and the debt goes back up.",
+    paymentSettle: "Count as paid off",
+    paymentSettleHint: "The remaining {amount} is no longer owed.",
+    paymentShortLimit: "{amount} is left. Above {limit}, only the owner, an admin or the head pharmacist can do this.",
+    paymentAcceptOver: "Accept the extra amount as rounding",
+    paymentAcceptOverHint: "{amount} more than what is owed.",
+    paymentOverLimit: "{amount} too much. The most that can be rounded up is {limit}.",
+    paymentReason: "Reason",
+    paymentRounding: "Rounding",
+    paymentDiscount: "Discount",
+    paymentOver: "Rounded up",
+    paymentSettled: "Counted as paid off",
+    paymentOverDebt: "{amount} more than what was owed",
+    paymentOverDebtHint: "Write down why in the note, for example a late fee.",
+    paymentOverTotal: "Paid too much",
+    paymentNoteRequired: "Write down why more was paid",
+    paymentNoteOver: "Note (required)",
+    paymentNoteOverPlaceholder: "E.g. late fee for 2 months",
+    paymentDifference: "Rounding/discount",
+    paramSeparatorDot: "Dot",
+    paramSeparatorComma: "Comma",
+    paramSeparatorNote: "The thousand and decimal separators are never the same: the other one changes along.",
+    paramDecimalsNone: "None",
+    paramDecimals: "{n} digits",
+    paramDecimalsNote: "Only changes how amounts are shown, not the amounts themselves.",
+    auditModule_payments: "Payments",
+    auditModule_receivables: "Receivables",
+    auditModule_payables: "Debts",
+    audit_payments_adjust: "Settled a bill for a different amount",
+    audit_receivables_create: "Added an old debt",
+    audit_receivables_update: "Changed the amount of an old debt",
+    audit_receivables_delete: "Deleted an old debt",
+    audit_receivables_payment_delete: "Deleted a payment on an old debt",
+    audit_payables_create: "Added a debt",
+    audit_payables_update: "Changed a debt",
+    audit_payables_delete: "Deleted a debt",
+    audit_payables_payment_delete: "Deleted a payment on a debt",
     cashTabAccounts: "Money places",
     cashTabSettings: "Settings",
     cashCategoriesIncome: "Income categories",
@@ -5487,6 +5650,8 @@ export const translations: Record<Language, Translations> = {
     cashSourceTransfer: "Transfer between places",
     cashSourceShiftDifference: "Cashier difference",
     cashSourceRepayment: "Paid back",
+    cashSourceLoan: "Loan received",
+    cashSourceLoanPayment: "Debt payment",
     cashStatusPending: "Awaiting review",
     cashStatusApproved: "Approved",
     cashStatusRejected: "To be paid back",
@@ -5601,6 +5766,7 @@ export const translations: Record<Language, Translations> = {
     cashPositionReceivables: "Patient debts to the pharmacy",
     cashPositionTotalAssets: "Total assets",
     cashPositionPayables: "Unpaid supplier invoices",
+    cashPositionDebts: "Other debts",
     cashPositionNet: "Net worth",
     cashPositionExpired: "Expired stock",
     cashPositionExpiredHint: "A likely loss, not counted as an asset.",
@@ -5897,6 +6063,7 @@ export const translations: Record<Language, Translations> = {
     notificationLowStock: "{n} obat berada di bawah batas pemesanan ulang",
     notificationOverduePayables: "{n} faktur distributor lewat jatuh tempo · {amount}",
     notificationOverdueReceivables: "{n} penjualan kredit pelanggan lewat jatuh tempo · {amount}",
+    notificationOverdueDebts: "{n} hutang lain lewat jatuh tempo · {amount}",
     notificationLicenseExpiring: "{n} izin akan habis dalam {days} hari atau sudah habis",
     sidebarCollapse: "Ciutkan sidebar",
     sidebarExpand: "Perluas sidebar",
@@ -7026,7 +7193,6 @@ export const translations: Record<Language, Translations> = {
     invoiceItemLocationOptional: "Lokasi penyimpanan — opsional, bisa diatur nanti di denah Inventori",
     invoiceItemNoLocation: "Belum ada lokasi",
     invoicePaymentSectionTitle: "Riwayat Pembayaran",
-    invoicePaymentAdd: "Tambah Pembayaran",
     invoicePaymentAddBtn: "Tambah",
     invoicePaymentNoHistory: "Belum ada pembayaran tercatat",
     invoicePaymentMethodLabel: "Metode Pembayaran",
@@ -7034,17 +7200,9 @@ export const translations: Record<Language, Translations> = {
     invoicePaymentMethodTransfer: "Transfer Bank",
     invoicePaymentMethodCredit: "Kredit",
     invoicePaymentAmountLabel: "Jumlah",
-    invoicePaymentAmountPlaceholder: "0",
-    invoicePaymentAmountRequired: "Jumlah wajib diisi",
     invoicePaymentDateLabel: "Tanggal Pembayaran",
-    invoicePaymentDateRequired: "Tanggal pembayaran wajib diisi",
     invoicePaymentDescriptionLabel: "Catatan",
-    invoicePaymentDescriptionPlaceholder: "Catatan opsional",
-    invoicePaymentAfterLabel: "Setelah pembayaran ini",
     invoicePaymentPayFull: "Bayar penuh",
-    invoicePaymentSave: "Simpan Pembayaran",
-    invoicePaymentSaving: "Menyimpan...",
-    invoicePaymentAddSuccess: "Pembayaran berhasil dicatat",
     invoicePaymentDeleteTitle: "Hapus Pembayaran",
     invoicePaymentDeleteDesc: "Entri pembayaran ini akan dihapus permanen dan jumlah yang dibayar akan dikurangi.",
     invoicePaymentDeleteSuccess: "Pembayaran berhasil dihapus",
@@ -7319,16 +7477,9 @@ export const translations: Record<Language, Translations> = {
     salePaymentAddSuccess: "Pembayaran berhasil ditambahkan",
     salePaymentMethodLabel: "Metode Pembayaran",
     salePaymentAmountLabel: "Jumlah",
-    salePaymentAmountPlaceholder: "Masukkan jumlah pembayaran",
-    salePaymentAmountRequired: "Jumlah pembayaran wajib diisi",
-    salePaymentPayFull: "Bayar seluruh sisa tagihan",
     salePaymentAfterLabel: "Sisa tagihan setelah pembayaran ini",
     salePaymentDateLabel: "Tanggal Pembayaran",
     salePaymentDateRequired: "Tanggal pembayaran wajib diisi",
-    salePaymentDescriptionLabel: "Deskripsi",
-    salePaymentDescriptionPlaceholder: "Masukkan catatan untuk pembayaran ini (opsional)",
-    salePaymentSave: "Simpan",
-    salePaymentSaving: "Menyimpan...",
     saleComplete: "Selesaikan",
     saleCompleting: "Menyelesaikan...",
     saleCompleteConfirmTitle: "Selesaikan Penjualan",
@@ -8302,6 +8453,101 @@ export const translations: Record<Language, Translations> = {
     cashSubtitleOwn: "Pemasukan dan pengeluaran yang Anda catat. Akan ditinjau oleh owner, admin, atau apoteker penanggung jawab.",
     cashTabBook: "Semua",
     cashTabPosition: "Posisi Keuangan",
+    cashTabReceivables: "Piutang",
+    cashTabDebts: "Hutang Piutang",
+    cashTabPayables: "Hutang",
+    debtOriginAll: "Semua asal",
+    receivableOnlySales: "Penjualan saja",
+    receivableExceptSales: "Selain penjualan",
+    payableOnlyInvoices: "Faktur saja",
+    payableExceptInvoices: "Selain faktur",
+    payableInvoice: "Faktur",
+    payableOther: "Hutang lain",
+    payableName: "Hutang ke",
+    payableNameRequired: "Isi hutang ke siapa",
+    payableNamePlaceholder: "Contoh: Pak Haji, Bank ABC",
+    payableSearch: "Cari nama, nomor faktur, atau catatan...",
+    payableNone: "Belum ada hutang",
+    payableNoneDesc: "Faktur yang belum lunas muncul di sini otomatis. Hutang lain ditambahkan lewat tombol Tambah.",
+    payableAddTitle: "Tambah Hutang",
+    payableAddDesc: "Untuk pinjaman dan hutang lain. Faktur distributor sudah masuk daftar otomatis.",
+    payableAmount: "Jumlah hutang",
+    payableReceived: "Uang yang diterima (opsional)",
+    payableReceivedHint: "Masuk ke Kas sebagai pinjaman, bukan omzet. Kosongkan kalau tidak ada uang yang masuk.",
+    payableReceivedTooMuch: "Tidak boleh lebih dari jumlah hutang",
+    payableReceivedLabel: "Uang yang diterima",
+    payableNotePlaceholder: "Contoh: untuk renovasi toko",
+    payableEdit: "Ubah Hutang",
+    payableDelete: "Hapus Hutang",
+    payableDeleteDesc: "Hanya untuk hutang yang salah dicatat. Uang yang diterima ikut dikeluarkan lagi dari Kas. Hutang yang sudah ada pembayarannya tidak bisa dihapus.",
+    payableDeleted: "Hutang berhasil dihapus",
+    payableDetailTitle: "Detail Hutang",
+    payablePaymentDeleteDesc: "Uangnya kembali ke Kas dan sisa hutangnya bertambah lagi.",
+    receivableStatusOpen: "Belum lunas",
+    receivableStatusOverdue: "Lewat jatuh tempo",
+    receivableSearch: "Cari pelanggan, nomor penjualan, atau catatan...",
+    receivableTotal: "Total yang belum dibayar",
+    receivableNone: "Belum ada piutang",
+    receivableNoneDesc: "Penjualan kredit muncul di sini otomatis. Piutang dari sebelum pakai aplikasi ditambahkan lewat tombol Tambah.",
+    receivableCustomer: "Pelanggan",
+    receivableCustomerRequired: "Pilih pelanggan",
+    receivableCustomerHint: "Belum ada di daftar? Tambahkan dulu di menu Pelanggan.",
+    receivableDue: "Jatuh tempo",
+    receivableDueOptional: "Jatuh tempo (opsional)",
+    receivableDueTooEarly: "Tidak boleh sebelum tanggal hutang",
+    receivableDate: "Tanggal hutang",
+    receivableDateRequired: "Isi tanggalnya",
+    receivableAmount: "Total",
+    receivableAmountLabel: "Sisa hutang",
+    receivableAmountLocked: "Tidak bisa diubah karena sudah ada pembayaran",
+    receivableLeft: "Sisa",
+    receivableOld: "Piutang lama",
+    receivablePhone: "Telepon",
+    receivableAddTitle: "Tambah Piutang Lama",
+    receivableAddDesc: "Untuk hutang pelanggan dari sebelum pakai aplikasi. Penjualan kredit sudah masuk daftar otomatis. Stok dan omzet tidak berubah.",
+    receivableNotePlaceholder: "Contoh: dari buku lama halaman 12",
+    receivableEdit: "Ubah Piutang",
+    receivableDelete: "Hapus Piutang",
+    receivableDeleteDesc: "Hanya untuk piutang yang salah dicatat. Piutang yang sudah ada pembayarannya tidak bisa dihapus.",
+    receivableDeleted: "Piutang berhasil dihapus",
+    receivableDetailTitle: "Detail Piutang",
+    receivablePaymentDeleteDesc: "Uangnya dikeluarkan lagi dari Kas dan sisa hutangnya bertambah lagi.",
+    paymentSettle: "Anggap lunas",
+    paymentSettleHint: "Sisa {amount} tidak ditagih lagi.",
+    paymentShortLimit: "Masih sisa {amount}. Di atas {limit}, hanya owner, admin, dan apoteker penanggung jawab yang bisa.",
+    paymentAcceptOver: "Terima kelebihannya sebagai pembulatan",
+    paymentAcceptOverHint: "Lebih {amount} dari sisa tagihan.",
+    paymentOverLimit: "Kelebihan {amount}. Pembulatan ke atas maksimal {limit}.",
+    paymentReason: "Alasan",
+    paymentRounding: "Pembulatan",
+    paymentDiscount: "Diskon",
+    paymentOver: "Pembulatan ke atas",
+    paymentSettled: "Dianggap lunas",
+    paymentOverDebt: "Lebih {amount} dari sisa hutang",
+    paymentOverDebtHint: "Tulis alasannya di keterangan, misalnya denda telat.",
+    paymentOverTotal: "Kelebihan bayar",
+    paymentNoteRequired: "Isi keterangan kenapa bayarnya lebih",
+    paymentNoteOver: "Keterangan (wajib diisi)",
+    paymentNoteOverPlaceholder: "Contoh: denda telat 2 bulan",
+    paymentDifference: "Pembulatan/diskon",
+    paramSeparatorDot: "Titik",
+    paramSeparatorComma: "Koma",
+    paramSeparatorNote: "Pemisah ribuan dan desimal tidak boleh sama, jadi yang satunya ikut berubah otomatis.",
+    paramDecimalsNone: "Tidak ada",
+    paramDecimals: "{n} angka",
+    paramDecimalsNote: "Hanya mengubah tampilan, nilai uangnya tetap.",
+    auditModule_payments: "Pembayaran",
+    auditModule_receivables: "Piutang",
+    auditModule_payables: "Hutang",
+    audit_payments_adjust: "Melunasi tagihan dengan jumlah yang berbeda",
+    audit_receivables_create: "Menambah piutang lama",
+    audit_receivables_update: "Mengubah jumlah piutang lama",
+    audit_receivables_delete: "Menghapus piutang lama",
+    audit_receivables_payment_delete: "Menghapus pembayaran piutang lama",
+    audit_payables_create: "Menambah hutang",
+    audit_payables_update: "Mengubah hutang",
+    audit_payables_delete: "Menghapus hutang",
+    audit_payables_payment_delete: "Menghapus pembayaran hutang",
     cashTabAccounts: "Tempat Simpan Uang",
     cashTabSettings: "Pengaturan",
     cashCategoriesIncome: "Kategori pemasukan",
@@ -8320,6 +8566,8 @@ export const translations: Record<Language, Translations> = {
     cashSourceTransfer: "Pindah saldo",
     cashSourceShiftDifference: "Selisih kasir",
     cashSourceRepayment: "Penggantian uang",
+    cashSourceLoan: "Pinjaman masuk",
+    cashSourceLoanPayment: "Bayar hutang lain",
     cashStatusPending: "Menunggu review",
     cashStatusApproved: "Disetujui",
     cashStatusRejected: "Harus diganti",
@@ -8434,6 +8682,7 @@ export const translations: Record<Language, Translations> = {
     cashPositionReceivables: "Piutang (hutang pasien ke apotek)",
     cashPositionTotalAssets: "Total aset",
     cashPositionPayables: "Hutang faktur ke distributor",
+    cashPositionDebts: "Hutang lain",
     cashPositionNet: "Kekayaan bersih",
     cashPositionExpired: "Stok kedaluwarsa",
     cashPositionExpiredHint: "Potensi rugi, tidak dihitung sebagai aset.",

@@ -45,7 +45,7 @@ export function CloseShiftModal({ shift, tolerance, onClose, onClosed }: CloseSh
   // With a blind close the summary is withheld: no live difference is shown.
   const summary = shift.summary;
   const difference = summary ? counted - summary.expectedCash : null;
-  const needsNote = difference !== null && Math.abs(difference) > tolerance && !note.trim();
+  const needsNote = difference !== null && Math.abs(difference) >= 1 && Math.abs(difference) > tolerance && !note.trim();
 
   const mutation = useMutation({
     mutationFn: (v: FormValues) => closeShift(shift.uuid, { countedCash: v.countedCash, note: v.note || undefined }),

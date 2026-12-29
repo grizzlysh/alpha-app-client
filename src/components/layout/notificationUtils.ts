@@ -1,4 +1,4 @@
-import { AlertTriangle, CalendarClock, ClipboardCheck, FileWarning, PackageMinus, Receipt, Wallet } from "lucide-react";
+import { AlertTriangle, CalendarClock, ClipboardCheck, FileWarning, HandCoins, PackageMinus, Receipt, Wallet } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import type { Translations } from "@/configs/i18n";
@@ -11,6 +11,7 @@ const MESSAGE_KEY: Record<NotificationType, keyof Translations> = {
   LOW_STOCK: "notificationLowStock",
   OVERDUE_PAYABLES: "notificationOverduePayables",
   OVERDUE_RECEIVABLES: "notificationOverdueReceivables",
+  OVERDUE_DEBTS: "notificationOverdueDebts",
   LICENSE_EXPIRING: "notificationLicenseExpiring",
   CASH_EXPENSE_DUE: "notificationCashExpenseDue",
   CASH_REVIEW_PENDING: "notificationCashReviewPending",
@@ -22,6 +23,7 @@ export const NOTIFICATION_ICON: Record<NotificationType, LucideIcon> = {
   LOW_STOCK: PackageMinus,
   OVERDUE_PAYABLES: Receipt,
   OVERDUE_RECEIVABLES: Wallet,
+  OVERDUE_DEBTS: HandCoins,
   LICENSE_EXPIRING: FileWarning,
   CASH_EXPENSE_DUE: CalendarClock,
   CASH_REVIEW_PENDING: ClipboardCheck,

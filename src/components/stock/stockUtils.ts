@@ -2,14 +2,7 @@ import type { Stock } from "@/types/stock";
 
 export { getInitials, getAvatarColor } from "@/utils/avatarHelpers";
 export { formatDate } from "@/utils/dateHelpers";
-
-export function formatRupiah(amount: number): string {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-  }).format(amount);
-}
+export { formatCurrency } from "@/utils/money";
 
 export function daysUntilExpiry(expiryDateStr: string): number {
   const now = new Date();

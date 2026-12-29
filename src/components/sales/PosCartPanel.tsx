@@ -9,6 +9,7 @@ import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { cn } from "@/utils/cn";
 import type { Translations } from "@/configs/i18n";
 import { lineTotal, splitBoxes } from "@/utils/saleMath";
+import { MoneyInput } from "@/components/ui/money-input";
 import { formatCurrency } from "./salesUtils";
 import { AllergyWarning } from "@/components/shared/AllergyWarning";
 
@@ -97,7 +98,7 @@ export function PosCartPanel({
   const transactionCode = resumedSaleNumber ?? draftCode;
   const [time, setTime] = useState(() => format(new Date(), "HH:mm"));
   const [editingPriceIndex, setEditingPriceIndex] = useState<number | null>(null);
-  const [priceInput, setPriceInput] = useState("");
+  const [priceInput, setPriceInput] = useState<number | null>(null);
   const priceInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -112,13 +113,12 @@ export function PosCartPanel({
   function startEditingPrice(index: number, currentPrice: number): void {
     if (isBusy || !canEditPrice) return;
     setEditingPriceIndex(index);
-    setPriceInput(String(currentPrice));
+    setPriceInput(currentPrice);
     setTimeout(() => priceInputRef.current?.select(), 0);
   }
 
   function commitPriceEdit(index: number): void {
-    const parsed = parseInt(priceInput, 10);
-    if (!isNaN(parsed) && parsed > 0) onPriceChange(index, parsed);
+    if (priceInput !== null && priceInput > 0) onPriceChange(index, priceInput);
     setEditingPriceIndex(null);
   }
 
@@ -321,9 +321,9 @@ interface CartRowProps {
   isBusy: boolean;
   canEditPrice: boolean;
   isEditingPrice: boolean;
-  priceInput: string;
+  priceInput: number | null;
   priceInputRef: React.RefObject<HTMLInputElement | null>;
-  onPriceInput: (value: string) => void;
+  onPriceInput: (value: number | null) => void;
   onStartEditPrice: () => void;
   onCommitPrice: () => void;
   onPriceKeyDown: (e: React.KeyboardEvent) => void;
@@ -399,16 +399,15 @@ function CartRow({
             <span className="uppercase">{item.batchNumber}</span>
             <span aria-hidden>·</span>
             {isEditingPrice ? (
-              <input
-                ref={priceInputRef}
-                type="text"
-                inputMode="numeric"
+              <MoneyInput
+                bare
+                inputRef={priceInputRef}
                 value={priceInput}
-                aria-label={t.posEditPriceHint}
-                onChange={(e) => onPriceInput(e.target.value.replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, ""))}
+                ariaLabel={t.posEditPriceHint}
+                onChange={onPriceInput}
                 onBlur={onCommitPrice}
                 onKeyDown={onPriceKeyDown}
-                className="w-24 rounded border border-primary bg-background px-1.5 py-0.5 text-xs text-foreground outline-none"
+                className="w-24 border-primary text-xs"
               />
             ) : (
               <>

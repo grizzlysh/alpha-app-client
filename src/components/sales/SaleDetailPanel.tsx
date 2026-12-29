@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { Translations } from "@/configs/i18n";
 import type { Sale } from "@/types/sale";
 import { DetailModal, InfoPair, DetailDatesCard } from "@/components/shared/DetailModal";
+import { AdjustmentNote } from "@/components/shared/AdjustmentNote";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { getSale } from "@/service/saleService";
 import {
@@ -19,7 +20,7 @@ import {
   canAddPayment,
   canCompleteSale,
   formatDate,
-  formatCurrency,
+  formatCurrency, saleOutstanding,
 } from "./salesUtils";
 
 export interface SaleDetailPanelProps {
@@ -141,6 +142,18 @@ export function SaleDetailPanel({
               <span className="text-muted-foreground">{t.salePaidAmount}</span>
               <span className="font-medium text-foreground">{formatCurrency(sale.paidAmount)}</span>
             </div>
+            {Math.abs(sale.adjustmentAmount) >= 1 && (
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">{t.paymentDifference}</span>
+                <span className="font-medium text-foreground">{formatCurrency(sale.adjustmentAmount)}</span>
+              </div>
+            )}
+            {sale.status === "COMPLETED" && sale.payment.paymentStatus !== "PAID" && (
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">{t.saleRemaining}</span>
+                <span className="font-semibold text-destructive">{formatCurrency(saleOutstanding(sale))}</span>
+              </div>
+            )}
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">{t.salePaymentStatusColumn}</span>
               <StatusBadge
@@ -231,6 +244,7 @@ export function SaleDetailPanel({
                   </span>
                 </div>
                 <p className="mt-0.5 text-xs text-muted-foreground">{formatDate(h.paymentDate)}</p>
+                <AdjustmentNote {...h} />
                 {h.description && (
                   <p className="text-xs text-muted-foreground">{h.description}</p>
                 )}

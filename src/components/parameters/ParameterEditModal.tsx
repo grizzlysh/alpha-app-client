@@ -10,6 +10,7 @@ import { Loader2, AlertCircle } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/ui/money-input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -24,12 +25,13 @@ import { getApiErrorMessage } from "@/utils/apiError";
 import type { ApiResponse } from "@/types/api";
 import type { Parameter, UpdateParameterPayload } from "@/types/parameters";
 import { useDispatch } from "react-redux";
-import { setExpiryAlertDays, setMedicineNameFormat, setNameCase, setPatientCareMode } from "@/store/authSlice";
+import { setExpiryAlertDays, setMedicineNameFormat, setMoneySettings, setNameCase, setPatientCareMode } from "@/store/authSlice";
 import { useNameFormat } from "@/hooks/useNameFormat";
 import { NAME_CASES, formatName, isNameCase } from "@/utils/nameFormat";
 import { MEDICINE_NAME_FORMATS, buildMedicineName, isMedicineNameFormat } from "@/utils/medicineName";
+import { moneySettings } from "@/utils/money";
 import { isPatientCareMode, PATIENT_CARE_MODE_KEY } from "@/utils/patientCare";
-import { medicineNameFormatLabel, nameCaseLabel, paramChoices } from "./parameterUtils";
+import { changedMoneySettings, isMoneyParam, medicineNameFormatLabel, nameCaseLabel, paramChoices } from "./parameterUtils";
 import { PatientCareModeCards } from "./PatientCareModeCards";
 
 // ── Schema ────────────────────────────────────────────────────────────────────
@@ -110,6 +112,8 @@ export function ParameterEditModal({
         if (isNameCaseParam && isNameCase(values.value)) dispatch(setNameCase(values.value));
         if (isNameFormatParam && isMedicineNameFormat(values.value)) dispatch(setMedicineNameFormat(values.value));
         if (isPatientCareParam && isPatientCareMode(values.value)) dispatch(setPatientCareMode(values.value));
+        const money = changedMoneySettings(parameter.key, values.value, moneySettings());
+        if (money) dispatch(setMoneySettings(money));
         if (parameter.key === "EXPIRY_ALERT_DAYS") {
           const days = Number(values.value);
           if (Number.isInteger(days) && days >= 0) dispatch(setExpiryAlertDays(days));
@@ -212,18 +216,29 @@ export function ParameterEditModal({
                     {field.value === "AS_TYPED" && <p className="text-xs text-muted-foreground">{t.nameCaseAsTypedNote}</p>}
                   </div>
                 ) : choices ? (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger id="param-value">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {choices.map((choice) => (
-                        <SelectItem key={choice.value} value={choice.value}>
-                          {choice.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="space-y-1.5">
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger id="param-value">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {choices.map((choice) => (
+                          <SelectItem key={choice.value} value={choice.value}>
+                            {choice.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {parameter.key.endsWith("_SEPARATOR") && <p className="text-xs text-muted-foreground">{t.paramSeparatorNote}</p>}
+                    {parameter.key === "CURRENCY_DECIMAL_DIGITS" && <p className="text-xs text-muted-foreground">{t.paramDecimalsNote}</p>}
+                  </div>
+                ) : isMoneyParam(parameter.key) ? (
+                  <MoneyInput
+                    id="param-value"
+                    value={Number(field.value) || null}
+                    onChange={(v) => field.onChange(String(v ?? 0))}
+                    invalid={!!form.formState.errors.value}
+                  />
                 ) : (
                   <Input
                     id="param-value"

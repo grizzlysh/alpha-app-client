@@ -1,6 +1,7 @@
 import { barcodeSvg } from "@/utils/barcode";
 import { needsLockedCabinet } from "@/utils/orderLetter";
 import type { BatchLabel, MedicineStockCard } from "@/types/stock";
+import { formatCurrency, formatNumber } from "@/utils/money";
 
 /**
  * Every label is a batch label (the batch's own barcode). It is printed either
@@ -84,7 +85,6 @@ export interface LabelJob {
 const esc = (s: string): string =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-const rupiah = (n: number): string => `Rp ${Math.round(n).toLocaleString("id-ID")}`;
 const monthYear = (iso: string): string => {
   const d = new Date(iso);
   return `${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
@@ -124,7 +124,7 @@ function contentsText(unit: string, perBox: number, text: LabelText): string {
 
 /** "44 strip": an amount in the selling unit. */
 export function stockText(pieces: number, unit: string): string {
-  return `${pieces.toLocaleString("id-ID")} ${unit.toLowerCase()}`;
+  return `${formatNumber(pieces)} ${unit.toLowerCase()}`;
 }
 
 /** "44 strip (4 box + 4 strip)": the same, broken into full boxes and loose units. */
@@ -153,7 +153,7 @@ export function labelHtml(card: BatchLabel, text: LabelText, opts: SheetOptions)
   rows.push(`<div class="row">${batch}${expiry}</div>`);
   // The stock line ends with the price, so nothing gets cut off.
   const stock = fields.showStock ? `${text.stock} <b>${esc(stockText(card.batch.quantityPieces, m.unit))}</b>` : "";
-  const price = fields.showPrice ? `<b class="price">${rupiah(card.sellingPrice)}</b>` : "";
+  const price = fields.showPrice ? `<b class="price">${formatCurrency(card.sellingPrice)}</b>` : "";
   if (stock || price) rows.push(`<div class="row"><span class="left">${stock}</span>${price}</div>`);
 
   return `

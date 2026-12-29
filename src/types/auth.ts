@@ -1,3 +1,4 @@
+import type { MoneySettings } from "@/utils/money";
 import type { MedicineNameFormat } from "@/utils/medicineName";
 import type { NameCase } from "@/utils/nameFormat";
 import type { PatientCareMode } from "@/utils/patientCare";
@@ -58,6 +59,8 @@ export interface CurrentPharmacyData {
   patientCareMode?: PatientCareMode;
   /** Days ahead a batch counts as expiring soon (EXPIRY_ALERT_DAYS). */
   expiryAlertDays?: number;
+  /** How money is shown, and how far a payment may miss the bill. */
+  money?: MoneySettings;
 }
 
 export interface LoginPayload {

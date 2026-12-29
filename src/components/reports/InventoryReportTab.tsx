@@ -16,6 +16,7 @@ import { useReportSort } from "@/hooks/useReportSort";
 import { formatCurrency, formatDate, INVENTORY_SORT_KEYS } from "./reportUtils";
 import { exportToCsv, exportToXlsx } from "./reportExport";
 import { useNameFormat } from "@/hooks/useNameFormat";
+import { formatNumber } from "@/utils/money";
 
 type DetailTab = "all-stock" | "low-stock" | "expiring-soon" | "expired";
 
@@ -214,7 +215,7 @@ export function InventoryReportTab(): JSX.Element {
                     columns={[
                       { key: "name", header: t.reportInventoryMedicine, sortValue: (r) => r.medicineName, render: (r) => <span className="name-case">{r.medicineName}</span> },
                       { key: "unit", header: t.reportInventoryUnit, sortValue: (r) => r.unit, render: (r) => r.unit },
-                      { key: "pieces", header: t.reportInventoryPieces, sortValue: (r) => r.totalPieces, render: (r) => r.totalPieces.toLocaleString("id-ID") },
+                      { key: "pieces", header: t.reportInventoryPieces, sortValue: (r) => r.totalPieces, render: (r) => formatNumber(r.totalPieces) },
                       { key: "reorder", header: t.reportInventoryReorderLevel, sortValue: (r) => r.reorderLevel, render: (r) => r.reorderLevel },
                       {
                         key: "status",
@@ -262,7 +263,7 @@ export function InventoryReportTab(): JSX.Element {
                         key: "pieces",
                         header: t.reportInventoryPieces,
                         sortValue: (r) => r.totalPieces,
-                        render: (r) => <span className="text-destructive font-medium">{r.totalPieces.toLocaleString("id-ID")}</span>,
+                        render: (r) => <span className="text-destructive font-medium">{formatNumber(r.totalPieces)}</span>,
                       },
                       { key: "reorder", header: t.reportInventoryReorderLevel, sortValue: (r) => r.reorderLevel, render: (r) => r.reorderLevel },
                     ]}
@@ -301,7 +302,7 @@ export function InventoryReportTab(): JSX.Element {
                       </span>
                     ),
                   },
-                  { key: "qty", header: t.reportInventoryPieces, sortValue: (r) => r.quantityPieces, render: (r) => r.quantityPieces.toLocaleString("id-ID") },
+                  { key: "qty", header: t.reportInventoryPieces, sortValue: (r) => r.quantityPieces, render: (r) => formatNumber(r.quantityPieces) },
                   { key: "distributor", header: t.reportInventoryDistributor, sortValue: (r) => r.distributorName, render: (r) => <span className="name-case">{r.distributorName}</span> },
                 ]}
               />
@@ -321,7 +322,7 @@ export function InventoryReportTab(): JSX.Element {
                     sortValue: (r) => r.expiryDate,
                     render: (r) => <span className="text-destructive">{formatDate(r.expiryDate)}</span>,
                   },
-                  { key: "qty", header: t.reportInventoryPieces, sortValue: (r) => r.quantityPieces, render: (r) => r.quantityPieces.toLocaleString("id-ID") },
+                  { key: "qty", header: t.reportInventoryPieces, sortValue: (r) => r.quantityPieces, render: (r) => formatNumber(r.quantityPieces) },
                   { key: "distributor", header: t.reportInventoryDistributor, sortValue: (r) => r.distributorName, render: (r) => <span className="name-case">{r.distributorName}</span> },
                 ]}
               />

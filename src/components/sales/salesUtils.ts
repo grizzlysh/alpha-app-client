@@ -1,20 +1,13 @@
 import type { Translations } from "@/configs/i18n";
-import type { SaleStatus, SaleType, PaymentStatus, PaymentMethod } from "@/types/sale";
+import type { Sale, SaleStatus, SaleType, PaymentStatus, PaymentMethod } from "@/types/sale";
 import { AVATAR_COLORS_RICH } from "@/utils/avatarHelpers";
 
 export { formatDate } from "@/utils/dateHelpers";
+export { formatCurrency } from "@/utils/money";
 
-export function formatCurrency(value: number): string {
-  return `Rp ${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Math.round(value))}`;
-}
-
-export function formatCurrencyDecimal(value: number): string {
-  const rounded = Math.round(value * 100) / 100;
-  return `Rp ${new Intl.NumberFormat("id-ID", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(rounded)}`;
-}
+/** What the customer still owes on a credit sale. */
+export const saleOutstanding = (s: Pick<Sale, "grandTotal" | "paidAmount" | "adjustmentAmount">): number =>
+  Math.max(0, s.grandTotal - s.paidAmount - s.adjustmentAmount);
 
 export function getSaleStatusLabel(status: SaleStatus, t: Translations): string {
   const map: Record<SaleStatus, string> = {

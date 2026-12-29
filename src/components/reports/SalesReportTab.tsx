@@ -14,9 +14,11 @@ import { ReportExportButton } from "./ReportExportButton";
 import { ReportSection } from "./ReportSection";
 import { ReportTable } from "./ReportTable";
 import { useReportSort } from "@/hooks/useReportSort";
+import { cn } from "@/utils/cn";
 import { buildDateParams, formatCurrency, formatDate, SALES_SORT_KEYS } from "./reportUtils";
 import { exportToCsv, exportToXlsx } from "./reportExport";
 import { useNameFormat } from "@/hooks/useNameFormat";
+import { formatNumber } from "@/utils/money";
 
 type DetailTab = "transactions" | "daily" | "top-medicines" | "payment";
 
@@ -74,8 +76,8 @@ export function SalesReportTab(): JSX.Element {
         const resp = await getSalesExport(dateParams);
         const rows = resp.data ?? [];
         exportToCsv("sales-transactions.csv",
-          [t.reportSalesSaleNumber, t.reportSalesDate, t.reportSalesPatient, t.reportSalesSaleType, t.reportSalesStatus, t.reportSalesTotalAmount, t.reportSalesDiscountPct, t.reportSalesDiscountAmt, t.reportSalesPPN, t.reportSalesGrandTotal, t.reportSalesPaidAmount, t.reportSalesPaymentStatus],
-          rows.map((r) => [r.saleNumber, r.soldAt, fmt(r.patientName), r.saleType, r.status, r.totalAmount, r.discountPercentage, r.discountAmount, r.ppnAmount, r.grandTotal, r.paidAmount, r.paymentStatus])
+          [t.reportSalesSaleNumber, t.reportSalesDate, t.reportSalesPatient, t.reportSalesSaleType, t.reportSalesStatus, t.reportSalesTotalAmount, t.reportSalesDiscountPct, t.reportSalesDiscountAmt, t.reportSalesPPN, t.reportSalesGrandTotal, t.reportSalesPaidAmount, t.paymentDifference, t.reportSalesPaymentStatus],
+          rows.map((r) => [r.saleNumber, r.soldAt, fmt(r.patientName), r.saleType, r.status, r.totalAmount, r.discountPercentage, r.discountAmount, r.ppnAmount, r.grandTotal, r.paidAmount, r.adjustmentAmount, r.paymentStatus])
         );
       } else if (activeTab === "daily") {
         exportToCsv("sales-daily.csv",
@@ -107,8 +109,8 @@ export function SalesReportTab(): JSX.Element {
       await exportToXlsx("sales-report.xlsx", [
         {
           name: t.reportSalesTransactions,
-          headers: [t.reportSalesSaleNumber, t.reportSalesDate, t.reportSalesPatient, t.reportSalesSaleType, t.reportSalesStatus, t.reportSalesTotalAmount, t.reportSalesDiscountPct, t.reportSalesDiscountAmt, t.reportSalesPPN, t.reportSalesGrandTotal, t.reportSalesPaidAmount, t.reportSalesPaymentStatus],
-          rows: txRows.map((r) => [r.saleNumber, r.soldAt, fmt(r.patientName), r.saleType, r.status, r.totalAmount, r.discountPercentage, r.discountAmount, r.ppnAmount, r.grandTotal, r.paidAmount, r.paymentStatus]),
+          headers: [t.reportSalesSaleNumber, t.reportSalesDate, t.reportSalesPatient, t.reportSalesSaleType, t.reportSalesStatus, t.reportSalesTotalAmount, t.reportSalesDiscountPct, t.reportSalesDiscountAmt, t.reportSalesPPN, t.reportSalesGrandTotal, t.reportSalesPaidAmount, t.paymentDifference, t.reportSalesPaymentStatus],
+          rows: txRows.map((r) => [r.saleNumber, r.soldAt, fmt(r.patientName), r.saleType, r.status, r.totalAmount, r.discountPercentage, r.discountAmount, r.ppnAmount, r.grandTotal, r.paidAmount, r.adjustmentAmount, r.paymentStatus]),
         },
         {
           name: t.reportSalesDailyRevenue,
@@ -152,10 +154,13 @@ export function SalesReportTab(): JSX.Element {
         <div className="space-y-6">
           {/* Summary — always visible */}
           <ReportSection title={t.reportSummaryTitle}>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <div className={cn("grid grid-cols-2 gap-4", Math.abs(summary.summary.adjustmentAmount) >= 1 ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
               <StatCard label={t.reportSalesTotalRevenue} value={formatCurrency(summary.summary.totalRevenue)} />
               <StatCard label={t.reportSalesTotalSales} value={String(summary.summary.totalSales)} />
               <StatCard label={t.reportSalesAvgOrder} value={formatCurrency(summary.summary.averageOrderValue)} />
+              {Math.abs(summary.summary.adjustmentAmount) >= 1 && (
+                <StatCard label={t.paymentDifference} value={formatCurrency(summary.summary.adjustmentAmount)} />
+              )}
             </div>
           </ReportSection>
 
@@ -192,6 +197,7 @@ export function SalesReportTab(): JSX.Element {
                       { key: "ppn", header: t.reportSalesPPN, sortValue: (r) => r.ppnAmount, render: (r) => formatCurrency(r.ppnAmount) },
                       { key: "grand", header: t.reportSalesGrandTotal, sortValue: (r) => r.grandTotal, render: (r) => formatCurrency(r.grandTotal) },
                       { key: "paid", header: t.reportSalesPaidAmount, sortValue: (r) => r.paidAmount, render: (r) => formatCurrency(r.paidAmount) },
+                      { key: "adjustment", header: t.paymentDifference, render: (r) => formatCurrency(r.adjustmentAmount) },
                       { key: "payStatus", header: t.reportSalesPaymentStatus, sortValue: (r) => r.paymentStatus, render: (r) => r.paymentStatus },
                     ]}
                   />
@@ -231,7 +237,7 @@ export function SalesReportTab(): JSX.Element {
                 columns={[
                   { key: "no", header: "#", className: "w-10", render: (_, i) => i + 1 },
                   { key: "name", header: t.reportSalesMedicine, sortValue: (r) => r.medicineName, render: (r) => <span className="name-case">{r.medicineName}</span> },
-                  { key: "qty", header: t.reportSalesQtyPieces, sortValue: (r) => r.totalQuantityPieces, render: (r) => r.totalQuantityPieces.toLocaleString("id-ID") },
+                  { key: "qty", header: t.reportSalesQtyPieces, sortValue: (r) => r.totalQuantityPieces, render: (r) => formatNumber(r.totalQuantityPieces) },
                   { key: "revenue", header: t.reportSalesRevenue, sortValue: (r) => r.totalRevenue, render: (r) => formatCurrency(r.totalRevenue) },
                 ]}
               />

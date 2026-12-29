@@ -1,20 +1,13 @@
 import type { Translations } from "@/configs/i18n";
-import type { PaymentStatus } from "@/types/invoice";
+import type { Invoice, PaymentStatus } from "@/types/invoice";
 import { AVATAR_COLORS_RICH } from "@/utils/avatarHelpers";
 
 export { formatDate } from "@/utils/dateHelpers";
+export { formatCurrency } from "@/utils/money";
 
-export function formatCurrency(value: number): string {
-  return `Rp ${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Math.round(value))}`;
-}
-
-export function formatCurrencyDecimal(value: number): string {
-  const rounded = Math.round(value * 100) / 100;
-  return `Rp ${new Intl.NumberFormat("id-ID", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(rounded)}`;
-}
+/** What is still owed to the distributor. */
+export const invoiceOutstanding = (i: Pick<Invoice, "totalAmount" | "paidAmount" | "adjustmentAmount">): number =>
+  Math.max(0, i.totalAmount - i.paidAmount - i.adjustmentAmount);
 
 export function getPaymentStatusLabel(
   status: PaymentStatus,

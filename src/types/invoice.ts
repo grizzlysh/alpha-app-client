@@ -1,3 +1,4 @@
+import type { PaymentAdjustment, SettleReason } from "@/types/payment";
 export type PaymentStatus = "UNPAID" | "PARTIAL" | "PAID";
 export type PaymentMethod = "CASH" | "TRANSFER" | "CREDIT";
 
@@ -33,7 +34,7 @@ export interface InvoicePurchaseOrder {
   orderNumber: string;
 }
 
-export interface InvoicePaymentHistory {
+export interface InvoicePaymentHistory extends PaymentAdjustment {
   uuid: string;
   amount: number;
   paymentMethod: PaymentMethod;
@@ -45,6 +46,8 @@ export interface InvoicePayment {
   uuid: string;
   totalAmount: number;
   paidAmount: number;
+  /** Left unpaid on purpose (+) or paid too much (−). */
+  adjustmentAmount: number;
   paymentStatus: PaymentStatus;
   history: InvoicePaymentHistory[];
 }
@@ -58,6 +61,8 @@ export interface Invoice {
   // totalAmount: final total the buyer pays (= server's grandTotal after normalization)
   totalAmount: number;
   paidAmount: number;
+  /** Left unpaid on purpose (+) or paid too much (−). */
+  adjustmentAmount: number;
   paymentStatus: PaymentStatus;
   description: string | null;
   createdAt: string;
@@ -132,6 +137,7 @@ export interface CreateInvoicePayload {
 
 export interface AddPaymentPayload {
   amount: number;
+  settleAs?: SettleReason;
   paymentMethod: PaymentMethod;
   paymentDate: string;
   description?: string;

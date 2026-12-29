@@ -16,6 +16,7 @@ import { cn } from "@/utils/cn";
 import type { Translations } from "@/configs/i18n";
 import type { RevenueProfitResponse } from "@/types/dashboard";
 import { formatCompactCurrency, CHART_TOOLTIP_STYLE } from "./dashboardUtils";
+import { formatNumber } from "@/utils/money";
 
 export interface DashboardRevenueAndProfitCardProps {
   t: Translations;
@@ -79,7 +80,7 @@ export function DashboardRevenueAndProfitCard({
                 {formatCompactCurrency(mtdRevenue.value)}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                {mtdRevenue.transactionCount.toLocaleString()} tx
+                {formatNumber(mtdRevenue.transactionCount)} tx
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {t.dashboardMtdVsPrevLabel}:{" "}

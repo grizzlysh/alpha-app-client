@@ -6,6 +6,7 @@ import { CashBookTab } from "@/components/cash/CashBookTab";
 import { CashCategoriesTab } from "@/components/cash/CashCategoriesTab";
 import { CashManualTab } from "@/components/cash/CashManualTab";
 import { CashPositionTab } from "@/components/cash/CashPositionTab";
+import { DebtsTab } from "@/components/cash/DebtsTab";
 import { CASH_STATUSES } from "@/components/cash/cashLabels";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCashAccounts } from "@/hooks/useCashQueries";
@@ -13,9 +14,9 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useCan } from "@/hooks/usePermission";
 import { useScrollAwareTitle } from "@/hooks/useScrollAwareTitle";
 
-type CashTab = "all" | "income" | "expenses" | "position" | "settings";
+type CashTab = "all" | "income" | "expenses" | "debts" | "position" | "settings";
 
-/** The cash book. Staff without cash.read get only their own income and expenses. */
+/** The cash book. Staff without cash.read get their own income and expenses, and what customers owe. */
 export default function CashPage(): JSX.Element {
   const { t } = useLanguage();
   const can = useCan();
@@ -28,6 +29,7 @@ export default function CashPage(): JSX.Element {
     ...(canRead ? [{ value: "all" as const, label: t.cashTabBook }] : []),
     { value: "income", label: t.cashIncome },
     { value: "expenses", label: t.cashExpense },
+    { value: "debts", label: canRead ? t.cashTabDebts : t.cashTabReceivables },
     ...(canRead ? [{ value: "position" as const, label: t.cashTabPosition }] : []),
     ...(can("cash.manage") ? [{ value: "settings" as const, label: t.cashTabSettings }] : []),
   ];
@@ -59,6 +61,9 @@ export default function CashPage(): JSX.Element {
         </TabsContent>
         <TabsContent value="expenses">
           <CashManualTab key={status} type="OUT" initialStatus={status} />
+        </TabsContent>
+        <TabsContent value="debts">
+          <DebtsTab showPayables={canRead} />
         </TabsContent>
         <TabsContent value="position">
           <CashPositionTab />

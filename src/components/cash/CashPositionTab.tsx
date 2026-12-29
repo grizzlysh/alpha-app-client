@@ -41,7 +41,8 @@ export function CashPositionTab(): JSX.Element {
       </div>
       <div className="space-y-3 px-5 py-4">
         <Row label={t.cashPositionPayables} value={-p.payables} />
-        <Row label={t.cashPositionNet} value={assets - p.payables} strong />
+        <Row label={t.cashPositionDebts} value={-p.debts} />
+        <Row label={t.cashPositionNet} value={assets - p.payables - p.debts} strong />
       </div>
       <div className="space-y-1 px-5 py-4">
         {p.expiredStockValue > 0 && (

@@ -19,6 +19,7 @@ import { useReportSort } from "@/hooks/useReportSort";
 import { buildDateParams, formatDate, RETURN_SORT_KEYS } from "./reportUtils";
 import { exportToCsv, exportToXlsx } from "./reportExport";
 import { useNameFormat } from "@/hooks/useNameFormat";
+import { formatNumber } from "@/utils/money";
 
 type DetailTab = "list" | "by-distributor";
 
@@ -155,7 +156,7 @@ export function ReturnReportTab(): JSX.Element {
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               <StatCard label={t.reportReturnTotalReturns} value={String(summary.summary.totalReturns)} />
               <StatCard label={t.reportReturnTotalItems} value={String(summary.summary.totalItems)} />
-              <StatCard label={t.reportReturnTotalQty} value={summary.summary.totalQuantityPieces.toLocaleString("id-ID")} />
+              <StatCard label={t.reportReturnTotalQty} value={formatNumber(summary.summary.totalQuantityPieces)} />
             </div>
           </ReportSection>
 
@@ -184,7 +185,7 @@ export function ReturnReportTab(): JSX.Element {
                       { key: "distributor", header: t.reportReturnDistributor, sortValue: (r) => r.distributorName, render: (r) => <span className="name-case">{r.distributorName}</span> },
                       { key: "medicine", header: t.reportReturnMedicine, sortValue: (r) => r.medicineName, render: (r) => <span className="name-case">{r.medicineName}</span> },
                       { key: "batch", header: t.reportReturnBatch, sortValue: (r) => r.batchNumber, render: (r) => <span className="uppercase">{r.batchNumber}</span> },
-                      { key: "qty", header: t.reportReturnQty, sortValue: (r) => r.quantityPieces, render: (r) => r.quantityPieces.toLocaleString("id-ID") },
+                      { key: "qty", header: t.reportReturnQty, sortValue: (r) => r.quantityPieces, render: (r) => formatNumber(r.quantityPieces) },
                       { key: "reason", header: t.reportReturnReason, sortValue: (r) => r.reason ?? "", render: (r) => r.reason ?? "—" },
                       { key: "status", header: t.reportReturnStatus, sortValue: (r) => r.status, render: (r) => r.status },
                     ]}
@@ -212,7 +213,7 @@ export function ReturnReportTab(): JSX.Element {
                 columns={[
                   { key: "name", header: t.reportReturnDistributor, sortValue: (r) => r.distributorName, render: (r) => <span className="name-case">{r.distributorName}</span> },
                   { key: "count", header: t.reportReturnCount, sortValue: (r) => r.returnCount, render: (r) => r.returnCount },
-                  { key: "qty", header: t.reportReturnTotalQty, sortValue: (r) => r.totalQuantityPieces, render: (r) => r.totalQuantityPieces.toLocaleString("id-ID") },
+                  { key: "qty", header: t.reportReturnTotalQty, sortValue: (r) => r.totalQuantityPieces, render: (r) => formatNumber(r.totalQuantityPieces) },
                 ]}
               />
             </TabsContent>

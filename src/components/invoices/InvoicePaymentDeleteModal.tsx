@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { CASH_KEY } from "@/hooks/useCashMutation";
 import { useLanguage } from "@/hooks/useLanguage";
 import { getApiErrorMessage } from "@/utils/apiError";
 import type { InvoicePaymentHistory } from "@/types/invoice";
@@ -39,6 +40,7 @@ export function InvoicePaymentDeleteModal({
     onSuccess: (res) => {
       if (res.success) {
         queryClient.invalidateQueries({ queryKey: ["invoices"] });
+        queryClient.invalidateQueries({ queryKey: [CASH_KEY] });
         queryClient.invalidateQueries({ queryKey: ["invoice", invoiceUuid] });
         queryClient.invalidateQueries({
           queryKey: ["invoice-payment", invoiceUuid],
