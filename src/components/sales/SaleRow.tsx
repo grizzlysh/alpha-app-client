@@ -74,7 +74,7 @@ export function SaleRow({
       {/* Total amount — md+ */}
       <td className="hidden min-w-[120px] px-5 py-4 md:table-cell">
         <span className="text-sm font-medium text-foreground">
-          {formatCurrency(sale.totalAmount)}
+          {formatCurrency(sale.grandTotal)}
         </span>
       </td>
 

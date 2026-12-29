@@ -2571,7 +2571,6 @@ export interface Translations {
   shiftOpening: string;
   shiftClose: string;
   shiftClosing: string;
-  shiftCashMovement: string;
   shiftNotOpenTitle: string;
   shiftNotOpenDesc: string;
   shiftOpenSince: string;
@@ -2583,21 +2582,12 @@ export interface Translations {
   shiftNoteOptional: string;
   shiftOpenSuccess: string;
   shiftCloseSuccess: string;
-  shiftCashMovementSuccess: string;
   shiftCashIn: string;
   shiftCashOut: string;
-  shiftCashInHint: string;
-  shiftCashOutHint: string;
-  shiftAmount: string;
-  shiftAmountRequired: string;
-  shiftNoteRequired: string;
   shiftCountedCash: string;
   shiftCountedCashHint: string;
   shiftExpectedCash: string;
   shiftDifference: string;
-  shiftDifferenceOver: string;
-  shiftDifferenceShort: string;
-  shiftDifferenceNone: string;
   shiftDifferenceNoteNeeded: string;
   shiftBlindCloseNote: string;
   shiftSaleCount: string;
@@ -2634,6 +2624,161 @@ export interface Translations {
   shiftSettingsMissing: string;
   shiftDisabledInfo: string;
   shiftView: string;
+
+  // Cash book
+  navGroupFinance: string;
+  navCash: string;
+  navExpenses: string;
+  cashSubtitle: string;
+  expensesSubtitle: string;
+  expensesSubtitleOwn: string;
+  cashTabBook: string;
+  cashTabPosition: string;
+  cashTabAccounts: string;
+  cashTabCategories: string;
+  cashKindCash: string;
+  cashKindNonCash: string;
+  cashIn: string;
+  cashOut: string;
+  cashIncome: string;
+  cashExpense: string;
+  cashSourceSale: string;
+  cashSourceDebtPayment: string;
+  cashSourceRefund: string;
+  cashSourceInvoice: string;
+  cashSourceManual: string;
+  cashSourceTransfer: string;
+  cashSourceShiftDifference: string;
+  cashSourceRepayment: string;
+  cashStatusPending: string;
+  cashStatusApproved: string;
+  cashStatusRejected: string;
+  cashStatusRepaid: string;
+  cashStatusVoid: string;
+  cashTotalBalance: string;
+  cashInTills: string;
+  cashCountStock: string;
+  cashStockValue: string;
+  cashTotalWithStock: string;
+  cashOpeningTitle: string;
+  cashOpeningDesc: string;
+  cashOpeningSet: string;
+  cashOpeningBalance: string;
+  cashOpeningHint: string;
+  cashOpeningEditHint: string;
+  cashOpeningNotSet: string;
+  cashPeriodOpening: string;
+  cashPeriodIn: string;
+  cashPeriodOut: string;
+  cashPeriodClosing: string;
+  cashBreakdown: string;
+  cashAddExpense: string;
+  cashAddIncome: string;
+  cashTransfer: string;
+  cashTransferDesc: string;
+  cashAddIncomeDesc: string;
+  cashExportDesc: string;
+  cashFrom: string;
+  cashTo: string;
+  cashCategory: string;
+  cashCategoryPlaceholder: string;
+  cashAmount: string;
+  cashAmountRequired: string;
+  cashDate: string;
+  cashPaidFrom: string;
+  cashReceivedIn: string;
+  cashPlaceRequired: string;
+  cashTwoPlaces: string;
+  cashTill: string;
+  cashNote: string;
+  cashNotePlaceholder: string;
+  cashFromYourTill: string;
+  cashFromCash: string;
+  cashNeedShift: string;
+  cashSaving: string;
+  cashSaved: string;
+  cashDeleted: string;
+  cashDescription: string;
+  cashPlace: string;
+  cashStatus: string;
+  cashBy: string;
+  cashNotCounted: string;
+  cashNotCountedHint: string;
+  shiftClosingNote: string;
+  cashDetail: string;
+  cashDetailTitle: string;
+  cashReference: string;
+  cashReviewedBy: string;
+  cashRecordedAt: string;
+  cashNone: string;
+  cashNoneDesc: string;
+  expensesNone: string;
+  expensesNoneDesc: string;
+  cashSearchPlaceholder: string;
+  cashAllTypes: string;
+  cashAllPlaces: string;
+  cashAllSources: string;
+  cashAllStatuses: string;
+  cashAllCategories: string;
+  cashApprove: string;
+  cashReject: string;
+  cashRepaid: string;
+  cashVoid: string;
+  cashRejectTitle: string;
+  cashRejectDesc: string;
+  cashVoidTitle: string;
+  cashVoidDesc: string;
+  cashReason: string;
+  cashReasonRequired: string;
+  cashAccountAdd: string;
+  cashAccountEdit: string;
+  cashName: string;
+  cashNameRequired: string;
+  cashNamePlaceholder: string;
+  cashKind: string;
+  cashDefault: string;
+  cashMakeDefault: string;
+  cashDefaultCashHint: string;
+  cashDefaultNonCashHint: string;
+  cashBalance: string;
+  cashActivate: string;
+  cashDeactivate: string;
+  cashDelete: string;
+  cashInactive: string;
+  cashCategoryAdd: string;
+  cashCategoryEdit: string;
+  cashReminder: string;
+  cashReminderHint: string;
+  cashReminderEvery: string;
+  cashReminderInvalid: string;
+  cashPositionAssets: string;
+  cashPositionReceivables: string;
+  cashPositionTotalAssets: string;
+  cashPositionPayables: string;
+  cashPositionNet: string;
+  cashPositionExpired: string;
+  cashPositionExpiredHint: string;
+  cashPositionHint: string;
+  shiftTillExpenses: string;
+  shiftOtherExpenses: string;
+  shiftUnrecordedExpense: string;
+  posDownPaymentMethod: string;
+  posSettingsNotLoaded: string;
+  posDownPaymentTooLarge: string;
+  notificationCashExpenseDue: string;
+  notificationCashReviewPending: string;
+  auditModule_cash: string;
+  audit_cash_income: string;
+  audit_cash_expense: string;
+  audit_cash_transfer: string;
+  audit_cash_approve: string;
+  audit_cash_reject: string;
+  audit_cash_repaid: string;
+  audit_cash_void: string;
+  audit_cash_account_create: string;
+  audit_cash_account_update: string;
+  audit_cash_account_delete: string;
+  audit_cash_opening_balance: string;
   navAuditLogs: string;
   auditSubtitle: string;
   auditAllActions: string;
@@ -5253,7 +5398,6 @@ export const translations: Record<Language, Translations> = {
     shiftOpening: "Opening…",
     shiftClose: "Close shift",
     shiftClosing: "Closing…",
-    shiftCashMovement: "Cash in / out",
     shiftNotOpenTitle: "Your shift is not open",
     shiftNotOpenDesc: "Open a shift with the cash in the drawer before taking payments.",
     shiftOpenSince: "Open since",
@@ -5265,21 +5409,12 @@ export const translations: Record<Language, Translations> = {
     shiftNoteOptional: "Note (optional)",
     shiftOpenSuccess: "Shift opened",
     shiftCloseSuccess: "Shift closed",
-    shiftCashMovementSuccess: "Cash movement recorded",
     shiftCashIn: "Cash in",
     shiftCashOut: "Cash out",
-    shiftCashInHint: "e.g. extra change from the owner",
-    shiftCashOutHint: "e.g. a purchase paid from the drawer, a deposit to the owner",
-    shiftAmount: "Amount",
-    shiftAmountRequired: "Enter an amount above 0",
-    shiftNoteRequired: "A note is required",
     shiftCountedCash: "Cash counted in the drawer",
     shiftCountedCashHint: "Count every note and coin in the drawer.",
     shiftExpectedCash: "Expected cash",
     shiftDifference: "Difference",
-    shiftDifferenceOver: "Over",
-    shiftDifferenceShort: "Short",
-    shiftDifferenceNone: "Balanced",
     shiftDifferenceNoteNeeded: "The difference is over the tolerance: explain it in the note.",
     shiftBlindCloseNote: "Blind close: the expected cash is shown after the shift is closed.",
     shiftSaleCount: "Transactions",
@@ -5316,6 +5451,161 @@ export const translations: Record<Language, Translations> = {
     shiftSettingsMissing: "Shift settings are not available for this pharmacy yet.",
     shiftDisabledInfo: "Cashier shifts are off: the till works without opening a shift.",
     shiftView: "View shift",
+
+    // Cash book
+    navGroupFinance: "Finance",
+    navCash: "Cash Book",
+    navExpenses: "Expenses",
+    cashSubtitle: "Where the money is, and everything that came in and went out",
+    expensesSubtitle: "Electricity, water, supplies and other running costs",
+    expensesSubtitleOwn: "Expenses you recorded. A manager reviews them.",
+    cashTabBook: "Cash",
+    cashTabPosition: "Assets",
+    cashTabAccounts: "Money places",
+    cashTabCategories: "Categories",
+    cashKindCash: "Cash",
+    cashKindNonCash: "Non-cash",
+    cashIn: "In",
+    cashOut: "Out",
+    cashIncome: "Income",
+    cashExpense: "Expense",
+    cashSourceSale: "Sale",
+    cashSourceDebtPayment: "Credit payment",
+    cashSourceRefund: "Refund",
+    cashSourceInvoice: "Supplier invoice",
+    cashSourceManual: "Recorded manually",
+    cashSourceTransfer: "Transfer between places",
+    cashSourceShiftDifference: "Cashier difference",
+    cashSourceRepayment: "Paid back",
+    cashStatusPending: "Awaiting review",
+    cashStatusApproved: "Approved",
+    cashStatusRejected: "To be paid back",
+    cashStatusRepaid: "Paid back",
+    cashStatusVoid: "Cancelled",
+    cashTotalBalance: "Total balance",
+    cashInTills: "{amount} of it in cashier tills",
+    cashCountStock: "Count stock value",
+    cashStockValue: "Stock value (purchase price)",
+    cashTotalWithStock: "Total including stock",
+    cashOpeningTitle: "Fill in the opening balance",
+    cashOpeningDesc: "Count the money you have now in: {names}. Everything recorded before that counts as already included.",
+    cashOpeningSet: "Fill in balance",
+    cashOpeningBalance: "Opening balance",
+    cashOpeningHint: "All the money there right now, including cash in tills.",
+    cashOpeningEditHint: "Corrects the opening balance. Entries recorded since stay as they are.",
+    cashOpeningNotSet: "Not filled in",
+    cashPeriodOpening: "Balance at start",
+    cashPeriodIn: "Money in",
+    cashPeriodOut: "Money out",
+    cashPeriodClosing: "Balance at end",
+    cashBreakdown: "Where it came from and went",
+    cashAddExpense: "Record expense",
+    cashAddIncome: "Record income",
+    cashTransfer: "Move money",
+    cashTransferDesc: "For example, take cash to the bank",
+    cashAddIncomeDesc: "Capital, grants and other income",
+    cashExportDesc: "Everything matching the current filters",
+    cashFrom: "From",
+    cashTo: "To",
+    cashCategory: "Category",
+    cashCategoryPlaceholder: "Choose a category",
+    cashAmount: "Amount",
+    cashAmountRequired: "Enter an amount above 0",
+    cashDate: "Date",
+    cashPaidFrom: "Paid from",
+    cashReceivedIn: "Received in",
+    cashPlaceRequired: "Choose a place",
+    cashTwoPlaces: "Choose two different places",
+    cashTill: "Cashier till",
+    cashNote: "Note",
+    cashNotePlaceholder: "e.g. December electricity",
+    cashFromYourTill: "Taken from your till. It shows in your shift recap and is reviewed later.",
+    cashFromCash: "Taken from the pharmacy's cash and reviewed later.",
+    cashNeedShift: "Open your shift first to record an expense from the till.",
+    cashSaving: "Saving...",
+    cashSaved: "Saved",
+    cashDeleted: "Deleted",
+    cashDescription: "Description",
+    cashPlace: "Place",
+    cashStatus: "Status",
+    cashBy: "By",
+    cashNotCounted: "Before the opening balance",
+    cashNotCountedHint: "Dated before the opening balance, so it does not change the balance.",
+    shiftClosingNote: "Cashier's note",
+    cashDetail: "Detail",
+    cashDetailTitle: "Entry detail",
+    cashReference: "Number",
+    cashReviewedBy: "Reviewed by",
+    cashRecordedAt: "Recorded at",
+    cashNone: "No entries yet",
+    cashNoneDesc: "Sales, invoice payments and expenses will show up here.",
+    expensesNone: "No expenses yet",
+    expensesNoneDesc: "Press Record expense to add the first one.",
+    cashSearchPlaceholder: "Search note, category or number...",
+    cashAllTypes: "In and out",
+    cashAllPlaces: "All places",
+    cashAllSources: "All kinds",
+    cashAllStatuses: "All statuses",
+    cashAllCategories: "All categories",
+    cashApprove: "Approve",
+    cashReject: "Reject",
+    cashRepaid: "Mark as paid back",
+    cashVoid: "Cancel entry",
+    cashRejectTitle: "Reject expense",
+    cashRejectDesc: "The money is already out, so it stays off the balance until it is paid back.",
+    cashVoidTitle: "Cancel entry",
+    cashVoidDesc: "Only for a mistake where the money never moved. The entry stays in the list as cancelled.",
+    cashReason: "Reason",
+    cashReasonRequired: "A reason is required",
+    cashAccountAdd: "Add place",
+    cashAccountEdit: "Edit place",
+    cashName: "Name",
+    cashNameRequired: "Name is required",
+    cashNamePlaceholder: "e.g. BCA",
+    cashKind: "Kind",
+    cashDefault: "Main",
+    cashMakeDefault: "Make main",
+    cashDefaultCashHint: "Cash payments go here",
+    cashDefaultNonCashHint: "Transfer, card and QRIS payments go here",
+    cashBalance: "Balance",
+    cashActivate: "Activate",
+    cashDeactivate: "Deactivate",
+    cashDelete: "Delete",
+    cashInactive: "Inactive",
+    cashCategoryAdd: "Add category",
+    cashCategoryEdit: "Edit category",
+    cashReminder: "Monthly reminder",
+    cashReminderHint: "Day of the month (1-31). Empty = no reminder.",
+    cashReminderEvery: "Every {day}",
+    cashReminderInvalid: "Enter a day from 1 to 31",
+    cashPositionAssets: "What the pharmacy has",
+    cashPositionReceivables: "Patient debts to the pharmacy",
+    cashPositionTotalAssets: "Total assets",
+    cashPositionPayables: "Unpaid supplier invoices",
+    cashPositionNet: "Net worth",
+    cashPositionExpired: "Expired stock",
+    cashPositionExpiredHint: "A likely loss, not counted as an asset.",
+    cashPositionHint: "Stock is valued at its purchase price, with the invoice's discount and PPN.",
+    shiftTillExpenses: "Expenses from the till",
+    shiftOtherExpenses: "Other expenses during this shift (not from the till)",
+    shiftUnrecordedExpense: "Any expense from the till not recorded yet? Record it before closing.",
+    posDownPaymentMethod: "Down payment by",
+    posSettingsNotLoaded: "Price settings (PPN) are not loaded yet. Try again in a moment.",
+    posDownPaymentTooLarge: "Must be less than the total. Paid in full? Choose Cash or Card.",
+    notificationCashExpenseDue: "{n} regular expense(s) not recorded this month: {names}",
+    notificationCashReviewPending: "{n} expense(s) awaiting review",
+    auditModule_cash: "Cash book",
+    audit_cash_income: "Recorded income",
+    audit_cash_expense: "Recorded an expense",
+    audit_cash_transfer: "Moved money",
+    audit_cash_approve: "Approved an expense",
+    audit_cash_reject: "Rejected an expense",
+    audit_cash_repaid: "Marked an expense as paid back",
+    audit_cash_void: "Cancelled a cash entry",
+    audit_cash_account_create: "Added a money place",
+    audit_cash_account_update: "Changed a money place",
+    audit_cash_account_delete: "Deleted a money place",
+    audit_cash_opening_balance: "Set an opening balance",
     navAuditLogs: "Activity Log",
     auditSubtitle: "Who changed what, and when",
     auditAllActions: "All activities",
@@ -7931,7 +8221,6 @@ export const translations: Record<Language, Translations> = {
     shiftOpening: "Membuka…",
     shiftClose: "Tutup shift",
     shiftClosing: "Menutup…",
-    shiftCashMovement: "Kas masuk / keluar",
     shiftNotOpenTitle: "Shift Anda belum dibuka",
     shiftNotOpenDesc: "Buka shift dengan uang di laci sebelum menerima pembayaran.",
     shiftOpenSince: "Dibuka sejak",
@@ -7943,21 +8232,12 @@ export const translations: Record<Language, Translations> = {
     shiftNoteOptional: "Catatan (opsional)",
     shiftOpenSuccess: "Shift dibuka",
     shiftCloseSuccess: "Shift ditutup",
-    shiftCashMovementSuccess: "Kas masuk/keluar dicatat",
     shiftCashIn: "Kas masuk",
     shiftCashOut: "Kas keluar",
-    shiftCashInHint: "mis. tambahan uang kembalian dari owner",
-    shiftCashOutHint: "mis. belanja dibayar dari laci, setoran ke owner",
-    shiftAmount: "Jumlah",
-    shiftAmountRequired: "Isi jumlah lebih dari 0",
-    shiftNoteRequired: "Catatan wajib diisi",
     shiftCountedCash: "Uang terhitung di laci",
     shiftCountedCashHint: "Hitung semua uang kertas dan koin di laci.",
     shiftExpectedCash: "Kas seharusnya",
     shiftDifference: "Selisih",
-    shiftDifferenceOver: "Lebih",
-    shiftDifferenceShort: "Kurang",
-    shiftDifferenceNone: "Pas",
     shiftDifferenceNoteNeeded: "Selisih melebihi batas toleransi: jelaskan di catatan.",
     shiftBlindCloseNote: "Tutup buta: kas seharusnya baru ditampilkan setelah shift ditutup.",
     shiftSaleCount: "Transaksi",
@@ -7994,6 +8274,161 @@ export const translations: Record<Language, Translations> = {
     shiftSettingsMissing: "Pengaturan shift belum tersedia untuk apotek ini.",
     shiftDisabledInfo: "Shift kasir tidak aktif: kasir bisa berjualan tanpa membuka shift.",
     shiftView: "Lihat shift",
+
+    // Cash book
+    navGroupFinance: "Keuangan",
+    navCash: "Kas",
+    navExpenses: "Pengeluaran",
+    cashSubtitle: "Uang yang ada di apotek, serta semua yang masuk dan keluar",
+    expensesSubtitle: "Listrik, air, belanja kebutuhan, dan biaya operasional lainnya",
+    expensesSubtitleOwn: "Pengeluaran yang Anda catat. Akan ditinjau oleh owner, admin, atau apoteker penanggung jawab.",
+    cashTabBook: "Kas",
+    cashTabPosition: "Posisi Keuangan",
+    cashTabAccounts: "Tempat Simpan Uang",
+    cashTabCategories: "Kategori",
+    cashKindCash: "Tunai",
+    cashKindNonCash: "Nontunai",
+    cashIn: "Masuk",
+    cashOut: "Keluar",
+    cashIncome: "Pemasukan",
+    cashExpense: "Pengeluaran",
+    cashSourceSale: "Penjualan",
+    cashSourceDebtPayment: "Pembayaran hutang pasien",
+    cashSourceRefund: "Refund penjualan",
+    cashSourceInvoice: "Bayar faktur",
+    cashSourceManual: "Dicatat manual",
+    cashSourceTransfer: "Pindah saldo",
+    cashSourceShiftDifference: "Selisih kasir",
+    cashSourceRepayment: "Penggantian uang",
+    cashStatusPending: "Menunggu review",
+    cashStatusApproved: "Disetujui",
+    cashStatusRejected: "Harus diganti",
+    cashStatusRepaid: "Sudah diganti",
+    cashStatusVoid: "Dibatalkan",
+    cashTotalBalance: "Total saldo",
+    cashInTills: "Termasuk {amount} di laci kasir",
+    cashCountStock: "Hitung nilai stok",
+    cashStockValue: "Nilai stok (harga beli)",
+    cashTotalWithStock: "Total termasuk stok",
+    cashOpeningTitle: "Isi saldo awal dulu",
+    cashOpeningDesc: "Hitung uang yang ada sekarang di: {names}. Transaksi sebelum itu dianggap sudah termasuk.",
+    cashOpeningSet: "Isi saldo",
+    cashOpeningBalance: "Saldo awal",
+    cashOpeningHint: "Semua uang yang ada di sana saat ini, termasuk yang sedang di laci kasir.",
+    cashOpeningEditHint: "Mengoreksi saldo awal. Transaksi yang sudah tercatat tidak berubah.",
+    cashOpeningNotSet: "Belum diisi",
+    cashPeriodOpening: "Saldo awal periode",
+    cashPeriodIn: "Uang masuk",
+    cashPeriodOut: "Uang keluar",
+    cashPeriodClosing: "Saldo akhir periode",
+    cashBreakdown: "Rincian masuk dan keluar",
+    cashAddExpense: "Catat pengeluaran",
+    cashAddIncome: "Catat pemasukan",
+    cashTransfer: "Pindah saldo",
+    cashTransferDesc: "Misalnya setor uang tunai ke bank",
+    cashAddIncomeDesc: "Modal, hibah, dan pemasukan lain",
+    cashExportDesc: "Semua data sesuai filter saat ini",
+    cashFrom: "Dari",
+    cashTo: "Ke",
+    cashCategory: "Kategori",
+    cashCategoryPlaceholder: "Pilih kategori",
+    cashAmount: "Nominal",
+    cashAmountRequired: "Isi nominal lebih dari 0",
+    cashDate: "Tanggal",
+    cashPaidFrom: "Dibayar dari",
+    cashReceivedIn: "Masuk ke",
+    cashPlaceRequired: "Pilih tempat simpan uang",
+    cashTwoPlaces: "Pilih dua tempat yang berbeda",
+    cashTill: "Laci kasir",
+    cashNote: "Catatan",
+    cashNotePlaceholder: "mis. token listrik Desember",
+    cashFromYourTill: "Diambil dari laci Anda. Tercatat di rekap shift dan akan ditinjau.",
+    cashFromCash: "Diambil dari uang tunai apotek dan akan ditinjau.",
+    cashNeedShift: "Buka shift dulu untuk mencatat pengeluaran dari laci.",
+    cashSaving: "Menyimpan...",
+    cashSaved: "Berhasil disimpan",
+    cashDeleted: "Berhasil dihapus",
+    cashDescription: "Keterangan",
+    cashPlace: "Tempat",
+    cashStatus: "Status",
+    cashBy: "Oleh",
+    cashNotCounted: "Sebelum saldo awal",
+    cashNotCountedHint: "Tanggalnya sebelum saldo awal, jadi tidak mengubah saldo.",
+    shiftClosingNote: "Catatan kasir",
+    cashDetail: "Detail",
+    cashDetailTitle: "Detail catatan",
+    cashReference: "Nomor",
+    cashReviewedBy: "Ditinjau oleh",
+    cashRecordedAt: "Dicatat pada",
+    cashNone: "Belum ada catatan",
+    cashNoneDesc: "Penjualan, pembayaran faktur, dan pengeluaran akan muncul di sini.",
+    expensesNone: "Belum ada pengeluaran",
+    expensesNoneDesc: "Tekan Catat pengeluaran untuk menambah yang pertama.",
+    cashSearchPlaceholder: "Cari catatan, kategori, atau nomor...",
+    cashAllTypes: "Masuk dan keluar",
+    cashAllPlaces: "Semua tempat",
+    cashAllSources: "Semua jenis",
+    cashAllStatuses: "Semua status",
+    cashAllCategories: "Semua kategori",
+    cashApprove: "Setujui",
+    cashReject: "Tolak",
+    cashRepaid: "Sudah diganti",
+    cashVoid: "Batalkan",
+    cashRejectTitle: "Tolak pengeluaran",
+    cashRejectDesc: "Uangnya sudah keluar, jadi saldo tetap berkurang sampai uangnya diganti.",
+    cashVoidTitle: "Batalkan catatan",
+    cashVoidDesc: "Hanya untuk salah catat, saat uangnya tidak pernah berpindah. Catatan tetap terlihat sebagai Dibatalkan.",
+    cashReason: "Alasan",
+    cashReasonRequired: "Alasan wajib diisi",
+    cashAccountAdd: "Tambah tempat",
+    cashAccountEdit: "Edit tempat",
+    cashName: "Nama",
+    cashNameRequired: "Nama wajib diisi",
+    cashNamePlaceholder: "mis. BCA",
+    cashKind: "Jenis",
+    cashDefault: "Utama",
+    cashMakeDefault: "Jadikan utama",
+    cashDefaultCashHint: "Pembayaran tunai masuk ke sini",
+    cashDefaultNonCashHint: "Transfer, kartu, dan QRIS masuk ke sini",
+    cashBalance: "Saldo",
+    cashActivate: "Aktifkan",
+    cashDeactivate: "Nonaktifkan",
+    cashDelete: "Hapus",
+    cashInactive: "Nonaktif",
+    cashCategoryAdd: "Tambah kategori",
+    cashCategoryEdit: "Edit kategori",
+    cashReminder: "Pengingat bulanan",
+    cashReminderHint: "Tanggal setiap bulan (1-31). Kosongkan kalau tidak perlu.",
+    cashReminderEvery: "Tiap tanggal {day}",
+    cashReminderInvalid: "Isi tanggal 1 sampai 31",
+    cashPositionAssets: "Yang dimiliki",
+    cashPositionReceivables: "Piutang (hutang pasien ke apotek)",
+    cashPositionTotalAssets: "Total aset",
+    cashPositionPayables: "Hutang faktur ke distributor",
+    cashPositionNet: "Kekayaan bersih",
+    cashPositionExpired: "Stok kedaluwarsa",
+    cashPositionExpiredHint: "Potensi rugi, tidak dihitung sebagai aset.",
+    cashPositionHint: "Stok dinilai dari harga beli, termasuk diskon dan PPN di faktur.",
+    shiftTillExpenses: "Pengeluaran dari laci",
+    shiftOtherExpenses: "Pengeluaran lain selama shift (bukan dari laci)",
+    shiftUnrecordedExpense: "Ada pengeluaran dari laci yang belum dicatat? Catat dulu sebelum menutup.",
+    posDownPaymentMethod: "Uang muka dibayar dengan",
+    posSettingsNotLoaded: "Pengaturan harga (PPN) belum termuat. Coba lagi sebentar.",
+    posDownPaymentTooLarge: "Harus kurang dari total. Kalau dibayar penuh, pilih Tunai atau Kartu.",
+    notificationCashExpenseDue: "{n} pengeluaran rutin belum dicatat bulan ini: {names}",
+    notificationCashReviewPending: "{n} pengeluaran menunggu review",
+    auditModule_cash: "Kas",
+    audit_cash_income: "Mencatat pemasukan",
+    audit_cash_expense: "Mencatat pengeluaran",
+    audit_cash_transfer: "Memindahkan saldo",
+    audit_cash_approve: "Menyetujui pengeluaran",
+    audit_cash_reject: "Menolak pengeluaran",
+    audit_cash_repaid: "Menandai uang sudah diganti",
+    audit_cash_void: "Membatalkan catatan kas",
+    audit_cash_account_create: "Menambah tempat simpan uang",
+    audit_cash_account_update: "Mengubah tempat simpan uang",
+    audit_cash_account_delete: "Menghapus tempat simpan uang",
+    audit_cash_opening_balance: "Mengisi saldo awal",
     navAuditLogs: "Log Aktivitas",
     auditSubtitle: "Siapa mengubah apa, dan kapan",
     auditAllActions: "Semua aktivitas",

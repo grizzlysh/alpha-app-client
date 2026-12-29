@@ -17,9 +17,10 @@ export function ShiftSummaryGrid({ t, openingCash, summary, className }: ShiftSu
   const rows: { label: string; value: number; sign?: "+" | "−"; muted?: boolean }[] = [
     { label: t.shiftOpeningCash, value: openingCash },
     { label: t.shiftCashSales, value: summary.cashSales, sign: "+" },
-    { label: t.shiftCashIn, value: summary.cashIn, sign: "+" },
+    // Only older shifts have cash put into the drawer.
+    ...(summary.cashIn > 0 ? [{ label: t.shiftCashIn, value: summary.cashIn, sign: "+" as const }] : []),
     { label: t.shiftCashRefunds, value: summary.cashRefunds, sign: "−" },
-    { label: t.shiftCashOut, value: summary.cashOut, sign: "−" },
+    { label: t.shiftTillExpenses, value: summary.cashOut, sign: "−" },
   ];
   return (
     <div className={cn("rounded-xl border border-border bg-muted/30 text-sm", className)}>

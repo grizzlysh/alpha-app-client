@@ -135,6 +135,8 @@ export interface AddPaymentPayload {
   paymentMethod: PaymentMethod;
   paymentDate: string;
   description?: string;
+  /** The cash account it is paid from; omitted = the default one for the method. */
+  accountUuid?: string;
 }
 
 export interface UpdatePaymentHistoryPayload {

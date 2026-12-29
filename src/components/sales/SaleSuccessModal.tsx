@@ -56,8 +56,20 @@ export function SaleSuccessModal({ sale, amountReceived, t, onNewSale }: SaleSuc
               </div>
               <p className="text-3xl font-bold text-foreground">{formatCurrency(sale.grandTotal)}</p>
               <p className="text-sm text-muted-foreground">
-                {t.posViaLabel} {paymentMethodLabel.toLowerCase()}
-                {change > 0 && ` · ${t.posChangeLabel} ${formatCurrency(change)}`}
+                {sale.saleType === "CREDIT" ? (
+                  [
+                    t.saleTypeCredit,
+                    sale.paidAmount > 0 && `${t.posDownPaymentLabel} ${formatCurrency(sale.paidAmount)}`,
+                    `${t.posRemainingLabel} ${formatCurrency(sale.grandTotal - sale.paidAmount)}`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")
+                ) : (
+                  <>
+                    {t.posViaLabel} {paymentMethodLabel.toLowerCase()}
+                    {change > 0 && ` · ${t.posChangeLabel} ${formatCurrency(change)}`}
+                  </>
+                )}
               </p>
             </div>
           </div>

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import type { Translations } from "@/configs/i18n";
-import type { PaymentMethod, SaleType } from "@/types/sale";
+import type { DownPayment, PaymentMethod, SaleType } from "@/types/sale";
 import type { CartItem } from "./PosCartPanel";
 import { formatCurrency } from "./salesUtils";
 import { computeTotals } from "@/utils/saleMath";
@@ -18,6 +18,8 @@ export interface PaymentConfirmation {
   saleType: SaleType;
   paymentMethod: PaymentMethod | null;
   amountReceived: number;
+  /** Credit sales with a down payment. */
+  downPayment?: DownPayment;
   discount: number;
   description: string;
 }
@@ -55,6 +57,7 @@ export function PosPaymentModal({
   const [option, setOption] = useState<PaymentOption>("CASH");
   const [discountInput, setDiscountInput] = useState("");
   const [downPaymentInput, setDownPaymentInput] = useState("");
+  const [downPaymentMethod, setDownPaymentMethod] = useState<DownPayment["paymentMethod"]>("CASH");
   const [description, setDescription] = useState("");
   const [receivedInput, setReceivedInput] = useState("");
 
@@ -73,6 +76,7 @@ export function PosPaymentModal({
   const amountDue = totals.grandTotal;
   const downPayment = option === "CREDIT" ? parseAmount(downPaymentInput) : 0;
   const remaining = amountDue - downPayment;
+  const isDownPaymentTooLarge = downPayment > 0 && downPayment >= amountDue;
 
   // Cash: what the customer hands over (defaults to the exact amount) and the change.
   const received = receivedInput === "" ? amountDue : parseAmount(receivedInput);
@@ -91,8 +95,15 @@ export function PosPaymentModal({
   function handleConfirm(): void {
     if (isSubmitting) return;
     if (option === "CREDIT") {
-      if (isCreditDisabled) return;
-      onConfirm({ saleType: "CREDIT", paymentMethod: null, amountReceived: downPayment, discount, description });
+      if (isCreditDisabled || isDownPaymentTooLarge) return;
+      onConfirm({
+        saleType: "CREDIT",
+        paymentMethod: null,
+        amountReceived: downPayment,
+        ...(downPayment > 0 && { downPayment: { amount: downPayment, paymentMethod: downPaymentMethod } }),
+        discount,
+        description,
+      });
       return;
     }
     if (isCashShort) return;
@@ -120,7 +131,7 @@ export function PosPaymentModal({
 
   const confirmLabel =
     option === "CASH" ? t.posAcceptCash : option === "CARD" ? t.posAcceptCard : t.posAcceptCredit;
-  const isConfirmDisabled = isSubmitting || (option === "CREDIT" && isCreditDisabled) || isCashShort;
+  const isConfirmDisabled = isSubmitting || (option === "CREDIT" && (isCreditDisabled || isDownPaymentTooLarge)) || isCashShort;
 
   return (
     <Dialog open onOpenChange={(open) => !open && !isSubmitting && onCancel()}>
@@ -289,6 +300,27 @@ export function PosPaymentModal({
                   placeholder="0"
                   className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-base font-medium text-foreground outline-none focus:border-primary"
                 />
+                {isDownPaymentTooLarge && <p className="text-xs text-destructive">{t.posDownPaymentTooLarge}</p>}
+                {downPayment > 0 && (
+                  <div role="radiogroup" aria-label={t.posDownPaymentMethod} className="flex items-center gap-2">
+                    <span className="text-sm text-muted-foreground">{t.posDownPaymentMethod}</span>
+                    {(["CASH", "TRANSFER"] as const).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        role="radio"
+                        aria-checked={downPaymentMethod === m}
+                        onClick={() => setDownPaymentMethod(m)}
+                        className={cn(
+                          "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
+                          downPaymentMethod === m ? "border-success bg-success/10 text-foreground" : "border-border text-muted-foreground hover:border-primary/40"
+                        )}
+                      >
+                        {m === "CASH" ? t.cashKindCash : t.cashKindNonCash}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
