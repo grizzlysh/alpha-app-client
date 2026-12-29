@@ -11,14 +11,15 @@ import { formatCurrency, kindLabel } from "./cashLabels";
 /** Largest size up to 30px at which the amount stays on one line of its container (a bold digit is about 0.6em wide). */
 const oneLineSize = (amount: string): string => `min(1.875rem, ${(100 / (amount.length * 0.6)).toFixed(2)}cqw)`;
 
-/** The total, what each place holds, and the stock value when the user wants it counted. */
+/** One total (its label says when the stock value is counted in), and what each place holds. */
 export function CashBalances({ accounts }: { accounts: CashAccount[] }): JSX.Element {
   const { t } = useLanguage();
   const { data: position } = useCashPosition();
   const [countStock, setCountStock] = useCountStock();
 
   const shown = accounts.filter((a) => a.isActive || a.balance !== 0);
-  const total = accounts.reduce((sum, a) => sum + a.balance, 0);
+  const withStock = countStock && !!position;
+  const total = accounts.reduce((sum, a) => sum + a.balance, 0) + (withStock ? position.stockValue : 0);
 
   return (
     <section
@@ -28,7 +29,7 @@ export function CashBalances({ accounts }: { accounts: CashAccount[] }): JSX.Ele
       {/* The brand ribbon, fading into the corner. */}
       <EmaraMark tone="white" className="absolute -bottom-6 -right-8 -z-10 h-36 opacity-[0.07]" />
 
-      <p className="text-sm text-white/90">{t.cashTotalBalance}</p>
+      <p className="text-sm text-white/90">{withStock ? t.cashTotalWithStock : t.cashTotalBalance}</p>
       <div className="mb-4 mt-0.5 [container-type:inline-size]">
         <p className="whitespace-nowrap font-bold leading-9 tabular-nums tracking-tight" style={{ fontSize: oneLineSize(formatCurrency(total)) }}>
           {formatCurrency(total)}
@@ -48,18 +49,12 @@ export function CashBalances({ accounts }: { accounts: CashAccount[] }): JSX.Ele
         ))}
       </ul>
       {position && (
-        <div className="mt-auto space-y-1.5 border-t border-white/15 pt-3 text-sm">
+        <div className="mt-auto border-t border-white/15 pt-3 text-sm">
           <label className="flex cursor-pointer items-center gap-2">
             <Checkbox size="sm" checked={countStock} onChange={(e) => setCountStock(e.target.checked)} className="[&>input:checked]:border-white/80 [&>input]:border-white/80" />
             <span className="min-w-0 flex-1 truncate text-white/90">{t.cashCountStock}</span>
             <span className="whitespace-nowrap tabular-nums text-white/90">{formatCurrency(position.stockValue)}</span>
           </label>
-          {countStock && (
-            <p className="flex justify-between gap-3 font-semibold">
-              <span className="min-w-0 truncate">{t.cashTotalWithStock}</span>
-              <span className="whitespace-nowrap tabular-nums">{formatCurrency(total + position.stockValue)}</span>
-            </p>
-          )}
         </div>
       )}
     </section>
