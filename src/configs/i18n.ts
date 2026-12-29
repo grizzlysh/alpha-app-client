@@ -2671,7 +2671,10 @@ export interface Translations {
   cashPeriodIn: string;
   cashPeriodOut: string;
   cashPeriodClosing: string;
-  cashBreakdown: string;
+  cashFlowTitle: string;
+  cashFlowNone: string;
+  cashShowAll: string;
+  cashShowLess: string;
   cashAddExpense: string;
   cashAddIncome: string;
   cashTransfer: string;
@@ -5505,7 +5508,10 @@ export const translations: Record<Language, Translations> = {
     cashPeriodIn: "Money in",
     cashPeriodOut: "Money out",
     cashPeriodClosing: "Balance at end",
-    cashBreakdown: "Where it came from and went",
+    cashFlowTitle: "Money in and out",
+    cashFlowNone: "Nothing in this period",
+    cashShowAll: "Show all",
+    cashShowLess: "Show less",
     cashAddExpense: "Record expense",
     cashAddIncome: "Record income",
     cashTransfer: "Move money",
@@ -8335,7 +8341,10 @@ export const translations: Record<Language, Translations> = {
     cashPeriodIn: "Uang masuk",
     cashPeriodOut: "Uang keluar",
     cashPeriodClosing: "Saldo akhir periode",
-    cashBreakdown: "Rincian masuk dan keluar",
+    cashFlowTitle: "Uang masuk dan keluar",
+    cashFlowNone: "Belum ada di periode ini",
+    cashShowAll: "Lihat semua",
+    cashShowLess: "Ringkas",
     cashAddExpense: "Catat pengeluaran",
     cashAddIncome: "Catat pemasukan",
     cashTransfer: "Pindah saldo",

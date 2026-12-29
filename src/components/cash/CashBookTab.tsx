@@ -15,6 +15,7 @@ import { toDateInputValue } from "@/utils/dateHelpers";
 import { CashBalances } from "./CashBalances";
 import { CashDateFilter } from "./CashDateFilter";
 import { CashEntryTable } from "./CashEntryTable";
+import { CashOpeningAlert } from "./CashOpeningAlert";
 import { CashPeriodSummary } from "./CashPeriodSummary";
 import { CashReasonModal } from "./CashReasonModal";
 import { CashTransferModal } from "./CashTransferModal";
@@ -36,21 +37,26 @@ export function CashBookTab({ accounts }: { accounts: CashAccount[] }): JSX.Elem
   const { filters, setFilters } = list;
 
   return (
-    <div className="space-y-6">
-      <CashBalances accounts={accounts} />
-      {/* The period and place apply to the totals and to the list below. */}
-      <div className="flex flex-wrap items-center gap-2">
-        <CashDateFilter dateFrom={filters.dateFrom} dateTo={filters.dateTo} onChange={setFilters} />
-        <Combobox
-          value={filters.accountUuid ?? ""}
-          onValueChange={(v) => setFilters({ accountUuid: v || undefined })}
-          options={[{ value: "", label: t.cashAllPlaces }, ...accounts.map((a) => ({ value: a.uuid, label: a.name }))]}
-          className="shrink-0 rounded-xl md:w-40"
+    <div className="space-y-4">
+      {canManage && <CashOpeningAlert accounts={accounts} />}
+      <div className="grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <CashBalances accounts={accounts} />
+        {/* The period and place apply to these figures and to the list below. */}
+        <CashPeriodSummary
+          params={{ dateFrom: filters.dateFrom || undefined, dateTo: filters.dateTo || undefined, accountUuid: filters.accountUuid }}
+          filters={
+            <>
+              <CashDateFilter dateFrom={filters.dateFrom} dateTo={filters.dateTo} onChange={setFilters} />
+              <Combobox
+                value={filters.accountUuid ?? ""}
+                onValueChange={(v) => setFilters({ accountUuid: v || undefined })}
+                options={[{ value: "", label: t.cashAllPlaces }, ...accounts.map((a) => ({ value: a.uuid, label: a.name }))]}
+                className="shrink-0 rounded-xl md:w-40"
+              />
+            </>
+          }
         />
       </div>
-      <CashPeriodSummary
-        params={{ dateFrom: filters.dateFrom || undefined, dateTo: filters.dateTo || undefined, accountUuid: filters.accountUuid }}
-      />
       <Card className="overflow-hidden">
         <div className="border-b border-border md:overflow-x-auto">
           <div className="table-toolbar">
