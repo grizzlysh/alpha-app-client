@@ -171,7 +171,7 @@ export function InventoryReportTab(): JSX.Element {
 
           {/* Detail tabs */}
           <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as DetailTab)}>
-            <TabsList>
+            <TabsList variant="line">
               <TabsTrigger value="all-stock">{t.reportInventoryStockLevels}</TabsTrigger>
               <TabsTrigger value="low-stock">
                 {t.reportInventoryLowStockSection}

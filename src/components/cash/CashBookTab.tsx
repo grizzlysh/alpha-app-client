@@ -1,10 +1,9 @@
 import type { JSX } from "react";
 import { useState } from "react";
-import { ArrowDownLeft, ArrowLeftRight, Download, Plus } from "lucide-react";
+import { ArrowLeftRight, Download } from "lucide-react";
 
 import { SearchInput } from "@/components/shared/SearchInput";
 import { ToolbarMoreMenu } from "@/components/shared/ToolbarMoreMenu";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Combobox } from "@/components/ui/combobox";
 import { useCashEntryActions } from "@/hooks/useCashEntryActions";
@@ -15,15 +14,12 @@ import type { CashAccount, CashEntrySource, CashEntryType } from "@/types/cash";
 import { toDateInputValue } from "@/utils/dateHelpers";
 import { CashBalances } from "./CashBalances";
 import { CashDateFilter } from "./CashDateFilter";
-import { CashEntryFormModal } from "./CashEntryFormModal";
 import { CashEntryTable } from "./CashEntryTable";
 import { CashPeriodSummary } from "./CashPeriodSummary";
 import { CashReasonModal } from "./CashReasonModal";
 import { CashTransferModal } from "./CashTransferModal";
 import { downloadCashEntries } from "./cashExport";
 import { CASH_SOURCES, sourceLabel } from "./cashLabels";
-
-type ModalState = CashEntryType | "transfer" | null;
 
 const thisMonth = (): { dateFrom: string; dateTo: string } => {
   const now = new Date();
@@ -36,7 +32,7 @@ export function CashBookTab({ accounts }: { accounts: CashAccount[] }): JSX.Elem
   const canManage = useCan()("cash.manage");
   const list = useCashEntryList({}, thisMonth());
   const { onAction, asking, closeAsking } = useCashEntryActions();
-  const [modal, setModal] = useState<ModalState>(null);
+  const [transferring, setTransferring] = useState(false);
   const { filters, setFilters } = list;
 
   return (
@@ -83,8 +79,7 @@ export function CashBookTab({ accounts }: { accounts: CashAccount[] }): JSX.Elem
             />
             <ToolbarMoreMenu
               actions={[
-                canManage && { key: "income", icon: ArrowDownLeft, label: t.cashAddIncome, description: t.cashAddIncomeDesc, onSelect: () => setModal("IN") },
-                canManage && { key: "transfer", icon: ArrowLeftRight, label: t.cashTransfer, description: t.cashTransferDesc, onSelect: () => setModal("transfer") },
+                canManage && { key: "transfer", icon: ArrowLeftRight, label: t.cashTransfer, description: t.cashTransferDesc, onSelect: () => setTransferring(true) },
                 {
                   key: "export",
                   icon: Download,
@@ -95,12 +90,6 @@ export function CashBookTab({ accounts }: { accounts: CashAccount[] }): JSX.Elem
                 },
               ]}
             />
-            {canManage && (
-              <Button onClick={() => setModal("OUT")} variant="success" className="shrink-0 gap-2 rounded-xl">
-                <Plus className="h-4 w-4" />
-                <span className="hidden sm:inline">{t.cashAddExpense}</span>
-              </Button>
-            )}
           </div>
         </div>
         <CashEntryTable
@@ -113,8 +102,7 @@ export function CashBookTab({ accounts }: { accounts: CashAccount[] }): JSX.Elem
         />
       </Card>
 
-      {(modal === "IN" || modal === "OUT") && <CashEntryFormModal type={modal} onClose={() => setModal(null)} />}
-      {modal === "transfer" && <CashTransferModal accounts={accounts} onClose={() => setModal(null)} />}
+      {transferring && <CashTransferModal accounts={accounts} onClose={() => setTransferring(false)} />}
       {asking && <CashReasonModal {...asking} onClose={closeAsking} />}
     </div>
   );

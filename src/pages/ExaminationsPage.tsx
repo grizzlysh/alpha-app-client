@@ -6,6 +6,7 @@ import { ClipboardList, HeartPulse, Plus, Stethoscope } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CheckInModal } from "@/components/examinations/CheckInModal";
 import { DoctorQueueView } from "@/components/examinations/DoctorQueueView";
 import { ExamWorkspace } from "@/components/examinations/ExamWorkspace";
@@ -104,23 +105,12 @@ export default function ExaminationsPage(): JSX.Element {
         {/* ── Queue ── */}
         <Card className={cn("w-full flex-shrink-0 flex-col overflow-hidden lg:flex lg:w-[22rem]", mobileView === "queue" ? "flex" : "hidden")}>
           {/* How to read the queue: by patient (stages) or by doctor (one line each). */}
-          <div className="grid grid-cols-2 gap-1 border-b border-border p-2" role="tablist" aria-label={t.navExaminations}>
-            {(["patient", "doctor"] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                role="tab"
-                aria-selected={view === v}
-                onClick={() => setQueueView(v)}
-                className={cn(
-                  "rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors",
-                  view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"
-                )}
-              >
-                {v === "patient" ? t.examViewByPatient : t.examViewByDoctor}
-              </button>
-            ))}
-          </div>
+          <Tabs value={view} onValueChange={(v) => setQueueView(v as typeof view)} className="border-b border-border p-2">
+            <TabsList aria-label={t.navExaminations} className="grid w-full grid-cols-2">
+              <TabsTrigger value="patient">{t.examViewByPatient}</TabsTrigger>
+              <TabsTrigger value="doctor">{t.examViewByDoctor}</TabsTrigger>
+            </TabsList>
+          </Tabs>
 
           {view === "doctor" ? (
             <div className="flex-1 overflow-y-auto">

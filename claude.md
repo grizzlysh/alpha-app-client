@@ -681,13 +681,24 @@ Order, left → right:
   "Layanan tidak aktif"), a page or form hides the parts above the pharmacy's level.
 - Choose the mode with <PatientCareModeCards> (big radio cards).
 
-# Money (Kas, Pengeluaran)
+# Tabs (src/components/ui/tabs.tsx, never hand-made buttons)
+- <TabsList> (box): switches the page's content. Left-aligned, right under the page
+  title and above the card, on every page.
+- <TabsList variant="line">: a second row of tabs, or a status filter inside a card.
+- The marker slides to the chosen tab by itself; don't add other tab animations.
+
+# Money (Kas)
 - Money is Tunai or Nontunai. "Kredit" is a debt, never a way to pay: forms that
   record a payment offer only Tunai / Nontunai (Transfer).
 - Every payment, refund and expense lands in the cash book on the server; a screen
   that changes money invalidates [CASH_KEY].
-- Cashiers never choose an account: their expense comes from their own till (shifts
-  on) or the cash account, and waits for review. Managers choose the place.
+- One menu, Kas, for everyone; the tabs follow the permission: managers get Semua,
+  Pemasukan, Pengeluaran, Posisi Keuangan, Pengaturan; staff only their own Pemasukan
+  and Pengeluaran, without balances. Each add button lives in one tab only.
+- Cashiers never choose an account: their income and expenses go through their own till
+  (shifts on) or the cash account, and wait for review. Managers choose the place.
+- Income is approved or cancelled; only an expense can be rejected and paid back.
+  A category marked "Khusus pengelola" (Modal, Investasi) is hidden from staff.
 - Entries are cancelled with a reason and stay visible; never edited or deleted.
 - Cash tables: one line per row (long text is cut off), status in its own column;
   notes, reasons and reviewer are in the detail panel (click the row).

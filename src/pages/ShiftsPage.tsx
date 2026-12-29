@@ -5,6 +5,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Info } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ShiftDetailSheet } from "@/components/shifts/ShiftDetailSheet";
 import { ShiftSettingsCard } from "@/components/shifts/ShiftSettingsCard";
 import { ShiftTable } from "@/components/shifts/ShiftTable";
@@ -16,9 +17,9 @@ import { useTablePageState } from "@/hooks/useTablePageState";
 import { getShifts } from "@/service/shiftService";
 import type { RootState } from "@/store";
 import type { ShiftStatus } from "@/types/shift";
-import { cn } from "@/utils/cn";
 
 const STATUS_FILTERS: (ShiftStatus | undefined)[] = [undefined, "OPEN", "CLOSED"];
+const ALL = "all";
 
 export default function ShiftsPage(): JSX.Element {
   const { t } = useLanguage();
@@ -57,26 +58,21 @@ export default function ShiftsPage(): JSX.Element {
       )}
 
       <Card className="overflow-hidden">
-        <div className="flex flex-wrap gap-1 border-b border-border p-3" role="tablist" aria-label={t.navShifts}>
-          {STATUS_FILTERS.map((s) => (
-            <button
-              key={s ?? "all"}
-              type="button"
-              role="tab"
-              aria-selected={status === s}
-              onClick={() => {
-                setStatus(s);
-                setPage(1);
-              }}
-              className={cn(
-                "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
-                status === s ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted"
-              )}
-            >
-              {statusLabel(s)}
-            </button>
-          ))}
-        </div>
+        <Tabs
+          value={status ?? ALL}
+          onValueChange={(v) => {
+            setStatus(STATUS_FILTERS.find((s) => s === v));
+            setPage(1);
+          }}
+        >
+          <TabsList variant="line" aria-label={t.navShifts} className="px-5">
+            {STATUS_FILTERS.map((s) => (
+              <TabsTrigger key={s ?? ALL} value={s ?? ALL}>
+                {statusLabel(s)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
         <ShiftTable
           t={t}
           shifts={data?.data ?? []}

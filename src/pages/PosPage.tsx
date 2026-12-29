@@ -8,6 +8,7 @@ import { ScanBarcode } from "lucide-react";
 import { LiveToastMessage } from "@/components/shared/LiveToastMessage";
 
 import { Card } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/utils/cn";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useCan } from "@/hooks/usePermission";
@@ -608,23 +609,12 @@ export default function PosPage(): JSX.Element {
       <PosShiftBar />
 
       {/* Mobile / tablet: tabs */}
-      <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 lg:hidden" role="tablist">
-        {(["products", "cart"] as const).map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            role="tab"
-            aria-selected={mobileTab === tab}
-            onClick={() => setMobileTab(tab)}
-            className={cn(
-              "rounded-lg py-2 text-sm font-medium transition-colors",
-              mobileTab === tab ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
-            )}
-          >
-            {tab === "products" ? t.posTabProducts : `${t.posTabCart} (${cartCount})`}
-          </button>
-        ))}
-      </div>
+      <Tabs value={mobileTab} onValueChange={(v) => setMobileTab(v as typeof mobileTab)} className="lg:hidden">
+        <TabsList aria-label={t.navPOS} className="grid w-full grid-cols-2">
+          <TabsTrigger value="products" className="py-2">{t.posTabProducts}</TabsTrigger>
+          <TabsTrigger value="cart" className="py-2">{`${t.posTabCart} (${cartCount})`}</TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       <Card className="flex min-h-[70vh] flex-1 overflow-hidden lg:grid lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(24rem,30rem)] xl:grid-cols-[minmax(0,1fr)_minmax(26rem,34rem)]">
         <div

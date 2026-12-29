@@ -32,8 +32,9 @@ export function CashAccountsTab({ accounts }: { accounts: CashAccount[] }): JSX.
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex justify-end border-b border-border px-5 py-3">
-        <Button variant="success" className="gap-2 rounded-xl" onClick={() => setModal({ mode: "add" })}>
+      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
+        <h3 className="font-semibold text-foreground">{t.cashTabAccounts}</h3>
+        <Button variant="success" size="sm" className="gap-2 rounded-xl" onClick={() => setModal({ mode: "add" })}>
           <Plus className="h-4 w-4" />
           {t.cashAccountAdd}
         </Button>

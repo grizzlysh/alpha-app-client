@@ -130,7 +130,7 @@ export function DisposalReportTab(): JSX.Element {
 
           {/* Detail tabs */}
           <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as DetailTab)}>
-            <TabsList>
+            <TabsList variant="line">
               <TabsTrigger value="list">{t.reportDisposalList}</TabsTrigger>
               <TabsTrigger value="by-reason">{t.reportDisposalByReason}</TabsTrigger>
             </TabsList>
