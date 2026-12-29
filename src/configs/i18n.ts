@@ -2628,14 +2628,14 @@ export interface Translations {
   // Cash book
   navGroupFinance: string;
   navCash: string;
-  navExpenses: string;
   cashSubtitle: string;
-  expensesSubtitle: string;
-  expensesSubtitleOwn: string;
+  cashSubtitleOwn: string;
   cashTabBook: string;
   cashTabPosition: string;
   cashTabAccounts: string;
-  cashTabCategories: string;
+  cashTabSettings: string;
+  cashCategoriesIncome: string;
+  cashCategoriesExpense: string;
   cashKindCash: string;
   cashKindNonCash: string;
   cashIn: string;
@@ -2671,12 +2671,14 @@ export interface Translations {
   cashPeriodIn: string;
   cashPeriodOut: string;
   cashPeriodClosing: string;
-  cashBreakdown: string;
+  cashFlowTitle: string;
+  cashFlowNone: string;
+  cashShowAll: string;
+  cashShowLess: string;
   cashAddExpense: string;
   cashAddIncome: string;
   cashTransfer: string;
   cashTransferDesc: string;
-  cashAddIncomeDesc: string;
   cashExportDesc: string;
   cashFrom: string;
   cashTo: string;
@@ -2694,6 +2696,11 @@ export interface Translations {
   cashNotePlaceholder: string;
   cashFromYourTill: string;
   cashFromCash: string;
+  cashIntoYourTill: string;
+  cashIntoCash: string;
+  cashIncomeNotePlaceholder: string;
+  cashManagerOnly: string;
+  cashManagerOnlyHint: string;
   cashNeedShift: string;
   cashSaving: string;
   cashSaved: string;
@@ -2714,6 +2721,8 @@ export interface Translations {
   cashNoneDesc: string;
   expensesNone: string;
   expensesNoneDesc: string;
+  incomeNone: string;
+  incomeNoneDesc: string;
   cashSearchPlaceholder: string;
   cashAllTypes: string;
   cashAllPlaces: string;
@@ -2760,6 +2769,7 @@ export interface Translations {
   cashPositionExpiredHint: string;
   cashPositionHint: string;
   shiftTillExpenses: string;
+  shiftTillIncomes: string;
   shiftOtherExpenses: string;
   shiftUnrecordedExpense: string;
   posDownPaymentMethod: string;
@@ -5455,14 +5465,14 @@ export const translations: Record<Language, Translations> = {
     // Cash book
     navGroupFinance: "Finance",
     navCash: "Cash Book",
-    navExpenses: "Expenses",
     cashSubtitle: "Where the money is, and everything that came in and went out",
-    expensesSubtitle: "Electricity, water, supplies and other running costs",
-    expensesSubtitleOwn: "Expenses you recorded. A manager reviews them.",
-    cashTabBook: "Cash",
+    cashSubtitleOwn: "Income and expenses you recorded. A manager reviews them.",
+    cashTabBook: "All",
     cashTabPosition: "Assets",
     cashTabAccounts: "Money places",
-    cashTabCategories: "Categories",
+    cashTabSettings: "Settings",
+    cashCategoriesIncome: "Income categories",
+    cashCategoriesExpense: "Expense categories",
     cashKindCash: "Cash",
     cashKindNonCash: "Non-cash",
     cashIn: "In",
@@ -5486,7 +5496,7 @@ export const translations: Record<Language, Translations> = {
     cashInTills: "{amount} of it in cashier tills",
     cashCountStock: "Count stock value",
     cashStockValue: "Stock value (purchase price)",
-    cashTotalWithStock: "Total including stock",
+    cashTotalWithStock: "Total balance + stock",
     cashOpeningTitle: "Fill in the opening balance",
     cashOpeningDesc: "Count the money you have now in: {names}. Everything recorded before that counts as already included.",
     cashOpeningSet: "Fill in balance",
@@ -5498,12 +5508,14 @@ export const translations: Record<Language, Translations> = {
     cashPeriodIn: "Money in",
     cashPeriodOut: "Money out",
     cashPeriodClosing: "Balance at end",
-    cashBreakdown: "Where it came from and went",
+    cashFlowTitle: "Money in and out",
+    cashFlowNone: "Nothing in this period",
+    cashShowAll: "Show all",
+    cashShowLess: "Show less",
     cashAddExpense: "Record expense",
     cashAddIncome: "Record income",
     cashTransfer: "Move money",
     cashTransferDesc: "For example, take cash to the bank",
-    cashAddIncomeDesc: "Capital, grants and other income",
     cashExportDesc: "Everything matching the current filters",
     cashFrom: "From",
     cashTo: "To",
@@ -5521,7 +5533,12 @@ export const translations: Record<Language, Translations> = {
     cashNotePlaceholder: "e.g. December electricity",
     cashFromYourTill: "Taken from your till. It shows in your shift recap and is reviewed later.",
     cashFromCash: "Taken from the pharmacy's cash and reviewed later.",
-    cashNeedShift: "Open your shift first to record an expense from the till.",
+    cashIntoYourTill: "Goes into your till. Shown in the shift recap and reviewed later.",
+    cashIntoCash: "Goes into the pharmacy's cash and reviewed later.",
+    cashIncomeNotePlaceholder: "e.g. sold used cardboard",
+    cashManagerOnly: "Managers only",
+    cashManagerOnlyHint: "Only the owner, admins and the head pharmacist can use it. Cashiers and pharmacists do not see it.",
+    cashNeedShift: "Open your shift first: this goes through your till.",
     cashSaving: "Saving...",
     cashSaved: "Saved",
     cashDeleted: "Deleted",
@@ -5538,9 +5555,11 @@ export const translations: Record<Language, Translations> = {
     cashReviewedBy: "Reviewed by",
     cashRecordedAt: "Recorded at",
     cashNone: "No entries yet",
-    cashNoneDesc: "Sales, invoice payments and expenses will show up here.",
+    cashNoneDesc: "Sales, invoice payments, income and expenses will show up here.",
     expensesNone: "No expenses yet",
-    expensesNoneDesc: "Press Record expense to add the first one.",
+    expensesNoneDesc: "Press Add to add the first one.",
+    incomeNone: "No other income yet",
+    incomeNoneDesc: "Sales and instalments are recorded by themselves. Press Add for anything else.",
     cashSearchPlaceholder: "Search note, category or number...",
     cashAllTypes: "In and out",
     cashAllPlaces: "All places",
@@ -5587,18 +5606,19 @@ export const translations: Record<Language, Translations> = {
     cashPositionExpiredHint: "A likely loss, not counted as an asset.",
     cashPositionHint: "Stock is valued at its purchase price, with the invoice's discount and PPN.",
     shiftTillExpenses: "Expenses from the till",
+    shiftTillIncomes: "Other income into the till",
     shiftOtherExpenses: "Other expenses during this shift (not from the till)",
     shiftUnrecordedExpense: "Any expense from the till not recorded yet? Record it before closing.",
     posDownPaymentMethod: "Down payment by",
     posSettingsNotLoaded: "Price settings (PPN) are not loaded yet. Try again in a moment.",
     posDownPaymentTooLarge: "Must be less than the total. Paid in full? Choose Cash or Card.",
     notificationCashExpenseDue: "{n} regular expense(s) not recorded this month: {names}",
-    notificationCashReviewPending: "{n} expense(s) awaiting review",
+    notificationCashReviewPending: "{n} cash record(s) awaiting review",
     auditModule_cash: "Cash book",
     audit_cash_income: "Recorded income",
     audit_cash_expense: "Recorded an expense",
     audit_cash_transfer: "Moved money",
-    audit_cash_approve: "Approved an expense",
+    audit_cash_approve: "Approved a cash record",
     audit_cash_reject: "Rejected an expense",
     audit_cash_repaid: "Marked an expense as paid back",
     audit_cash_void: "Cancelled a cash entry",
@@ -8278,14 +8298,14 @@ export const translations: Record<Language, Translations> = {
     // Cash book
     navGroupFinance: "Keuangan",
     navCash: "Kas",
-    navExpenses: "Pengeluaran",
     cashSubtitle: "Uang yang ada di apotek, serta semua yang masuk dan keluar",
-    expensesSubtitle: "Listrik, air, belanja kebutuhan, dan biaya operasional lainnya",
-    expensesSubtitleOwn: "Pengeluaran yang Anda catat. Akan ditinjau oleh owner, admin, atau apoteker penanggung jawab.",
-    cashTabBook: "Kas",
+    cashSubtitleOwn: "Pemasukan dan pengeluaran yang Anda catat. Akan ditinjau oleh owner, admin, atau apoteker penanggung jawab.",
+    cashTabBook: "Semua",
     cashTabPosition: "Posisi Keuangan",
     cashTabAccounts: "Tempat Simpan Uang",
-    cashTabCategories: "Kategori",
+    cashTabSettings: "Pengaturan",
+    cashCategoriesIncome: "Kategori pemasukan",
+    cashCategoriesExpense: "Kategori pengeluaran",
     cashKindCash: "Tunai",
     cashKindNonCash: "Nontunai",
     cashIn: "Masuk",
@@ -8309,7 +8329,7 @@ export const translations: Record<Language, Translations> = {
     cashInTills: "Termasuk {amount} di laci kasir",
     cashCountStock: "Hitung nilai stok",
     cashStockValue: "Nilai stok (harga beli)",
-    cashTotalWithStock: "Total termasuk stok",
+    cashTotalWithStock: "Total saldo + stok",
     cashOpeningTitle: "Isi saldo awal dulu",
     cashOpeningDesc: "Hitung uang yang ada sekarang di: {names}. Transaksi sebelum itu dianggap sudah termasuk.",
     cashOpeningSet: "Isi saldo",
@@ -8321,12 +8341,14 @@ export const translations: Record<Language, Translations> = {
     cashPeriodIn: "Uang masuk",
     cashPeriodOut: "Uang keluar",
     cashPeriodClosing: "Saldo akhir periode",
-    cashBreakdown: "Rincian masuk dan keluar",
+    cashFlowTitle: "Uang masuk dan keluar",
+    cashFlowNone: "Belum ada di periode ini",
+    cashShowAll: "Lihat semua",
+    cashShowLess: "Ringkas",
     cashAddExpense: "Catat pengeluaran",
     cashAddIncome: "Catat pemasukan",
     cashTransfer: "Pindah saldo",
     cashTransferDesc: "Misalnya setor uang tunai ke bank",
-    cashAddIncomeDesc: "Modal, hibah, dan pemasukan lain",
     cashExportDesc: "Semua data sesuai filter saat ini",
     cashFrom: "Dari",
     cashTo: "Ke",
@@ -8344,7 +8366,12 @@ export const translations: Record<Language, Translations> = {
     cashNotePlaceholder: "mis. token listrik Desember",
     cashFromYourTill: "Diambil dari laci Anda. Tercatat di rekap shift dan akan ditinjau.",
     cashFromCash: "Diambil dari uang tunai apotek dan akan ditinjau.",
-    cashNeedShift: "Buka shift dulu untuk mencatat pengeluaran dari laci.",
+    cashIntoYourTill: "Masuk ke laci Anda. Tercatat di rekap shift dan akan ditinjau.",
+    cashIntoCash: "Masuk ke uang tunai apotek dan akan ditinjau.",
+    cashIncomeNotePlaceholder: "mis. jual kardus bekas",
+    cashManagerOnly: "Khusus pengelola",
+    cashManagerOnlyHint: "Hanya owner, admin, dan apoteker penanggung jawab yang bisa memakainya. Kasir dan apoteker tidak melihatnya.",
+    cashNeedShift: "Buka shift dulu, karena uangnya lewat laci Anda.",
     cashSaving: "Menyimpan...",
     cashSaved: "Berhasil disimpan",
     cashDeleted: "Berhasil dihapus",
@@ -8361,9 +8388,11 @@ export const translations: Record<Language, Translations> = {
     cashReviewedBy: "Ditinjau oleh",
     cashRecordedAt: "Dicatat pada",
     cashNone: "Belum ada catatan",
-    cashNoneDesc: "Penjualan, pembayaran faktur, dan pengeluaran akan muncul di sini.",
+    cashNoneDesc: "Penjualan, pembayaran faktur, pemasukan, dan pengeluaran akan muncul di sini.",
     expensesNone: "Belum ada pengeluaran",
-    expensesNoneDesc: "Tekan Catat pengeluaran untuk menambah yang pertama.",
+    expensesNoneDesc: "Tekan Tambah untuk menambah yang pertama.",
+    incomeNone: "Belum ada pemasukan lain",
+    incomeNoneDesc: "Penjualan dan cicilan tercatat otomatis. Tekan Tambah untuk yang lain.",
     cashSearchPlaceholder: "Cari catatan, kategori, atau nomor...",
     cashAllTypes: "Masuk dan keluar",
     cashAllPlaces: "Semua tempat",
@@ -8410,18 +8439,19 @@ export const translations: Record<Language, Translations> = {
     cashPositionExpiredHint: "Potensi rugi, tidak dihitung sebagai aset.",
     cashPositionHint: "Stok dinilai dari harga beli, termasuk diskon dan PPN di faktur.",
     shiftTillExpenses: "Pengeluaran dari laci",
+    shiftTillIncomes: "Pemasukan lain ke laci",
     shiftOtherExpenses: "Pengeluaran lain selama shift (bukan dari laci)",
     shiftUnrecordedExpense: "Ada pengeluaran dari laci yang belum dicatat? Catat dulu sebelum menutup.",
     posDownPaymentMethod: "Uang muka dibayar dengan",
     posSettingsNotLoaded: "Pengaturan harga (PPN) belum termuat. Coba lagi sebentar.",
     posDownPaymentTooLarge: "Harus kurang dari total. Kalau dibayar penuh, pilih Tunai atau Kartu.",
     notificationCashExpenseDue: "{n} pengeluaran rutin belum dicatat bulan ini: {names}",
-    notificationCashReviewPending: "{n} pengeluaran menunggu review",
+    notificationCashReviewPending: "{n} catatan kas menunggu review",
     auditModule_cash: "Kas",
     audit_cash_income: "Mencatat pemasukan",
     audit_cash_expense: "Mencatat pengeluaran",
     audit_cash_transfer: "Memindahkan saldo",
-    audit_cash_approve: "Menyetujui pengeluaran",
+    audit_cash_approve: "Menyetujui catatan kas",
     audit_cash_reject: "Menolak pengeluaran",
     audit_cash_repaid: "Menandai uang sudah diganti",
     audit_cash_void: "Membatalkan catatan kas",

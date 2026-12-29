@@ -162,7 +162,7 @@ export function PurchaseReportTab(): JSX.Element {
 
           {/* Detail tabs */}
           <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as DetailTab)}>
-            <TabsList>
+            <TabsList variant="line">
               <TabsTrigger value="invoices">{t.reportPurchaseInvoiceList}</TabsTrigger>
               <TabsTrigger value="by-distributor">{t.reportPurchaseByDistributor}</TabsTrigger>
             </TabsList>

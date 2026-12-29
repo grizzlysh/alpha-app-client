@@ -10,6 +10,8 @@ import { Calendar } from "./calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 
 export interface DateInputProps {
+  /** Without the day name, for narrow places such as toolbars. */
+  short?: boolean;
   /** yyyy-MM-dd */
   value?: string;
   onChange?: (value: string) => void;
@@ -42,6 +44,7 @@ const DateInput = React.forwardRef<HTMLButtonElement, DateInputProps>(
       maxDate,
       minDate,
       showShortcuts = true,
+      short = false,
       "aria-invalid": ariaInvalid,
     },
     ref
@@ -89,7 +92,7 @@ const DateInput = React.forwardRef<HTMLButtonElement, DateInputProps>(
             {selected ? (
               // e.g. "Senin, 9 Nov 2026" / "Mon, Nov 9, 2026"
               <span className="truncate">
-                {format(selected, language === "id" ? "EEEE, d MMM yyyy" : "EEE, MMM d, yyyy", { locale })}
+                {format(selected, short ? "d MMM yyyy" : language === "id" ? "EEEE, d MMM yyyy" : "EEE, MMM d, yyyy", { locale })}
               </span>
             ) : (
               <span>{placeholder ?? t.datePickPlaceholder}</span>

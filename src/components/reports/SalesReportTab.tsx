@@ -161,7 +161,7 @@ export function SalesReportTab(): JSX.Element {
 
           {/* Detail tabs */}
           <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as DetailTab)}>
-            <TabsList>
+            <TabsList variant="line">
               <TabsTrigger value="transactions">{t.reportSalesTransactions}</TabsTrigger>
               <TabsTrigger value="daily">{t.reportSalesDailyRevenue}</TabsTrigger>
               <TabsTrigger value="top-medicines">{t.reportSalesTopMedicines}</TabsTrigger>

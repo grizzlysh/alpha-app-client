@@ -61,7 +61,7 @@ export interface ShiftSale {
   refundedHere: boolean;
 }
 
-/** An expense recorded in the cash book while the shift was open. */
+/** Income or an expense recorded in the cash book while the shift was open. */
 export interface ShiftExpense {
   uuid: string;
   amount: number;
@@ -76,6 +76,8 @@ export interface ShiftExpense {
 export interface ShiftDetail extends Shift {
   /** Cash in and out recorded by older versions. */
   cashMovements: ShiftCashMovement[];
+  /** Other income put into this till. */
+  incomes: ShiftExpense[];
   /** Paid from this till. */
   expenses: ShiftExpense[];
   /** Paid from elsewhere meanwhile; managers only, for information. */

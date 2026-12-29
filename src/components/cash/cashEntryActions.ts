@@ -15,7 +15,7 @@ interface EntryActionItem {
 export function entryActions(entry: CashEntry, canReview: boolean, t: Translations): EntryActionItem[] {
   const items: (EntryActionItem | false)[] = [
     canReview && entry.status === "PENDING" && { key: "approve", label: t.cashApprove, icon: Check },
-    canReview && entry.status === "PENDING" && { key: "reject", label: t.cashReject, icon: ThumbsDown },
+    canReview && entry.status === "PENDING" && entry.type === "OUT" && { key: "reject", label: t.cashReject, icon: ThumbsDown },
     canReview && entry.status === "REJECTED" && { key: "repaid", label: t.cashRepaid, icon: Undo2 },
     entry.canVoid && { key: "void", label: t.cashVoid, icon: CircleSlash },
   ];

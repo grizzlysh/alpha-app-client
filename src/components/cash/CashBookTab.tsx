@@ -1,10 +1,9 @@
 import type { JSX } from "react";
 import { useState } from "react";
-import { ArrowDownLeft, ArrowLeftRight, Download, Plus } from "lucide-react";
+import { ArrowLeftRight, Download } from "lucide-react";
 
 import { SearchInput } from "@/components/shared/SearchInput";
 import { ToolbarMoreMenu } from "@/components/shared/ToolbarMoreMenu";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Combobox } from "@/components/ui/combobox";
 import { useCashEntryActions } from "@/hooks/useCashEntryActions";
@@ -15,15 +14,13 @@ import type { CashAccount, CashEntrySource, CashEntryType } from "@/types/cash";
 import { toDateInputValue } from "@/utils/dateHelpers";
 import { CashBalances } from "./CashBalances";
 import { CashDateFilter } from "./CashDateFilter";
-import { CashEntryFormModal } from "./CashEntryFormModal";
 import { CashEntryTable } from "./CashEntryTable";
+import { CashOpeningAlert } from "./CashOpeningAlert";
 import { CashPeriodSummary } from "./CashPeriodSummary";
 import { CashReasonModal } from "./CashReasonModal";
 import { CashTransferModal } from "./CashTransferModal";
 import { downloadCashEntries } from "./cashExport";
 import { CASH_SOURCES, sourceLabel } from "./cashLabels";
-
-type ModalState = CashEntryType | "transfer" | null;
 
 const thisMonth = (): { dateFrom: string; dateTo: string } => {
   const now = new Date();
@@ -36,25 +33,30 @@ export function CashBookTab({ accounts }: { accounts: CashAccount[] }): JSX.Elem
   const canManage = useCan()("cash.manage");
   const list = useCashEntryList({}, thisMonth());
   const { onAction, asking, closeAsking } = useCashEntryActions();
-  const [modal, setModal] = useState<ModalState>(null);
+  const [transferring, setTransferring] = useState(false);
   const { filters, setFilters } = list;
 
   return (
-    <div className="space-y-6">
-      <CashBalances accounts={accounts} />
-      {/* The period and place apply to the totals and to the list below. */}
-      <div className="flex flex-wrap items-center gap-2">
-        <CashDateFilter dateFrom={filters.dateFrom} dateTo={filters.dateTo} onChange={setFilters} inputClassName="md:w-52" />
-        <Combobox
-          value={filters.accountUuid ?? ""}
-          onValueChange={(v) => setFilters({ accountUuid: v || undefined })}
-          options={[{ value: "", label: t.cashAllPlaces }, ...accounts.map((a) => ({ value: a.uuid, label: a.name }))]}
-          className="shrink-0 rounded-xl md:w-40"
+    <div className="space-y-4">
+      {canManage && <CashOpeningAlert accounts={accounts} />}
+      <div className="grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <CashBalances accounts={accounts} />
+        {/* The period and place apply to these figures and to the list below. */}
+        <CashPeriodSummary
+          params={{ dateFrom: filters.dateFrom || undefined, dateTo: filters.dateTo || undefined, accountUuid: filters.accountUuid }}
+          filters={
+            <>
+              <CashDateFilter dateFrom={filters.dateFrom} dateTo={filters.dateTo} onChange={setFilters} />
+              <Combobox
+                value={filters.accountUuid ?? ""}
+                onValueChange={(v) => setFilters({ accountUuid: v || undefined })}
+                options={[{ value: "", label: t.cashAllPlaces }, ...accounts.map((a) => ({ value: a.uuid, label: a.name }))]}
+                className="shrink-0 rounded-xl md:w-40"
+              />
+            </>
+          }
         />
       </div>
-      <CashPeriodSummary
-        params={{ dateFrom: filters.dateFrom || undefined, dateTo: filters.dateTo || undefined, accountUuid: filters.accountUuid }}
-      />
       <Card className="overflow-hidden">
         <div className="border-b border-border md:overflow-x-auto">
           <div className="table-toolbar">
@@ -83,8 +85,7 @@ export function CashBookTab({ accounts }: { accounts: CashAccount[] }): JSX.Elem
             />
             <ToolbarMoreMenu
               actions={[
-                canManage && { key: "income", icon: ArrowDownLeft, label: t.cashAddIncome, description: t.cashAddIncomeDesc, onSelect: () => setModal("IN") },
-                canManage && { key: "transfer", icon: ArrowLeftRight, label: t.cashTransfer, description: t.cashTransferDesc, onSelect: () => setModal("transfer") },
+                canManage && { key: "transfer", icon: ArrowLeftRight, label: t.cashTransfer, description: t.cashTransferDesc, onSelect: () => setTransferring(true) },
                 {
                   key: "export",
                   icon: Download,
@@ -95,12 +96,6 @@ export function CashBookTab({ accounts }: { accounts: CashAccount[] }): JSX.Elem
                 },
               ]}
             />
-            {canManage && (
-              <Button onClick={() => setModal("OUT")} variant="success" className="shrink-0 gap-2 rounded-xl">
-                <Plus className="h-4 w-4" />
-                <span className="hidden sm:inline">{t.cashAddExpense}</span>
-              </Button>
-            )}
           </div>
         </div>
         <CashEntryTable
@@ -113,8 +108,7 @@ export function CashBookTab({ accounts }: { accounts: CashAccount[] }): JSX.Elem
         />
       </Card>
 
-      {(modal === "IN" || modal === "OUT") && <CashEntryFormModal type={modal} onClose={() => setModal(null)} />}
-      {modal === "transfer" && <CashTransferModal accounts={accounts} onClose={() => setModal(null)} />}
+      {transferring && <CashTransferModal accounts={accounts} onClose={() => setTransferring(false)} />}
       {asking && <CashReasonModal {...asking} onClose={closeAsking} />}
     </div>
   );

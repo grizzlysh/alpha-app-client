@@ -27,7 +27,6 @@ import {
   Wallet,
   ScrollText,
   Landmark,
-  HandCoins,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useSelector } from "react-redux";
@@ -144,8 +143,7 @@ export const PHARMACY_NAV_GROUPS: NavGroup[] = [
   {
     label: "navGroupFinance",
     items: [
-      { key: "cash", labelKey: "navCash", icon: Landmark, path: "/cash", permission: ["cash.read", "cash.manage"] },
-      { key: "expenses", labelKey: "navExpenses", icon: HandCoins, path: "/expenses", permission: ["expenses.create", "cash.read", "cash.manage"] },
+      { key: "cash", labelKey: "navCash", icon: Landmark, path: "/cash", permission: ["expenses.create", "cash.read", "cash.manage"] },
     ],
   },
   {

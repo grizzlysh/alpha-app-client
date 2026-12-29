@@ -156,7 +156,7 @@ export function StockMovementReportTab(): JSX.Element {
 
           {/* Detail tabs */}
           <Tabs defaultValue="list">
-            <TabsList>
+            <TabsList variant="line">
               <TabsTrigger value="list">{t.reportSMMovementList}</TabsTrigger>
             </TabsList>
 

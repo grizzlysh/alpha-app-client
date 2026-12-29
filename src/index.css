@@ -64,6 +64,9 @@
     --brand-end:            138 60% 18%;           /* dark forest green    */
     --brand-hover-start:    142 52% 28%;
     --brand-hover-end:      138 60% 14%;
+    /* Balance card: bright leaf in one corner, deep teal in the other */
+    --glow-leaf:            96 58% 52%;
+    --glow-teal:            172 74% 20%;
 
     /* ── Status ──────────────────────────────────────────────
        Pharmacy-specific indicator colors
@@ -153,6 +156,8 @@
     --brand-end:            138 52% 13%;           /* very dark green      */
     --brand-hover-start:    142 44% 21%;
     --brand-hover-end:      138 52% 10%;
+    --glow-leaf:            100 50% 44%;
+    --glow-teal:            172 70% 16%;
 
     /* ── Status ─────────────────────────────────────────── */
     --success:              120 18% 52%;
@@ -237,6 +242,16 @@
 @layer utilities {
   .name-case {
     text-transform: var(--name-case, uppercase);
+  }
+}
+
+/* The cash balance card. White text sits on the darker left side and middle. */
+@layer components {
+  .balance-gradient {
+    background:
+      radial-gradient(70% 60% at 108% -12%, hsl(var(--glow-leaf)) 0%, hsl(var(--glow-leaf) / 0) 100%),
+      radial-gradient(75% 60% at 0% 108%, hsl(var(--glow-teal)) 0%, hsl(var(--glow-teal) / 0) 100%),
+      linear-gradient(135deg, hsl(var(--brand-mid)) 0%, hsl(var(--brand-start)) 42%, hsl(var(--brand-end)) 100%);
   }
 }
 

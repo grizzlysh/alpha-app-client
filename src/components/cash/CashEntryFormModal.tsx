@@ -40,7 +40,7 @@ interface CashEntryFormModalProps {
 }
 
 /**
- * Records income or an expense. Managers choose the place; other staff pay from
+ * Records income or an expense. Managers choose the place; other staff use
  * their own till (shifts on) or the pharmacy's cash, which the server decides.
  */
 export function CashEntryFormModal({ type, tillShiftUuid, onClose }: CashEntryFormModalProps): JSX.Element {
@@ -62,15 +62,15 @@ export function CashEntryFormModal({ type, tillShiftUuid, onClose }: CashEntryFo
 
   const isExpense = type === "OUT";
   const place = watch("place");
-  const tills = isExpense && sources?.shiftEnabled ? sources.tills : [];
+  const tills = sources?.shiftEnabled ? sources.tills : [];
   const places = [
     ...(sources?.accounts ?? []).map((a) => ({ value: a.uuid, label: `${a.name} · ${kindLabel(a.kind, t)}` })),
     ...tills.map((till) => ({ value: TILL + till.shiftUuid, label: `${t.cashTill} · ${till.cashier}` })),
   ];
-  const fromOwnTill = !canManage && !!sources?.shiftEnabled;
-  const needsShift = fromOwnTill && !sources?.tills.some((till) => till.isMine);
-  // Cash leaves a till the moment it is recorded, so there is no date to choose.
-  const showDate = !fromOwnTill && !place.startsWith(TILL);
+  const usesOwnTill = !canManage && !!sources?.shiftEnabled;
+  const needsShift = usesOwnTill && !sources?.tills.some((till) => till.isMine);
+  // Cash enters or leaves a till the moment it is recorded, so there is no date to choose.
+  const showDate = !usesOwnTill && !place.startsWith(TILL);
 
   function submit(v: FormValues): void {
     const till = v.place.startsWith(TILL);
@@ -96,7 +96,11 @@ export function CashEntryFormModal({ type, tillShiftUuid, onClose }: CashEntryFo
       {!canManage && sources && (
         <p className="flex items-start gap-2 rounded-xl bg-muted px-3 py-2.5 text-sm text-muted-foreground">
           <Info className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden />
-          {needsShift ? t.cashNeedShift : fromOwnTill ? t.cashFromYourTill : t.cashFromCash}
+          {needsShift
+            ? t.cashNeedShift
+            : usesOwnTill
+              ? isExpense ? t.cashFromYourTill : t.cashIntoYourTill
+              : isExpense ? t.cashFromCash : t.cashIntoCash}
         </p>
       )}
       <CashField id="cash-category" label={t.cashCategory} error={errors.categoryUuid?.message}>
@@ -144,7 +148,7 @@ export function CashEntryFormModal({ type, tillShiftUuid, onClose }: CashEntryFo
         </CashField>
       )}
       <CashField id="cash-note" label={t.cashNote}>
-        <Textarea id="cash-note" rows={2} placeholder={isExpense ? t.cashNotePlaceholder : undefined} className="rounded-xl" {...register("note")} />
+        <Textarea id="cash-note" rows={2} placeholder={isExpense ? t.cashNotePlaceholder : t.cashIncomeNotePlaceholder} className="rounded-xl" {...register("note")} />
       </CashField>
     </CashDialog>
   );

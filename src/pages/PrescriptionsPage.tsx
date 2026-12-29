@@ -8,8 +8,8 @@ import { Plus, FileText, Clock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Combobox } from "@/components/ui/combobox";
-import { cn } from "@/utils/cn";
 import type { RootState } from "@/store";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useCan } from "@/hooks/usePermission";
@@ -166,42 +166,23 @@ export default function PrescriptionsPage(): JSX.Element {
         <p className="mt-0.5 text-sm text-muted-foreground">{t.prescriptionsSubtitle}</p>
       </div>
 
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as ActiveTab)} className="gap-4">
+      <TabsList aria-label={t.navPrescriptions}>
+        <TabsTrigger value="all">
+          <FileText className="h-4 w-4" />
+          {t.prescriptionAllTab}
+        </TabsTrigger>
+        <TabsTrigger value="queue">
+          <Clock className="h-4 w-4" />
+          {t.prescriptionQueueTab}
+          {queue.length > 0 && (
+            <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-yellow-500 px-1.5 text-xs font-bold text-white">
+              {queue.length}
+            </span>
+          )}
+        </TabsTrigger>
+      </TabsList>
       <Card className="overflow-hidden">
-        {/* Tab bar */}
-        <div className="flex items-center gap-0 border-b border-border px-5">
-          <button
-            type="button"
-            onClick={() => setActiveTab("all")}
-            className={cn(
-              "flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition-colors",
-              activeTab === "all"
-                ? "border-primary text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <FileText className="h-4 w-4" />
-            {t.prescriptionAllTab}
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("queue")}
-            className={cn(
-              "flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition-colors",
-              activeTab === "queue"
-                ? "border-primary text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <Clock className="h-4 w-4" />
-            {t.prescriptionQueueTab}
-            {queue.length > 0 && (
-              <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-yellow-500 px-1.5 text-xs font-bold text-white">
-                {queue.length}
-              </span>
-            )}
-          </button>
-        </div>
-
         {/* Toolbar — only on "all" tab */}
         {activeTab === "all" && (
           <div className="border-b border-border md:overflow-x-auto">
@@ -265,6 +246,7 @@ export default function PrescriptionsPage(): JSX.Element {
           />
         )}
       </Card>
+      </Tabs>
 
       {/* Detail panel */}
       {modal?.mode === "detail" && (

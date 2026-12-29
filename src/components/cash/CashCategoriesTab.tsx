@@ -1,13 +1,14 @@
 import type { JSX } from "react";
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { BellRing, MoreVertical, Pencil, Plus, Power, Tags, Trash2 } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { BellRing, LockKeyhole, MoreVertical, Pencil, Plus, Power, Tags, Trash2 } from "lucide-react";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import type { Translations } from "@/configs/i18n";
@@ -33,10 +34,10 @@ export function CashCategoriesTab(): JSX.Element {
       {(["OUT", "IN"] as const).map((type) => (
         <Card key={type} className="overflow-hidden">
           <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
-            <h3 className="font-semibold text-foreground">{type === "OUT" ? t.cashExpense : t.cashIncome}</h3>
+            <h3 className="font-semibold text-foreground">{type === "OUT" ? t.cashCategoriesExpense : t.cashCategoriesIncome}</h3>
             <Button variant="success" size="sm" className="gap-2 rounded-xl" onClick={() => setModal({ type })}>
               <Plus className="h-4 w-4" />
-              {t.cashCategoryAdd}
+              {t.add}
             </Button>
           </div>
           <ul className="divide-y divide-border text-sm">
@@ -49,6 +50,12 @@ export function CashCategoriesTab(): JSX.Element {
                       {c.name}
                       {!c.isActive && <StatusBadge status="INACTIVE" label={t.cashInactive} />}
                     </p>
+                    {c.managerOnly && (
+                      <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <LockKeyhole className="h-3 w-3" aria-hidden />
+                        {t.cashManagerOnly}
+                      </p>
+                    )}
                     {c.reminderDay !== null && (
                       <p className="flex items-center gap-1 text-xs text-muted-foreground">
                         <BellRing className="h-3 w-3" aria-hidden />
@@ -91,6 +98,7 @@ const makeSchema = (t: Translations) =>
   z.object({
     name: z.string().trim().min(1, t.cashNameRequired).max(60),
     reminderDay: z.string().refine((v) => v === "" || (/^\d{1,2}$/.test(v) && Number(v) >= 1 && Number(v) <= 31), t.cashReminderInvalid),
+    managerOnly: z.boolean(),
   });
 type FormValues = z.infer<ReturnType<typeof makeSchema>>;
 
@@ -98,18 +106,19 @@ function CategoryFormModal({ type, category, onClose }: NonNullable<ModalState> 
   const { t } = useLanguage();
   const mutation = useCashMutation(
     (v: FormValues) => {
-      const payload = { name: v.name, reminderDay: v.reminderDay ? Number(v.reminderDay) : null };
+      const payload = { name: v.name, reminderDay: v.reminderDay ? Number(v.reminderDay) : null, managerOnly: v.managerOnly };
       return category ? updateCashCategory(category.uuid, payload) : createCashCategory({ ...payload, type });
     },
     { onDone: onClose }
   );
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(makeSchema(t)),
-    defaultValues: { name: category?.name ?? "", reminderDay: category?.reminderDay ? String(category.reminderDay) : "" },
+    defaultValues: { name: category?.name ?? "", reminderDay: category?.reminderDay ? String(category.reminderDay) : "", managerOnly: category?.managerOnly ?? false },
   });
   return (
     <CashDialog
@@ -127,6 +136,19 @@ function CategoryFormModal({ type, category, onClose }: NonNullable<ModalState> 
           <Input id="cash-category-reminder" inputMode="numeric" maxLength={2} className="rounded-xl" {...register("reminderDay")} />
         </CashField>
       )}
+      <Controller
+        control={control}
+        name="managerOnly"
+        render={({ field }) => (
+          <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+            <Checkbox checked={field.value} onChange={(e) => field.onChange(e.target.checked)} className="mt-0.5" />
+            <span>
+              <span className="font-medium text-foreground">{t.cashManagerOnly}</span>
+              <span className="block text-xs text-muted-foreground">{t.cashManagerOnlyHint}</span>
+            </span>
+          </label>
+        )}
+      />
     </CashDialog>
   );
 }

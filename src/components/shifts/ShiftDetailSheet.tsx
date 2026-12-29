@@ -88,8 +88,9 @@ export function ShiftDetailSheet({ shiftUuid, canClose, tolerance, onClose }: Sh
                 </div>
               )}
 
+              {shift.incomes.length > 0 && <ExpenseList title={t.shiftTillIncomes} expenses={shift.incomes} sign="+" />}
               <ExpenseList title={t.shiftTillExpenses} expenses={shift.expenses} />
-              {shift.otherExpenses.length > 0 && <ExpenseList title={t.shiftOtherExpenses} expenses={shift.otherExpenses} showAccount />}
+              {shift.otherExpenses.length > 0 && <ExpenseList title={t.shiftOtherExpenses} expenses={shift.otherExpenses} sign="" />}
 
               {shift.cashMovements.length > 0 && (
                 <section>
@@ -153,10 +154,11 @@ export function ShiftDetailSheet({ shiftUuid, canClose, tolerance, onClose }: Sh
 interface ExpenseListProps {
   title: string;
   expenses: ShiftExpense[];
-  showAccount?: boolean;
+  /** Empty: money that did not go through this till, so its place is named. */
+  sign?: "+" | "−" | "";
 }
 
-function ExpenseList({ title, expenses, showAccount = false }: ExpenseListProps): JSX.Element {
+function ExpenseList({ title, expenses, sign = "−" }: ExpenseListProps): JSX.Element {
   const { t } = useLanguage();
   return (
     <section>
@@ -170,11 +172,11 @@ function ExpenseList({ title, expenses, showAccount = false }: ExpenseListProps)
               <div className="min-w-0">
                 <p className="text-foreground">{[e.category, e.note].filter(Boolean).join(" · ")}</p>
                 <p className="text-xs text-muted-foreground">
-                  {[time(e.createdAt), showAccount && e.account, e.status !== "APPROVED" && statusLabel(e.status, t)].filter(Boolean).join(" · ")}
+                  {[time(e.createdAt), !sign && e.account, e.status !== "APPROVED" && statusLabel(e.status, t)].filter(Boolean).join(" · ")}
                 </p>
               </div>
-              <span className={cn("whitespace-nowrap tabular-nums", showAccount ? "text-muted-foreground" : "text-destructive")}>
-                {showAccount ? "" : "−"}
+              <span className={cn("whitespace-nowrap tabular-nums", sign === "" ? "text-muted-foreground" : sign === "+" ? "text-success" : "text-destructive")}>
+                {sign}
                 {formatCurrency(e.amount)}
               </span>
             </li>

@@ -39,6 +39,8 @@ export interface CashCategory {
   name: string;
   type: CashEntryType;
   reminderDay: number | null;
+  /** Hidden from staff without cash.manage. */
+  managerOnly: boolean;
   isActive: boolean;
 }
 
@@ -137,10 +139,12 @@ export interface CreateCashCategoryPayload {
   name: string;
   type: CashEntryType;
   reminderDay: number | null;
+  managerOnly: boolean;
 }
 
 export interface UpdateCashCategoryPayload {
   name?: string;
   isActive?: boolean;
   reminderDay?: number | null;
+  managerOnly?: boolean;
 }
