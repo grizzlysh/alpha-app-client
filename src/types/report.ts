@@ -46,6 +46,7 @@ export interface SalesSummary {
   totalRevenue: number;
   totalSales: number;
   averageOrderValue: number;
+  adjustmentAmount: number;
   paymentBreakdown: SalesPaymentBreakdown[];
 }
 
@@ -61,6 +62,7 @@ export interface SalesExportRow {
   ppnAmount: number;
   grandTotal: number;
   paidAmount: number;
+  adjustmentAmount: number;
   paymentStatus: string;
 }
 
@@ -80,6 +82,7 @@ export interface PurchaseByDistributor {
   invoiceCount: number;
   totalAmount: number;
   paidAmount: number;
+  adjustmentAmount: number;
   unpaidAmount: number;
 }
 
@@ -91,6 +94,7 @@ export interface PurchaseInvoiceRow {
   purchaseOrderNumber: string | null;
   totalAmount: number;
   paidAmount: number;
+  adjustmentAmount: number;
   paymentStatus: string;
 }
 
@@ -98,6 +102,7 @@ export interface PurchaseSummary {
   totalInvoices: number;
   totalAmount: number;
   paidAmount: number;
+  adjustmentAmount: number;
   unpaidAmount: number;
 }
 

@@ -8,7 +8,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import type { RootState } from "@/store";
 import type { Translations } from "@/configs/i18n";
 import type { Sale } from "@/types/sale";
-import { getPaymentMethodLabel, formatCurrency, formatDate } from "./salesUtils";
+import { getPaymentMethodLabel, formatCurrency, formatDate, saleOutstanding } from "./salesUtils";
 import { SalePrintModal, type SalePrintMeta } from "./SalePrintModal";
 
 function formatDateTime(value: string): string {
@@ -60,7 +60,7 @@ export function SaleSuccessModal({ sale, amountReceived, t, onNewSale }: SaleSuc
                   [
                     t.saleTypeCredit,
                     sale.paidAmount > 0 && `${t.posDownPaymentLabel} ${formatCurrency(sale.paidAmount)}`,
-                    `${t.posRemainingLabel} ${formatCurrency(sale.grandTotal - sale.paidAmount)}`,
+                    `${t.posRemainingLabel} ${formatCurrency(saleOutstanding(sale))}`,
                   ]
                     .filter(Boolean)
                     .join(" · ")

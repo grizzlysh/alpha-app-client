@@ -20,7 +20,7 @@ import {
   getInitials,
   getAvatarColor,
   formatDate,
-  formatRupiah,
+  formatCurrency,
   getStockStatusClass,
   getStockStatusKey,
   daysUntilExpiry,
@@ -30,6 +30,7 @@ import { LockedCabinetBadge } from "@/components/shared/LockedCabinetBadge";
 import { needsLockedCabinet } from "@/utils/orderLetter";
 import { useNameFormat } from "@/hooks/useNameFormat";
 import { useExpiryAlertDays } from "@/hooks/useExpiryAlertDays";
+import { formatNumber } from "@/utils/money";
 
 // ── Batch table ───────────────────────────────────────────────────────────────
 
@@ -118,7 +119,7 @@ function BatchTable({
 
                       {/* Qty */}
                       <td className="px-3 py-3 text-right tabular-nums text-foreground">
-                        {detail.quantityPieces.toLocaleString("id-ID")}{" "}
+                        {formatNumber(detail.quantityPieces)}{" "}
                         <span className="text-muted-foreground">{unit}</span>
                       </td>
 
@@ -346,11 +347,11 @@ export function StockDetailPanel({
           <div className="divide-y divide-border px-5">
             <InfoPair
               label={t.stockTotalPieces}
-              value={`${stock.totalPieces.toLocaleString("id-ID")} ${stock.medicine.unit}`}
+              value={`${formatNumber(stock.totalPieces)} ${stock.medicine.unit}`}
             />
             <InfoPair
               label={t.stockReorderLevel}
-              value={`${stock.reorderLevel.toLocaleString("id-ID")} ${stock.medicine.unit}`}
+              value={`${formatNumber(stock.reorderLevel)} ${stock.medicine.unit}`}
             />
           </div>
 
@@ -358,7 +359,7 @@ export function StockDetailPanel({
           <div className="px-5 py-4">
             <p className="mb-2 text-sm text-muted-foreground">{t.stockEffectivePrice}</p>
             <p className="text-sm font-semibold text-foreground">
-              {formatRupiah(stock.effectiveSellingPrice)}
+              {formatCurrency(stock.effectiveSellingPrice)}
             </p>
             {stock.isManualPrice && (
               <p className="mt-0.5 text-xs text-muted-foreground">{t.stockManualPriceNote}</p>
@@ -366,11 +367,11 @@ export function StockDetailPanel({
             <div className="mt-2 space-y-1 rounded-lg bg-muted/50 px-3 py-2">
               <div className="flex justify-between text-xs">
                 <span className="text-muted-foreground">{t.stockBasePrice}</span>
-                <span className="text-foreground">{formatRupiah(stock.basePrice)}</span>
+                <span className="text-foreground">{formatCurrency(stock.basePrice)}</span>
               </div>
               <div className="flex justify-between text-xs">
                 <span className="text-muted-foreground">{t.stockCalculatedPrice}</span>
-                <span className="text-foreground">{formatRupiah(stock.calculatedPrice)}</span>
+                <span className="text-foreground">{formatCurrency(stock.calculatedPrice)}</span>
               </div>
             </div>
           </div>

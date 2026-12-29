@@ -1,5 +1,6 @@
 import { addSheet, downloadWorkbook, loadWorkbook, newWorkbook, sheetToGrid } from "@/utils/excel";
 import type { ImportRow } from "@/types/dataTransfer";
+import { parseNumber } from "@/utils/money";
 
 /** One column of an import/export sheet: its field, Indonesian header and accepted header spellings. */
 export interface SheetColumn {
@@ -16,18 +17,6 @@ const isoDate = (d: Date): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 export class SheetEmptyError extends Error {}
-
-/** Numbers typed as text: "1.000" / "1.250,50" (Indonesian), "1,000.5", "Rp 3.500". */
-export function parseNumber(v: unknown): number | undefined {
-  if (typeof v === "number") return v;
-  let s = String(v ?? "").replace(/[^\d.,-]/g, "");
-  if (!s) return undefined;
-  if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
-  else if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");
-  else s = s.replace(",", ".");
-  const n = Number(s);
-  return Number.isFinite(n) ? n : undefined;
-}
 
 /** Reads the first sheet; columns are matched by header text, unknown columns are ignored. */
 export async function readSheet(file: File, columns: SheetColumn[]): Promise<ImportRow[]> {

@@ -16,15 +16,7 @@ import {
   canDelete,
   formatDate,
 } from "./stockReturnUtils";
-
-function formatIDR(value: string | number): string {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(Number(value));
-}
+import { formatCurrency } from "@/utils/money";
 
 export interface StockReturnDetailPanelProps {
   stockReturn: StockReturn;
@@ -131,7 +123,7 @@ export function StockReturnDetailPanel({
         {isRejected && (
           <InfoPair label={t.srRejectionReason} value={stockReturn.rejectionReason} />
         )}
-        <InfoPair label={t.srTotalAmount} value={formatIDR(stockReturn.totalAmount)} />
+        <InfoPair label={t.srTotalAmount} value={formatCurrency(Number(stockReturn.totalAmount))} />
       </div>
 
       {/* Items */}
@@ -168,10 +160,10 @@ export function StockReturnDetailPanel({
                 </p>
                 <div className="mt-1.5 flex items-center justify-between">
                   <span className="text-xs text-muted-foreground">
-                    {formatIDR(item.price)} × {item.quantityPieces}
+                    {formatCurrency(Number(item.price))} × {item.quantityPieces}
                   </span>
                   <span className="text-xs font-semibold text-foreground">
-                    {formatIDR(item.totalAmount)}
+                    {formatCurrency(Number(item.totalAmount))}
                   </span>
                 </div>
               </div>

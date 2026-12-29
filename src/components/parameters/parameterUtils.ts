@@ -2,6 +2,7 @@ export { formatDate } from "@/utils/dateHelpers";
 import type { Translations } from "@/configs/i18n";
 import type { Parameter } from "@/types/parameters";
 import { isNameCase, type NameCase } from "@/utils/nameFormat";
+import { formatCurrency, type MoneySettings } from "@/utils/money";
 import { isMedicineNameFormat, type MedicineNameFormat } from "@/utils/medicineName";
 import { isPatientCareMode, PATIENT_CARE_MODE_KEY, type PatientCareMode } from "@/utils/patientCare";
 
@@ -45,6 +46,39 @@ export function paramChoices({ key, dataType }: Pick<Parameter, "key" | "dataTyp
       ];
     case "DEFAULT_CURRENCY":
       return [{ value: "IDR", label: t.paramCurrencyIdr }];
+    case "CURRENCY_THOUSAND_SEPARATOR":
+      return [
+        { value: "DOT", label: `${t.paramSeparatorDot} (200.313)` },
+        { value: "COMMA", label: `${t.paramSeparatorComma} (200,313)` },
+      ];
+    case "CURRENCY_DECIMAL_SEPARATOR":
+      return [
+        { value: "COMMA", label: `${t.paramSeparatorComma} (1.250,50)` },
+        { value: "DOT", label: `${t.paramSeparatorDot} (1,250.50)` },
+      ];
+    case "CURRENCY_DECIMAL_DIGITS":
+      return ["0", "1", "2"].map((n) => ({ value: n, label: n === "0" ? t.paramDecimalsNone : t.paramDecimals.replace("{n}", n) }));
+    default:
+      return null;
+  }
+}
+
+/** Parameters that hold an amount in rupiah. */
+export const isMoneyParam = (key: string): boolean =>
+  ["PAYMENT_ROUNDING_LIMIT", "CASHIER_SHIFT_OPENING_CASH", "CASHIER_SHIFT_DIFFERENCE_TOLERANCE"].includes(key);
+
+/** The money settings after one of their parameters changed; null when it isn't one. */
+export function changedMoneySettings(key: string, value: string, now: MoneySettings): MoneySettings | null {
+  switch (key) {
+    case "CURRENCY_THOUSAND_SEPARATOR":
+      return { ...now, thousandSeparator: value === "COMMA" ? "COMMA" : "DOT" };
+    // The two are never the same: the server changes the other one along.
+    case "CURRENCY_DECIMAL_SEPARATOR":
+      return { ...now, thousandSeparator: value === "COMMA" ? "DOT" : "COMMA" };
+    case "CURRENCY_DECIMAL_DIGITS":
+      return { ...now, decimalDigits: Number(value) };
+    case "PAYMENT_ROUNDING_LIMIT":
+      return { ...now, roundingLimit: Number(value) };
     default:
       return null;
   }
@@ -56,5 +90,6 @@ export function displayParamValue(parameter: Pick<Parameter, "key" | "value" | "
   if (key === "NAME_DISPLAY_CASE" && isNameCase(value)) return nameCaseLabel(value, t);
   if (key === "MEDICINE_NAME_FORMAT" && isMedicineNameFormat(value)) return medicineNameFormatLabel(value, t);
   if (key === PATIENT_CARE_MODE_KEY && isPatientCareMode(value)) return patientCareLabel(value, t);
+  if (isMoneyParam(key)) return formatCurrency(Number(value));
   return paramChoices(parameter, t)?.find((c) => c.value === value)?.label ?? value;
 }

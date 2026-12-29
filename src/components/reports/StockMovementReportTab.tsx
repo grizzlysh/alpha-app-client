@@ -18,6 +18,7 @@ import { useReportSort } from "@/hooks/useReportSort";
 import { buildDateParams, formatDate, MOVEMENT_SORT_KEYS } from "./reportUtils";
 import { exportToCsv, exportToXlsx } from "./reportExport";
 import { useNameFormat } from "@/hooks/useNameFormat";
+import { formatNumber } from "@/utils/money";
 
 type TypeFilter = "IN" | "OUT" | "all";
 type ReasonFilter = "PURCHASE" | "SALE" | "RETURN" | "ADJUSTMENT" | "DISPOSAL" | "DAMAGED" | "TRANSFER" | "DONATION" | "all";
@@ -149,8 +150,8 @@ export function StockMovementReportTab(): JSX.Element {
           <ReportSection title={t.reportSummaryTitle}>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               <StatCard label={t.reportSMTotalMovements} value={String(summary.totalMovements)} />
-              <StatCard label={t.reportSMTotalIn} value={summary.totalInQty.toLocaleString("id-ID")} />
-              <StatCard label={t.reportSMTotalOut} value={summary.totalOutQty.toLocaleString("id-ID")} />
+              <StatCard label={t.reportSMTotalIn} value={formatNumber(summary.totalInQty)} />
+              <StatCard label={t.reportSMTotalOut} value={formatNumber(summary.totalOutQty)} />
             </div>
           </ReportSection>
 
@@ -188,9 +189,9 @@ export function StockMovementReportTab(): JSX.Element {
                           ),
                       },
                       { key: "reason", header: t.reportSMReason, sortValue: (r) => r.reason, render: (r) => r.reason },
-                      { key: "qty", header: t.reportSMQty, sortValue: (r) => r.quantity, render: (r) => r.quantity.toLocaleString("id-ID") },
-                      { key: "before", header: t.reportSMBefore, sortValue: (r) => r.quantityBefore, render: (r) => r.quantityBefore.toLocaleString("id-ID") },
-                      { key: "after", header: t.reportSMAfter, sortValue: (r) => r.quantityAfter, render: (r) => r.quantityAfter.toLocaleString("id-ID") },
+                      { key: "qty", header: t.reportSMQty, sortValue: (r) => r.quantity, render: (r) => formatNumber(r.quantity) },
+                      { key: "before", header: t.reportSMBefore, sortValue: (r) => r.quantityBefore, render: (r) => formatNumber(r.quantityBefore) },
+                      { key: "after", header: t.reportSMAfter, sortValue: (r) => r.quantityAfter, render: (r) => formatNumber(r.quantityAfter) },
                       { key: "ref", header: t.reportSMReference, sortValue: (r) => r.referenceNumber ?? "", render: (r) => r.referenceNumber ?? "—" },
                     ]}
                   />

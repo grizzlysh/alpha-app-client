@@ -16,6 +16,7 @@ import { ReportExportButton } from "./ReportExportButton";
 import { ReportSection } from "./ReportSection";
 import { ReportTable } from "./ReportTable";
 import { exportToCsv, exportToXlsx } from "./reportExport";
+import { formatNumber } from "@/utils/money";
 
 const KINDS: ControlledReportKind[] = ["NARCOTIC", "PSYCHOTROPIC", "PRECURSOR", "CERTAIN_DRUG"];
 
@@ -26,7 +27,7 @@ const shiftMonth = (key: string, by: number): string => {
   return monthKey(new Date(y, m - 1 + by, 1));
 };
 
-const num = (n: number): string => n.toLocaleString("id-ID");
+const num = (n: number): string => formatNumber(n);
 
 /** Monthly narcotics / psychotropics / precursors / OOT balance in the SIPNAP layout. */
 export function ControlledReportTab(): JSX.Element {

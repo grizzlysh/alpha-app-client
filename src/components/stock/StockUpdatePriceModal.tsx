@@ -1,15 +1,14 @@
 import type { JSX } from "react";
-import { useMemo, useRef } from "react";
-import { useForm } from "react-hook-form";
+import { useRef } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Tag, Loader2 } from "lucide-react";
 
-import { cn } from "@/utils/cn";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/ui/money-input";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -18,22 +17,17 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useLanguage } from "@/hooks/useLanguage";
-import type { Translations } from "@/configs/i18n";
 import { getApiErrorMessage } from "@/utils/apiError";
 import type { Stock } from "@/types/stock";
 import { updateStockPrice } from "@/service/stockService";
-import { formatRupiah } from "./stockUtils";
+import { formatCurrency } from "./stockUtils";
 
 // ── Schema ────────────────────────────────────────────────────────────────────
 
-function makeSchema(_t: Translations) {
-  return z.object({
-    sellingPrice: z.string(),
-  });
-}
+const schema = z.object({ sellingPrice: z.number().nullable() });
 
 interface FormValues {
-  sellingPrice: string;
+  sellingPrice: number | null;
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -51,23 +45,18 @@ export function StockUpdatePriceModal({
 }: StockUpdatePriceModalProps): JSX.Element {
   const queryClient = useQueryClient();
   const { t, language } = useLanguage();
-  const schema = useMemo(() => makeSchema(t), [t]);
   const onSuccessRef = useRef(onSuccess);
   onSuccessRef.current = onSuccess;
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      sellingPrice: stock.sellingPrice != null ? String(stock.sellingPrice) : "",
+      sellingPrice: stock.sellingPrice ?? null,
     },
   });
 
   const mutation = useMutation({
-    mutationFn: (values: FormValues) => {
-      const raw = values.sellingPrice.trim();
-      const parsed = raw === "" ? null : Number(raw);
-      return updateStockPrice(stock.uuid, { sellingPrice: parsed });
-    },
+    mutationFn: (values: FormValues) => updateStockPrice(stock.uuid, { sellingPrice: values.sellingPrice }),
     onSuccess: (res) => {
       if (res.success) {
         queryClient.invalidateQueries({ queryKey: ["stocks"] });
@@ -86,8 +75,6 @@ export function StockUpdatePriceModal({
   function onSubmit(values: FormValues): void {
     mutation.mutate(values);
   }
-
-  const sellingPriceField = form.register("sellingPrice");
 
   return (
     <Dialog
@@ -117,28 +104,25 @@ export function StockUpdatePriceModal({
                 {stock.medicine.name}
               </p>
               <div className="mt-1.5 flex gap-3 text-xs text-muted-foreground">
-                <span>{t.stockBasePrice}: {formatRupiah(stock.basePrice)}</span>
+                <span>{t.stockBasePrice}: {formatCurrency(stock.basePrice)}</span>
                 <span>·</span>
-                <span>{t.stockCalculatedPrice}: {formatRupiah(stock.calculatedPrice)}</span>
+                <span>{t.stockCalculatedPrice}: {formatCurrency(stock.calculatedPrice)}</span>
               </div>
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="price-input">{t.stockSellingPriceLabel}</Label>
-              <Input
-                id="price-input"
-                type="number"
-                min={0}
-                step={1}
-                placeholder={t.stockSellingPricePlaceholder}
-                {...sellingPriceField}
-                onChange={(e) => {
-                  e.target.value = e.target.value.replace(/^0+(?=\d)/, "");
-                  sellingPriceField.onChange(e);
-                }}
-                className={cn(
-                  form.formState.errors.sellingPrice &&
-                    "border-destructive focus-visible:ring-destructive/30"
+              <Controller
+                control={form.control}
+                name="sellingPrice"
+                render={({ field }) => (
+                  <MoneyInput
+                    id="price-input"
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder={t.stockSellingPricePlaceholder}
+                    invalid={!!form.formState.errors.sellingPrice}
+                  />
                 )}
               />
               <p className="text-xs text-muted-foreground">{t.stockClearPriceHint}</p>

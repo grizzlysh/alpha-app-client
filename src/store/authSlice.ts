@@ -7,6 +7,7 @@ import type {
   SelectPharmacyResponse,
 } from "@/types/auth";
 import { storeToken, clearToken, hasSessionHint } from "@/utils/tokenStore";
+import type { MoneySettings } from "@/utils/money";
 import type { NameCase } from "@/utils/nameFormat";
 import type { PatientCareMode } from "@/utils/patientCare";
 
@@ -84,6 +85,9 @@ const authSlice = createSlice({
     setExpiryAlertDays(state, action: PayloadAction<number>) {
       if (state.currentPharmacy) state.currentPharmacy.expiryAlertDays = action.payload;
     },
+    setMoneySettings(state, action: PayloadAction<MoneySettings>) {
+      if (state.currentPharmacy) state.currentPharmacy.money = action.payload;
+    },
     clearPharmacy(state) {
       state.currentPharmacy = null;
       state.permissions = {};
@@ -106,5 +110,5 @@ const authSlice = createSlice({
 });
 
 export const { setLoginCredentials, setPharmacy, setFullAuth, restoreSession, updateUserProfile, setNameCase, setMedicineNameFormat, setPatientCareMode,
-  setExpiryAlertDays, clearPharmacy, logout, setAccessToken } = authSlice.actions;
+  setExpiryAlertDays, setMoneySettings, clearPharmacy, logout, setAccessToken } = authSlice.actions;
 export const authReducer = authSlice.reducer;

@@ -4,7 +4,7 @@ import type { Sale, PaymentMethod } from "@/types/sale";
 import type { Pharmacy } from "@/types/pharmacy";
 import { translations } from "@/configs/i18n";
 import { sl } from "@/utils/bilingualDoc";
-import { formatCurrency } from "./salesUtils";
+import { formatCurrency, saleOutstanding } from "./salesUtils";
 import { formatName } from "@/utils/nameFormat";
 import { currentNameCase } from "@/hooks/useNameFormat";
 
@@ -157,7 +157,7 @@ export function SaleReceiptDoc({
         {sale.saleType === "CREDIT" && (
           <div style={{ ...row, fontWeight: 700 }}>
             <span>{sl(ID.posRemainingLabel, EN.posRemainingLabel)}</span>
-            <span style={{ whiteSpace: "nowrap" }}>{formatCurrency(Math.max(0, sale.grandTotal - sale.paidAmount))}</span>
+            <span style={{ whiteSpace: "nowrap" }}>{formatCurrency(saleOutstanding(sale))}</span>
           </div>
         )}
         {change > 0 && (

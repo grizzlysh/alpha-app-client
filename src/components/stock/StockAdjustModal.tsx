@@ -26,6 +26,7 @@ import { getApiErrorMessage } from "@/utils/apiError";
 import type { Stock, StockDetail } from "@/types/stock";
 import { adjustStock } from "@/service/stockService";
 import { getSigners } from "@/service/userService";
+import { formatNumber } from "@/utils/money";
 
 // ── Schema ────────────────────────────────────────────────────────────────────
 
@@ -147,7 +148,7 @@ export function StockAdjustModal({
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {t.stockBatchNumber}: <span className="uppercase">{stockDetail.batchNumber}</span> · {t.stockAdjustCurrentQty}:{" "}
-                {stockDetail.quantityPieces.toLocaleString("id-ID")} {stock.medicine.unit}
+                {formatNumber(stockDetail.quantityPieces)} {stock.medicine.unit}
               </p>
             </div>
 

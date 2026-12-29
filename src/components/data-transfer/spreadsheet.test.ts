@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { addSheet, newWorkbook } from "@/utils/excel";
-import { parseNumber, readSheet, SheetEmptyError, type SheetColumn } from "./spreadsheet";
+import { parseNumber } from "@/utils/money";
+import { readSheet, SheetEmptyError, type SheetColumn } from "./spreadsheet";
 
 async function xlsxFile(rows: (string | number | Date | null)[][]): Promise<File> {
   const wb = await newWorkbook();

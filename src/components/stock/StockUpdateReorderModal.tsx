@@ -22,6 +22,7 @@ import type { Translations } from "@/configs/i18n";
 import { getApiErrorMessage } from "@/utils/apiError";
 import type { Stock } from "@/types/stock";
 import { updateStockReorderLevel } from "@/service/stockService";
+import { formatNumber } from "@/utils/money";
 
 // ── Schema ────────────────────────────────────────────────────────────────────
 
@@ -116,7 +117,7 @@ export function StockUpdateReorderModal({
                 {stock.medicine.name}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                {t.stockTotalPieces}: {stock.totalPieces.toLocaleString("id-ID")}{" "}
+                {t.stockTotalPieces}: {formatNumber(stock.totalPieces)}{" "}
                 {stock.medicine.unit}
               </p>
             </div>

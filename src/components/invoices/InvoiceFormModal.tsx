@@ -25,6 +25,7 @@ import {
 import { cn } from "@/utils/cn";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/ui/money-input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Combobox } from "@/components/ui/combobox";
@@ -48,7 +49,7 @@ import { getSigners } from "@/service/userService";
 import { getPurchaseOrder, getPurchaseOrdersDropdown } from "@/service/purchaseOrderService";
 import { getBusinessParameters } from "@/service/businessParameterService";
 import { getCabinetsDropdown, getShelvesDropdown, getBinsDropdown } from "@/service/storageService";
-import { formatCurrency, formatCurrencyDecimal } from "./invoiceUtils";
+import { formatCurrency } from "./invoiceUtils";
 import { useNameFormat } from "@/hooks/useNameFormat";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -339,15 +340,13 @@ function ItemForm({
 
         <div className="space-y-1">
           <Label className="text-xs">{t.invoiceItemPrice}</Label>
-          <Input
-            type="number"
-            min={0}
-            step="any"
-            value={value.price}
-            onChange={(e) => { onChange({ ...value, price: e.target.value.replace(/^0+(?=\d)/, "") }); onClearError("price"); }}
-            placeholder="0"
+          <MoneyInput
+            value={value.price === "" ? null : Number(value.price)}
+            onChange={(v) => { onChange({ ...value, price: v === null ? "" : String(v) }); onClearError("price"); }}
             disabled={isPending}
-            className={cn("rounded-xl", errors.price && "border-destructive")}
+            invalid={!!errors.price}
+            ariaLabel={t.invoiceItemPrice}
+            className="h-10 bg-card py-2 text-sm font-normal"
           />
           {errors.price && (
             <p className="flex items-center gap-1 text-xs text-destructive">
@@ -407,7 +406,7 @@ function ItemForm({
           <Label className="text-xs text-muted-foreground">{t.invoiceDiscountNominal}</Label>
           <div className="flex h-10 items-center rounded-xl border border-border bg-muted/50 px-3 text-sm">
             {discountNominal > 0 ? (
-              <span className="text-destructive">{formatCurrencyDecimal(discountNominal)}</span>
+              <span className="text-destructive">{formatCurrency(discountNominal)}</span>
             ) : (
               <span className="text-muted-foreground">—</span>
             )}
@@ -492,7 +491,7 @@ function ItemForm({
           </Button>
           <div className="flex h-10 flex-1 items-center justify-between rounded-xl border border-border bg-background px-3.5">
             <span className="text-xs text-muted-foreground">{t.invoiceItemTotal}</span>
-            <span className="text-sm font-semibold text-foreground">{formatCurrencyDecimal(itemTotal)}</span>
+            <span className="text-sm font-semibold text-foreground">{formatCurrency(itemTotal)}</span>
           </div>
         </div>
 
@@ -595,7 +594,7 @@ function ItemsTable({
                   <td className="px-3 py-2.5 text-right text-foreground">{item.quantityPieces}</td>
                   <td className="px-3 py-2.5 text-right">
                     <p className="font-medium text-foreground">
-                      {isIncomplete ? "—" : formatCurrencyDecimal(itemTotal)}
+                      {isIncomplete ? "—" : formatCurrency(itemTotal)}
                     </p>
                     {item.discountPercentage > 0 && (
                       <p className="mt-0.5 text-xs text-muted-foreground">{item.discountPercentage}% off</p>
@@ -1255,7 +1254,7 @@ export function InvoiceFormModal({
                 {/* Subtotal */}
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">{t.invoiceSubtotal}</span>
-                  <span className="text-sm font-medium text-foreground">{formatCurrencyDecimal(subtotal)}</span>
+                  <span className="text-sm font-medium text-foreground">{formatCurrency(subtotal)}</span>
                 </div>
 
                 {/* PPN toggle */}

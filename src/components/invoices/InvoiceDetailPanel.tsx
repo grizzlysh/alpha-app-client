@@ -7,6 +7,7 @@ import { cn } from "@/utils/cn";
 import { Button } from "@/components/ui/button";
 import type { Translations } from "@/configs/i18n";
 import type { Invoice, InvoicePaymentHistory } from "@/types/invoice";
+import { AdjustmentNote } from "@/components/shared/AdjustmentNote";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { DetailModal, InfoPair, DetailDatesCard } from "@/components/shared/DetailModal";
 import { InvoicePaymentAddModal } from "./InvoicePaymentAddModal";
@@ -18,8 +19,9 @@ import {
   getInvoiceAvatarColor,
   canDelete,
   formatDate,
-  formatCurrency,
+  formatCurrency, invoiceOutstanding,
 } from "./invoiceUtils";
+import { formatNumber } from "@/utils/money";
 
 // ── Small helpers ─────────────────────────────────────────────────────────────
 
@@ -171,14 +173,14 @@ export function InvoiceDetailPanel({
                     </td>
                     <td className="px-3 py-3 text-right tabular-nums">
                       <p className="font-medium text-foreground">
-                        {item.quantityBox.toLocaleString()}{" "}
+                        {formatNumber(item.quantityBox)}{" "}
                         <span className="text-muted-foreground">Box</span>
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         × {item.quantityPerBox} {item.medicine.unit}
                       </p>
                       <p className="mt-0.5 text-xs font-semibold text-foreground">
-                        = {item.quantityPieces.toLocaleString()} {item.medicine.unit}
+                        = {formatNumber(item.quantityPieces)} {item.medicine.unit}
                       </p>
                     </td>
                     <td className="px-3 py-3 text-right">
@@ -299,11 +301,14 @@ export function InvoiceDetailPanel({
                 />
               </div>
               <SummaryRow label={t.invoicePaidAmount} value={formatCurrency(data.paidAmount)} />
+              {Math.abs(data.adjustmentAmount) >= 1 && (
+                <SummaryRow label={t.paymentDifference} value={formatCurrency(data.adjustmentAmount)} />
+              )}
               <SummaryRow
                 label={t.invoiceRemaining}
-                value={formatCurrency(data.totalAmount - data.paidAmount)}
-                destructive={data.paidAmount < data.totalAmount}
-                muted={data.paidAmount >= data.totalAmount}
+                value={formatCurrency(invoiceOutstanding(data))}
+                destructive={!isFullyPaid}
+                muted={isFullyPaid}
               />
             </div>
           </div>
@@ -362,6 +367,7 @@ export function InvoiceDetailPanel({
                         <p className="mt-0.5 text-xs text-muted-foreground">
                           {formatDate(entry.paymentDate)}
                         </p>
+                        <AdjustmentNote {...entry} />
                         {entry.description && (
                           <p className="mt-0.5 truncate text-xs text-muted-foreground">
                             {entry.description}

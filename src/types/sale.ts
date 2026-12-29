@@ -1,3 +1,4 @@
+import type { PaymentAdjustment, SettleReason } from "@/types/payment";
 export type SaleStatus = "PENDING" | "COMPLETED" | "CANCELLED" | "REFUNDED";
 export type SaleType = "CASH" | "CREDIT";
 export type PaymentStatus = "UNPAID" | "PARTIAL" | "PAID";
@@ -78,7 +79,7 @@ export interface UpdateSalePayload {
   prescription?: InlinePrescriptionPayload;
 }
 
-export interface SalePaymentHistory {
+export interface SalePaymentHistory extends PaymentAdjustment {
   uuid: string;
   amount: number;
   paymentMethod: PaymentMethod;
@@ -90,6 +91,8 @@ export interface SalePayment {
   uuid: string;
   totalAmount: number;
   paidAmount: number;
+  /** Left unpaid on purpose (+) or paid too much (−). */
+  adjustmentAmount: number;
   paymentStatus: PaymentStatus;
   history: SalePaymentHistory[];
 }
@@ -106,6 +109,8 @@ export interface Sale {
   ppnAmount: number;
   grandTotal: number;
   paidAmount: number;
+  /** Left unpaid on purpose (+) or paid too much (−). */
+  adjustmentAmount: number;
   dueDate: string | null;
   description: string | null;
   soldAt: string;
@@ -183,6 +188,7 @@ export interface RefundSalePayload {
 
 export interface AddSalePaymentPayload {
   paidAmount: number;
+  settleAs?: SettleReason;
   paymentMethod: PaymentMethod;
   paymentDate: string;
   description?: string;

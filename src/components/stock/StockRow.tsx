@@ -14,7 +14,7 @@ import {
   getInitials,
   getAvatarColor,
   formatDate,
-  formatRupiah,
+  formatCurrency,
   getStockStatusClass,
   getStockStatusKey,
 } from "./stockUtils";
@@ -22,6 +22,7 @@ import { LockedCabinetBadge } from "@/components/shared/LockedCabinetBadge";
 import { needsLockedCabinet } from "@/utils/orderLetter";
 import { useNameFormat } from "@/hooks/useNameFormat";
 import { Checkbox } from "@/components/ui/checkbox";
+import { formatNumber } from "@/utils/money";
 
 export interface StockRowProps {
   stock: Stock;
@@ -85,7 +86,7 @@ export function StockRow({
       <td className="min-w-[130px] px-5 py-4">
         <div className="flex flex-col gap-1">
           <span className="text-sm font-medium text-foreground">
-            {stock.totalPieces.toLocaleString("id-ID")} {stock.medicine.unit}
+            {formatNumber(stock.totalPieces)} {stock.medicine.unit}
           </span>
           <span
             className={cn(
@@ -109,7 +110,7 @@ export function StockRow({
       {/* Reorder level — sm+ */}
       <td className="hidden min-w-[110px] px-5 py-4 sm:table-cell">
         <span className="text-sm text-foreground">
-          {stock.reorderLevel.toLocaleString("id-ID")} {stock.medicine.unit}
+          {formatNumber(stock.reorderLevel)} {stock.medicine.unit}
         </span>
       </td>
 
@@ -117,7 +118,7 @@ export function StockRow({
       <td className="hidden min-w-[140px] px-5 py-4 lg:table-cell">
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-medium text-foreground">
-            {formatRupiah(stock.effectiveSellingPrice)}
+            {formatCurrency(stock.effectiveSellingPrice)}
           </span>
           {stock.isManualPrice && (
             <span className="text-xs text-muted-foreground">{t.stockManualPriceNote}</span>

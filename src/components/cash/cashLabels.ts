@@ -12,6 +12,8 @@ const SOURCE_KEYS = {
   TRANSFER: "cashSourceTransfer",
   SHIFT_DIFFERENCE: "cashSourceShiftDifference",
   REPAYMENT: "cashSourceRepayment",
+  LOAN: "cashSourceLoan",
+  LOAN_PAYMENT: "cashSourceLoanPayment",
 } as const satisfies Record<CashEntrySource, keyof Translations>;
 
 export const CASH_SOURCES = Object.keys(SOURCE_KEYS) as CashEntrySource[];

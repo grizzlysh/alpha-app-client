@@ -50,6 +50,7 @@ import { getStocks } from "@/service/stockService";
 import { getSigners } from "@/service/userService";
 import { formatDate } from "./stockReturnUtils";
 import { useNameFormat } from "@/hooks/useNameFormat";
+import { formatCurrency } from "@/utils/money";
 
 // ── Edit-mode schema (existing items) ────────────────────────────────────────
 
@@ -281,15 +282,6 @@ function EditItemsTable({
 }
 
 // ── Create-mode invoice item row ──────────────────────────────────────────────
-
-function formatCurrency(value: number): string {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(value);
-}
 
 interface InvoiceItemRowProps {
   detail: InvoiceDetail;
@@ -983,12 +975,7 @@ export function StockReturnFormModal({
                             {t.srTotalEstimated}
                           </span>
                           <span className="text-base font-semibold text-primary">
-                            {new Intl.NumberFormat("id-ID", {
-                              style: "currency",
-                              currency: "IDR",
-                              minimumFractionDigits: 0,
-                              maximumFractionDigits: 0,
-                            }).format(total)}
+                            {formatCurrency(total)}
                           </span>
                         </div>
                       )}

@@ -8,7 +8,9 @@ export type CashEntrySource =
   | "MANUAL"
   | "TRANSFER"
   | "SHIFT_DIFFERENCE"
-  | "REPAYMENT";
+  | "REPAYMENT"
+  | "LOAN"
+  | "LOAN_PAYMENT";
 export type CashEntryStatus = "PENDING" | "APPROVED" | "REJECTED" | "REPAID" | "VOID";
 
 export interface CashAccountOption {
@@ -55,7 +57,7 @@ export interface CashEntry {
   account: { uuid: string; name: string; kind: CashAccountKind };
   category: { uuid: string; name: string } | null;
   shift: { uuid: string; shiftNumber: string } | null;
-  /** Number of the sale or invoice behind it. */
+  /** Number of the sale or invoice behind it, or the other party of a debt. */
   reference: string | null;
   /** False when it predates the opening balance. */
   counted: boolean;
@@ -100,7 +102,10 @@ export interface CashPosition {
   cash: number;
   nonCash: number;
   receivables: number;
+  /** Unpaid supplier invoices. */
   payables: number;
+  /** Other debts. */
+  debts: number;
   stockValue: number;
   expiredStockValue: number;
 }

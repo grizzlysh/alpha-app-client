@@ -16,6 +16,7 @@ import { ReportExportButton } from "./ReportExportButton";
 import { ReportSection } from "./ReportSection";
 import { ReportTable } from "./ReportTable";
 import { useReportSort } from "@/hooks/useReportSort";
+import { cn } from "@/utils/cn";
 import { buildDateParams, formatCurrency, formatDate, PURCHASE_SORT_KEYS } from "./reportUtils";
 import { exportToCsv, exportToXlsx } from "./reportExport";
 import { useNameFormat } from "@/hooks/useNameFormat";
@@ -85,13 +86,13 @@ export function PurchaseReportTab(): JSX.Element {
         const resp = await getPurchaseExport(filterParams);
         const rows = resp.data ?? [];
         exportToCsv("purchase-invoices.csv",
-          [t.reportPurchaseInvoiceNumber, t.reportPurchaseDate, t.reportPurchaseDistributor, t.reportPurchasePONumber, t.reportPurchaseTotalAmount, t.reportPurchasePaidAmount, t.reportPurchaseStatus],
-          rows.map((r) => [r.invoiceNumber, r.invoiceDate, fmt(r.distributorName), r.purchaseOrderNumber ?? "", r.totalAmount, r.paidAmount, r.paymentStatus])
+          [t.reportPurchaseInvoiceNumber, t.reportPurchaseDate, t.reportPurchaseDistributor, t.reportPurchasePONumber, t.reportPurchaseTotalAmount, t.reportPurchasePaidAmount, t.paymentDifference, t.reportPurchaseStatus],
+          rows.map((r) => [r.invoiceNumber, r.invoiceDate, fmt(r.distributorName), r.purchaseOrderNumber ?? "", r.totalAmount, r.paidAmount, r.adjustmentAmount, r.paymentStatus])
         );
       } else {
         exportToCsv("purchase-by-distributor.csv",
-          [t.reportPurchaseDistributor, t.reportPurchaseInvoiceCount, t.reportPurchaseTotalAmount, t.reportPurchasePaidAmount, t.reportPurchaseUnpaidAmount],
-          summary.byDistributor.map((r) => [fmt(r.distributorName), r.invoiceCount, r.totalAmount, r.paidAmount, r.unpaidAmount])
+          [t.reportPurchaseDistributor, t.reportPurchaseInvoiceCount, t.reportPurchaseTotalAmount, t.reportPurchasePaidAmount, t.paymentDifference, t.reportPurchaseUnpaidAmount],
+          summary.byDistributor.map((r) => [fmt(r.distributorName), r.invoiceCount, r.totalAmount, r.paidAmount, r.adjustmentAmount, r.unpaidAmount])
         );
       }
     } finally {
@@ -108,13 +109,13 @@ export function PurchaseReportTab(): JSX.Element {
       await exportToXlsx("purchase-report.xlsx", [
         {
           name: t.reportPurchaseInvoiceList,
-          headers: [t.reportPurchaseInvoiceNumber, t.reportPurchaseDate, t.reportPurchaseDistributor, t.reportPurchasePONumber, t.reportPurchaseTotalAmount, t.reportPurchasePaidAmount, t.reportPurchaseStatus],
-          rows: rows.map((r) => [r.invoiceNumber, r.invoiceDate, fmt(r.distributorName), r.purchaseOrderNumber ?? "", r.totalAmount, r.paidAmount, r.paymentStatus]),
+          headers: [t.reportPurchaseInvoiceNumber, t.reportPurchaseDate, t.reportPurchaseDistributor, t.reportPurchasePONumber, t.reportPurchaseTotalAmount, t.reportPurchasePaidAmount, t.paymentDifference, t.reportPurchaseStatus],
+          rows: rows.map((r) => [r.invoiceNumber, r.invoiceDate, fmt(r.distributorName), r.purchaseOrderNumber ?? "", r.totalAmount, r.paidAmount, r.adjustmentAmount, r.paymentStatus]),
         },
         {
           name: t.reportPurchaseByDistributor,
-          headers: [t.reportPurchaseDistributor, t.reportPurchaseInvoiceCount, t.reportPurchaseTotalAmount, t.reportPurchasePaidAmount, t.reportPurchaseUnpaidAmount],
-          rows: summary.byDistributor.map((r) => [fmt(r.distributorName), r.invoiceCount, r.totalAmount, r.paidAmount, r.unpaidAmount]),
+          headers: [t.reportPurchaseDistributor, t.reportPurchaseInvoiceCount, t.reportPurchaseTotalAmount, t.reportPurchasePaidAmount, t.paymentDifference, t.reportPurchaseUnpaidAmount],
+          rows: summary.byDistributor.map((r) => [fmt(r.distributorName), r.invoiceCount, r.totalAmount, r.paidAmount, r.adjustmentAmount, r.unpaidAmount]),
         },
       ]);
     } finally {
@@ -152,10 +153,13 @@ export function PurchaseReportTab(): JSX.Element {
         <div className="space-y-6">
           {/* Summary — always visible */}
           <ReportSection title={t.reportSummaryTitle}>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div className={cn("grid grid-cols-2 gap-4", Math.abs(summary.summary.adjustmentAmount) >= 1 ? "sm:grid-cols-3" : "sm:grid-cols-4")}>
               <StatCard label={t.reportPurchaseTotalInvoices} value={String(summary.summary.totalInvoices)} />
               <StatCard label={t.reportPurchaseTotalAmount} value={formatCurrency(summary.summary.totalAmount)} />
               <StatCard label={t.reportPurchasePaidAmount} value={formatCurrency(summary.summary.paidAmount)} />
+              {Math.abs(summary.summary.adjustmentAmount) >= 1 && (
+                <StatCard label={t.paymentDifference} value={formatCurrency(summary.summary.adjustmentAmount)} />
+              )}
               <StatCard label={t.reportPurchaseUnpaidAmount} value={formatCurrency(summary.summary.unpaidAmount)} />
             </div>
           </ReportSection>
@@ -186,6 +190,7 @@ export function PurchaseReportTab(): JSX.Element {
                       { key: "po", header: t.reportPurchasePONumber, sortValue: (r) => r.purchaseOrderNumber ?? "", render: (r) => r.purchaseOrderNumber ?? "—" },
                       { key: "total", header: t.reportPurchaseTotalAmount, sortValue: (r) => r.totalAmount, render: (r) => formatCurrency(r.totalAmount) },
                       { key: "paid", header: t.reportPurchasePaidAmount, sortValue: (r) => r.paidAmount, render: (r) => formatCurrency(r.paidAmount) },
+                      { key: "adjustment", header: t.paymentDifference, render: (r) => formatCurrency(r.adjustmentAmount) },
                       { key: "status", header: t.reportPurchaseStatus, sortValue: (r) => r.paymentStatus, render: (r) => r.paymentStatus },
                     ]}
                   />
@@ -214,6 +219,7 @@ export function PurchaseReportTab(): JSX.Element {
                   { key: "count", header: t.reportPurchaseInvoiceCount, sortValue: (r) => r.invoiceCount, render: (r) => r.invoiceCount },
                   { key: "total", header: t.reportPurchaseTotalAmount, sortValue: (r) => r.totalAmount, render: (r) => formatCurrency(r.totalAmount) },
                   { key: "paid", header: t.reportPurchasePaidAmount, sortValue: (r) => r.paidAmount, render: (r) => formatCurrency(r.paidAmount) },
+                  { key: "adjustment", header: t.paymentDifference, sortValue: (r) => r.adjustmentAmount, render: (r) => formatCurrency(r.adjustmentAmount) },
                   { key: "unpaid", header: t.reportPurchaseUnpaidAmount, sortValue: (r) => r.unpaidAmount, render: (r) => formatCurrency(r.unpaidAmount) },
                 ]}
               />
