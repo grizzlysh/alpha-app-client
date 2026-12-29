@@ -656,6 +656,9 @@ Order, left → right:
 - Pages with tabs (e.g. Medicine Classification) put the same ⋮ in each tab's toolbar,
   next to that tab's Add button — not above the card.
 
+- The primary button says only "Tambah" ({t.add}), whatever it adds; the modal's title
+  names the thing.
+
 # Row actions
 - The "⋮" at the end of a table row holds that row's actions (detail, edit, delete).
 
@@ -684,7 +687,9 @@ Order, left → right:
 # Tabs (src/components/ui/tabs.tsx, never hand-made buttons)
 - <TabsList> (box): switches the page's content. Left-aligned, right under the page
   title and above the card, on every page.
-- <TabsList variant="line">: a second row of tabs, or a status filter inside a card.
+- <TabsList variant="line">: a second row of tabs inside a card.
+- Tabs switch content; they are not filters. In a list with a toolbar, a status filter
+  is a Combobox in that toolbar, next to the search.
 - The marker slides to the chosen tab by itself; don't add other tab animations.
 
 # Money (Kas)

@@ -7,7 +7,6 @@ import { ToolbarMoreMenu } from "@/components/shared/ToolbarMoreMenu";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Combobox } from "@/components/ui/combobox";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCashEntryActions } from "@/hooks/useCashEntryActions";
 import { useCashEntryList } from "@/hooks/useCashEntryList";
 import { useCashCategories } from "@/hooks/useCashQueries";
@@ -21,7 +20,6 @@ import { CashReasonModal } from "./CashReasonModal";
 import { downloadCashEntries } from "./cashExport";
 import { CASH_STATUSES, statusLabel } from "./cashLabels";
 
-const ALL = "all";
 /** Income is approved or cancelled; only an expense can be rejected and paid back. */
 const INCOME_STATUSES: CashEntryStatus[] = ["PENDING", "APPROVED", "VOID"];
 
@@ -45,29 +43,25 @@ export function CashManualTab({ type, initialStatus }: CashManualTabProps): JSX.
   return (
     <>
       <Card className="overflow-hidden">
-        <Tabs
-          value={list.filters.status ?? ALL}
-          onValueChange={(v) => list.setFilters({ status: v === ALL ? undefined : (v as CashEntryStatus) })}
-        >
-          <TabsList variant="line" aria-label={t.cashStatus} className="px-5">
-            <TabsTrigger value={ALL}>{t.cashAllStatuses}</TabsTrigger>
-            {(isExpense ? CASH_STATUSES : INCOME_STATUSES).map((status) => (
-              <TabsTrigger key={status} value={status}>
-                {statusLabel(status, t)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
         <div className="border-b border-border md:overflow-x-auto">
           <div className="table-toolbar">
             <CashDateFilter dateFrom={list.filters.dateFrom} dateTo={list.filters.dateTo} onChange={list.setFilters} />
             <Combobox
+              value={list.filters.status ?? ""}
+              onValueChange={(v) => list.setFilters({ status: (v || undefined) as CashEntryStatus | undefined })}
+              options={[
+                { value: "", label: t.cashAllStatuses },
+                ...(isExpense ? CASH_STATUSES : INCOME_STATUSES).map((s) => ({ value: s, label: statusLabel(s, t) })),
+              ]}
+              className="shrink-0 rounded-xl md:w-[11.5rem]"
+            />
+            <Combobox
               value={list.filters.categoryUuid ?? ""}
               onValueChange={(v) => list.setFilters({ categoryUuid: v || undefined })}
               options={[{ value: "", label: t.cashAllCategories }, ...categories.map((c) => ({ value: c.uuid, label: c.name }))]}
-              className="shrink-0 rounded-xl md:w-44"
+              className="shrink-0 rounded-xl md:w-[10.75rem]"
             />
-            <SearchInput value={list.search} onChange={list.onSearchChange} placeholder={t.cashSearchPlaceholder} isFetching={list.isFetching} />
+            <SearchInput value={list.search} onChange={list.onSearchChange} placeholder={t.cashSearchPlaceholder} isFetching={list.isFetching} className="md:min-w-[9.5rem] [&_input]:w-0 [&_input]:flex-1" />
             <ToolbarMoreMenu
               actions={[
                 {
@@ -82,7 +76,7 @@ export function CashManualTab({ type, initialStatus }: CashManualTabProps): JSX.
             {can(["expenses.create", "cash.manage"]) && (
               <Button onClick={() => setAdding(true)} variant="success" className="shrink-0 gap-2 rounded-xl">
                 <Plus className="h-4 w-4" />
-                <span className="hidden sm:inline">{isExpense ? t.cashAddExpense : t.cashAddIncome}</span>
+                <span className="hidden sm:inline-block sm:w-16 sm:text-center">{t.add}</span>
               </Button>
             )}
           </div>

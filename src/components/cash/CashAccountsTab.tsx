@@ -36,7 +36,7 @@ export function CashAccountsTab({ accounts }: { accounts: CashAccount[] }): JSX.
         <h3 className="font-semibold text-foreground">{t.cashTabAccounts}</h3>
         <Button variant="success" size="sm" className="gap-2 rounded-xl" onClick={() => setModal({ mode: "add" })}>
           <Plus className="h-4 w-4" />
-          {t.cashAccountAdd}
+          {t.add}
         </Button>
       </div>
       <ul className="divide-y divide-border text-sm">

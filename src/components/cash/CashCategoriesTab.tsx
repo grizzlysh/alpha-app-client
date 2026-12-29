@@ -37,7 +37,7 @@ export function CashCategoriesTab(): JSX.Element {
             <h3 className="font-semibold text-foreground">{type === "OUT" ? t.cashCategoriesExpense : t.cashCategoriesIncome}</h3>
             <Button variant="success" size="sm" className="gap-2 rounded-xl" onClick={() => setModal({ type })}>
               <Plus className="h-4 w-4" />
-              {t.cashCategoryAdd}
+              {t.add}
             </Button>
           </div>
           <ul className="divide-y divide-border text-sm">

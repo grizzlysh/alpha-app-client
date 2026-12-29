@@ -40,7 +40,7 @@ export function CashBookTab({ accounts }: { accounts: CashAccount[] }): JSX.Elem
       <CashBalances accounts={accounts} />
       {/* The period and place apply to the totals and to the list below. */}
       <div className="flex flex-wrap items-center gap-2">
-        <CashDateFilter dateFrom={filters.dateFrom} dateTo={filters.dateTo} onChange={setFilters} inputClassName="md:w-52" />
+        <CashDateFilter dateFrom={filters.dateFrom} dateTo={filters.dateTo} onChange={setFilters} />
         <Combobox
           value={filters.accountUuid ?? ""}
           onValueChange={(v) => setFilters({ accountUuid: v || undefined })}
